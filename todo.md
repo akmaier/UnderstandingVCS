@@ -21,7 +21,7 @@ Setup: the jaxtari venv (`jaxtari/.venv`) and the 64 ROMs in `tools/rom_sweep/ro
 (untracked; must match `tools/rom_sweep/rom_sha256.txt`:
 `cd tools/rom_sweep && shasum -a 256 -c rom_sha256.txt`).
 
-- [ ] **1a. Record scenes** (jaxtari, ~30–40 min per game with 3 in parallel):
+- [x] **1a. Record scenes** (Andreas-iMac-8, 12 scenes, 9 parallel; none terminal at f*) (jaxtari, ~30–40 min per game with 3 in parallel):
   ```bash
   mkdir -p results/p1_gradcal/logs
   printf '%s\n' pong freeway space_invaders seaquest | xargs -P 3 -I{} sh -c \
@@ -31,7 +31,7 @@ Setup: the jaxtari venv (`jaxtari/.venv`) and the 64 ROMs in `tools/rom_sweep/ro
   Expect 12 files `results/p1_gradcal/scenes/<game>_f{120,240,360}.npz` (gitignored, do
   not commit). Each log line reports the instruction count and `terminal_at_f*`.
 
-- [ ] **1b. Jacobians** (5 relaxation settings per scene; forward exactness is asserted):
+- [x] **1b. Jacobians** (Andreas-iMac-8, 60/60 forward exact) (5 relaxation settings per scene; forward exactness is asserted):
   ```bash
   ls results/p1_gradcal/scenes/{pong,freeway,space_invaders,seaquest}_f*.npz | xargs -P 3 -I{} sh -c \
     'jaxtari/.venv/bin/python tools/p1_gradient_calibration/jacobian.py {} \
@@ -40,7 +40,7 @@ Setup: the jaxtari venv (`jaxtari/.venv`) and the 64 ROMs in `tools/rom_sweep/ro
   Expect 60 files `results/p1_gradcal/jacobians/<scene>_a<alpha>_T<T>.npz` (small, ~0.1 MB).
   Any log with `forward != hard` is a real finding (Theorem 1 violated): stop and report it.
 
-- [ ] **1c. Commit** only the Jacobian files and this checkbox:
+- [x] **1c. Commit** (Andreas-iMac-8, this commit) only the Jacobian files and this checkbox:
   `git add results/p1_gradcal/jacobians/{pong,freeway,space_invaders,seaquest}_f*.npz todo.md`
   (commit message: prompt, model, what/why, Co-Authored-By trailer — see CLAUDE.md).
 
