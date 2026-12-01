@@ -2,6 +2,7 @@
 # Paper-1 gradient-calibration study on one LME cluster node: jaxtari scene recordings
 # and surrogate Jacobians (the jutari interventions are cheap and run locally).
 #   sbatch tools/p1_gradient_calibration/p1_gradcal.sbatch      (from the worktree root)
+#   sbatch --export=ALL,GAMES="ms_pacman robotank" ...           (a subset of games)
 #SBATCH --job-name=p1_gradcal
 #SBATCH --partition=main
 #SBATCH --ntasks=1
@@ -17,7 +18,7 @@ cd "$WT"
 export JAX_PLATFORMS=cpu OMP_NUM_THREADS=1
 R=results/p1_gradcal
 mkdir -p $R/logs $R/scenes $R/jacobians
-GAMES="pong freeway space_invaders seaquest ms_pacman road_runner montezuma_revenge robotank elevator_action"
+GAMES=${GAMES:-"pong freeway space_invaders seaquest ms_pacman road_runner montezuma_revenge robotank elevator_action"}
 SETTINGS=10:0,3:0,30:0,10:0.25,10:1
 echo "=== node=$(hostname) $(date -u +%FT%TZ) commit=$(git rev-parse --short HEAD) ==="
 
