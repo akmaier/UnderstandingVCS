@@ -23,6 +23,7 @@ Setup: the jaxtari venv (`jaxtari/.venv`) and the 64 ROMs in `tools/rom_sweep/ro
 
 - [ ] **1a. Record scenes** (jaxtari, ~30–40 min per game with 3 in parallel):
   ```bash
+  mkdir -p results/p1_gradcal/logs
   printf '%s\n' pong freeway space_invaders seaquest | xargs -P 3 -I{} sh -c \
     'jaxtari/.venv/bin/python tools/p1_gradient_calibration/record_scene.py --game {} \
        --scenes 120,240,360 --hmax 64 > results/p1_gradcal/logs/record_{}.log 2>&1'
