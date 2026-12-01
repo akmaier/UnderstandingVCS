@@ -525,6 +525,107 @@ def _addr_ind_y(state: SoftCPUState, bus: SoftBus) -> jnp.ndarray:
 
 
 # --------------------------------------------------------------------------- #
+# Relaxation knobs of the executed SOFT-STE step (gradient only)
+# --------------------------------------------------------------------------- #
+#
+# BRANCH_ALPHA is the sharpness alpha of the sigmoid branch gate (Eq. "branch");
+# 10 is the value used throughout the paper.
+#
+# ADDR_RELAX_T is the temperature T of an optional straight-through address
+# relaxation for indexed / indirect data reads (0 = off, the default). For a
+# read at a computed address a whose zero-valued tangent is t (index - sg(index),
+# or the pointer bytes' tangents for (zp,X) / (zp),Y), the read adds
+#
+#     r_soft - sg(r_soft),   r_soft = sum_k w_k sg(m[a + k]),
+#     w_k ∝ exp(-|k - t| / T),  k = -ADDR_RELAX_W .. ADDR_RELAX_W,
+#
+# the distance-softmax read of Eq. "s-read" on a window around a. The term is
+# exactly 0 in the forward pass (Theorem 1 is unaffected) and gives the address
+# the gradient d r_soft / d t; memory contents keep their one-hot gradient (the
+# window reads sg(m)). Instruction fetches, writes and read-modify-write
+# operands are not relaxed.
+#
+# Both knobs are read at TRACE time: call `set_relaxation` before building /
+# jitting the function that calls `soft_step`.
+BRANCH_ALPHA = 10.0
+ADDR_RELAX_T = 0.0
+ADDR_RELAX_W = 4
+
+
+def set_relaxation(alpha: float = 10.0, addr_T: float = 0.0, addr_W: int = 4) -> None:
+    """Set the branch-gate sharpness and the address-relaxation temperature
+    (see the comment above). Defaults restore the paper's SOFT-STE step."""
+    global BRANCH_ALPHA, ADDR_RELAX_T, ADDR_RELAX_W
+    BRANCH_ALPHA, ADDR_RELAX_T, ADDR_RELAX_W = float(alpha), float(addr_T), int(addr_W)
+    # `lax.switch` caches each opcode handler's traced jaxpr by function, so
+    # handlers traced under the old knobs would be reused: drop those caches.
+    jax.clear_caches()
+
+
+def _tangent(v: jnp.ndarray) -> jnp.ndarray:
+    """Zero-valued copy of `v` that carries its gradient: v - sg(v)."""
+    v = jnp.asarray(v, dtype=jnp.float32)
+    return v - jax.lax.stop_gradient(v)
+
+
+def _addr_tangent(state: SoftCPUState, bus: SoftBus, mode: str):
+    """Zero-valued tangent of the address computed by `mode`, or None for the
+    modes whose address is a constant of the instruction stream."""
+    if mode in ("zp_x", "abs_x"):
+        return _tangent(state.X)
+    if mode in ("zp_y", "abs_y"):
+        return _tangent(state.Y)
+    if mode in ("ind_x", "ind_y"):
+        zp = _operand_byte(bus, state.PC + 1.0).astype(jnp.int32)
+        if mode == "ind_x":
+            zp = zp + state.X.astype(jnp.int32)
+        zp = zp & 0xFF
+        lo = soft_ram_peek(bus.ram, zp & 0x7F)
+        hi = soft_ram_peek(bus.ram, (zp + 1) & 0x7F)
+        t = _tangent(lo) + 256.0 * _tangent(hi)
+        return t + _tangent(state.Y) if mode == "ind_y" else t
+    return None
+
+
+def _relaxed_read_term(bus: SoftBus, addr, t: jnp.ndarray) -> jnp.ndarray:
+    """r_soft - sg(r_soft) for a data read at `addr` with address tangent `t`
+    (RAM or cartridge ROM; 0 for TIA / RIOT / Superchip reads)."""
+    a_full = jnp.asarray(addr).astype(jnp.int32)
+    a = a_full & 0x1FFF
+    ks = jnp.arange(-ADDR_RELAX_W, ADDR_RELAX_W + 1)
+    w = jax.nn.softmax(-jnp.abs(ks.astype(jnp.float32) - t) / ADDR_RELAX_T)
+    sys_on = bus.sys_on != 0
+    is_cart = (a & 0x1000) != 0
+    ram_vals = jax.lax.stop_gradient(bus.ram.astype(jnp.float32))[((a & 0x7F) + ks) % 128]
+    rom = _rom_array(bus.rom).astype(jnp.float32)
+    ctx_idx = _ctx_rom_index(bus, a_full)
+    base = jnp.where(sys_on, jnp.maximum(ctx_idx, 0), a & 0x0FFF)
+    rom_vals = jax.lax.stop_gradient(rom)[jnp.clip(base + ks, 0, rom.shape[0] - 1)]
+    use_rom = is_cart & jnp.where(sys_on, ctx_idx >= 0, True)
+    use_ram = (~is_cart) & jnp.where(sys_on, _is_ram_addr(a), True)
+    vals = jnp.where(use_rom, rom_vals, jnp.where(use_ram, ram_vals, 0.0))
+    r = jnp.dot(w, vals)
+    return r - jax.lax.stop_gradient(r)
+
+
+_ADDR_FN = {"zp": _addr_zp, "zp_x": _addr_zp_x, "zp_y": _addr_zp_y,
+            "abs": _addr_abs, "abs_x": _addr_abs_x, "abs_y": _addr_abs_y,
+            "ind_x": _addr_ind_x, "ind_y": _addr_ind_y}
+
+
+def _bus_read_mode(bus: SoftBus, state: SoftCPUState, mode: str) -> jnp.ndarray:
+    """`_bus_read` at the address of addressing `mode`, plus the address
+    relaxation term when `ADDR_RELAX_T > 0`."""
+    addr = _ADDR_FN[mode](state, bus)
+    val = _bus_read(bus, addr)
+    if ADDR_RELAX_T > 0:
+        t = _addr_tangent(state, bus, mode)
+        if t is not None:
+            val = val + _relaxed_read_term(bus, addr, t)
+    return val
+
+
+# --------------------------------------------------------------------------- #
 # Per-opcode branch handlers
 # --------------------------------------------------------------------------- #
 # Each handler has the signature `(state, bus) → (new_state, new_bus)` so
@@ -612,31 +713,31 @@ def _branch_lda_imm(state, bus):
     return _do_load(state, bus, "A", val, 2.0, 2.0)
 
 def _branch_lda_zp(state, bus):
-    val = _bus_read(bus, _addr_zp(state, bus))
+    val = _bus_read_mode(bus, state, "zp")
     return _do_load(state, bus, "A", val, 2.0, 3.0)
 
 def _branch_lda_zp_x(state, bus):
-    val = _bus_read(bus, _addr_zp_x(state, bus))
+    val = _bus_read_mode(bus, state, "zp_x")
     return _do_load(state, bus, "A", val, 2.0, 4.0)
 
 def _branch_lda_abs(state, bus):
-    val = _bus_read(bus, _addr_abs(state, bus))
+    val = _bus_read_mode(bus, state, "abs")
     return _do_load(state, bus, "A", val, 3.0, 4.0)
 
 def _branch_lda_abs_x(state, bus):
-    val = _bus_read(bus, _addr_abs_x(state, bus))
+    val = _bus_read_mode(bus, state, "abs_x")
     return _do_load(state, bus, "A", val, 3.0, 4.0)
 
 def _branch_lda_abs_y(state, bus):
-    val = _bus_read(bus, _addr_abs_y(state, bus))
+    val = _bus_read_mode(bus, state, "abs_y")
     return _do_load(state, bus, "A", val, 3.0, 4.0)
 
 def _branch_lda_ind_x(state, bus):
-    val = _bus_read(bus, _addr_ind_x(state, bus))
+    val = _bus_read_mode(bus, state, "ind_x")
     return _do_load(state, bus, "A", val, 2.0, 6.0)
 
 def _branch_lda_ind_y(state, bus):
-    val = _bus_read(bus, _addr_ind_y(state, bus))
+    val = _bus_read_mode(bus, state, "ind_y")
     return _do_load(state, bus, "A", val, 2.0, 5.0)
 
 
@@ -646,19 +747,19 @@ def _branch_ldx_imm(state, bus):
     return _do_load(state, bus, "X", val, 2.0, 2.0)
 
 def _branch_ldx_zp(state, bus):
-    val = _bus_read(bus, _addr_zp(state, bus))
+    val = _bus_read_mode(bus, state, "zp")
     return _do_load(state, bus, "X", val, 2.0, 3.0)
 
 def _branch_ldx_zp_y(state, bus):
-    val = _bus_read(bus, _addr_zp_y(state, bus))
+    val = _bus_read_mode(bus, state, "zp_y")
     return _do_load(state, bus, "X", val, 2.0, 4.0)
 
 def _branch_ldx_abs(state, bus):
-    val = _bus_read(bus, _addr_abs(state, bus))
+    val = _bus_read_mode(bus, state, "abs")
     return _do_load(state, bus, "X", val, 3.0, 4.0)
 
 def _branch_ldx_abs_y(state, bus):
-    val = _bus_read(bus, _addr_abs_y(state, bus))
+    val = _bus_read_mode(bus, state, "abs_y")
     return _do_load(state, bus, "X", val, 3.0, 4.0)
 
 
@@ -668,19 +769,19 @@ def _branch_ldy_imm(state, bus):
     return _do_load(state, bus, "Y", val, 2.0, 2.0)
 
 def _branch_ldy_zp(state, bus):
-    val = _bus_read(bus, _addr_zp(state, bus))
+    val = _bus_read_mode(bus, state, "zp")
     return _do_load(state, bus, "Y", val, 2.0, 3.0)
 
 def _branch_ldy_zp_x(state, bus):
-    val = _bus_read(bus, _addr_zp_x(state, bus))
+    val = _bus_read_mode(bus, state, "zp_x")
     return _do_load(state, bus, "Y", val, 2.0, 4.0)
 
 def _branch_ldy_abs(state, bus):
-    val = _bus_read(bus, _addr_abs(state, bus))
+    val = _bus_read_mode(bus, state, "abs")
     return _do_load(state, bus, "Y", val, 3.0, 4.0)
 
 def _branch_ldy_abs_x(state, bus):
-    val = _bus_read(bus, _addr_abs_x(state, bus))
+    val = _bus_read_mode(bus, state, "abs_x")
     return _do_load(state, bus, "Y", val, 3.0, 4.0)
 
 
@@ -786,21 +887,21 @@ def _operand_for_mode(state, bus, mode: str) -> jnp.ndarray:
     if mode == "imm":
         return _operand_byte(bus, state.PC + 1.0)
     if mode == "zp":
-        return _bus_read(bus, _addr_zp(state, bus))
+        return _bus_read_mode(bus, state, "zp")
     if mode == "zp_x":
-        return _bus_read(bus, _addr_zp_x(state, bus))
+        return _bus_read_mode(bus, state, "zp_x")
     if mode == "zp_y":
-        return _bus_read(bus, _addr_zp_y(state, bus))
+        return _bus_read_mode(bus, state, "zp_y")
     if mode == "abs":
-        return _bus_read(bus, _addr_abs(state, bus))
+        return _bus_read_mode(bus, state, "abs")
     if mode == "abs_x":
-        return _bus_read(bus, _addr_abs_x(state, bus))
+        return _bus_read_mode(bus, state, "abs_x")
     if mode == "abs_y":
-        return _bus_read(bus, _addr_abs_y(state, bus))
+        return _bus_read_mode(bus, state, "abs_y")
     if mode == "ind_x":
-        return _bus_read(bus, _addr_ind_x(state, bus))
+        return _bus_read_mode(bus, state, "ind_x")
     if mode == "ind_y":
-        return _bus_read(bus, _addr_ind_y(state, bus))
+        return _bus_read_mode(bus, state, "ind_y")
     raise ValueError(f"unknown mode {mode!r}")
 
 
@@ -1195,7 +1296,7 @@ def _do_branch(state: SoftCPUState, bus: SoftBus,
     flag_logit = logit_sign * (2.0 * flag_soft - 1.0)
 
     # Soft PC — sigmoid-blended.
-    pc_soft = soft_branch(flag_logit, pc_not_taken, pc_taken, alpha=10.0)
+    pc_soft = soft_branch(flag_logit, pc_not_taken, pc_taken, alpha=BRANCH_ALPHA)
 
     # Hard PC: read from `state.P` directly so a test that mutates only
     # P (and not P_X) still picks the right branch on forward.
@@ -1654,7 +1755,7 @@ def _branch_nop_imm(state, bus):
 
 # Zero-page NOPs — 2 bytes, 3 cycles. Dummy-reads the zp byte.
 def _branch_nop_zp(state, bus):
-    _ = _bus_read(bus, _addr_zp(state, bus))
+    _ = _bus_read_mode(bus, state, "zp")
     return state._replace(
         PC=state.PC + 2.0,
         cycles=state.cycles + 3.0,
@@ -1663,7 +1764,7 @@ def _branch_nop_zp(state, bus):
 
 # Zero-page,X NOPs — 2 bytes, 4 cycles.
 def _branch_nop_zp_x(state, bus):
-    _ = _bus_read(bus, _addr_zp_x(state, bus))
+    _ = _bus_read_mode(bus, state, "zp_x")
     return state._replace(
         PC=state.PC + 2.0,
         cycles=state.cycles + 4.0,
@@ -1672,7 +1773,7 @@ def _branch_nop_zp_x(state, bus):
 
 # Absolute NOP — 3 bytes, 4 cycles.
 def _branch_nop_abs(state, bus):
-    _ = _bus_read(bus, _addr_abs(state, bus))
+    _ = _bus_read_mode(bus, state, "abs")
     return state._replace(
         PC=state.PC + 3.0,
         cycles=state.cycles + 4.0,
@@ -1682,7 +1783,7 @@ def _branch_nop_abs(state, bus):
 # Absolute,X NOPs — 3 bytes, 4 cycles (no +1 page-cross penalty
 # modelled, matching the SOFT LDA abs,X handler convention).
 def _branch_nop_abs_x(state, bus):
-    _ = _bus_read(bus, _addr_abs_x(state, bus))
+    _ = _bus_read_mode(bus, state, "abs_x")
     return state._replace(
         PC=state.PC + 3.0,
         cycles=state.cycles + 4.0,
@@ -1704,32 +1805,32 @@ def _do_lax(state, bus, value, instr_len, cycles):
 
 
 def _branch_lax_zp(state, bus):
-    val = _bus_read(bus, _addr_zp(state, bus))
+    val = _bus_read_mode(bus, state, "zp")
     return _do_lax(state, bus, val, 2.0, 3.0)
 
 
 def _branch_lax_zp_y(state, bus):
-    val = _bus_read(bus, _addr_zp_y(state, bus))
+    val = _bus_read_mode(bus, state, "zp_y")
     return _do_lax(state, bus, val, 2.0, 4.0)
 
 
 def _branch_lax_abs(state, bus):
-    val = _bus_read(bus, _addr_abs(state, bus))
+    val = _bus_read_mode(bus, state, "abs")
     return _do_lax(state, bus, val, 3.0, 4.0)
 
 
 def _branch_lax_abs_y(state, bus):
-    val = _bus_read(bus, _addr_abs_y(state, bus))
+    val = _bus_read_mode(bus, state, "abs_y")
     return _do_lax(state, bus, val, 3.0, 4.0)
 
 
 def _branch_lax_ind_x(state, bus):
-    val = _bus_read(bus, _addr_ind_x(state, bus))
+    val = _bus_read_mode(bus, state, "ind_x")
     return _do_lax(state, bus, val, 2.0, 6.0)
 
 
 def _branch_lax_ind_y(state, bus):
-    val = _bus_read(bus, _addr_ind_y(state, bus))
+    val = _bus_read_mode(bus, state, "ind_y")
     return _do_lax(state, bus, val, 2.0, 5.0)
 
 
