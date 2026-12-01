@@ -103,7 +103,9 @@ def main(argv=None) -> int:
             J[:, :, u] = np.asarray(dy)
         dt = time.time() - t0
         out = a.out / f"{a.scene.stem}_a{alpha:g}_T{T:g}.npz"
+        ram_frames = np.stack([z["ram"][e - 1] for e in fe]).astype(np.uint8)
         np.savez_compressed(out, J=J, horizons=np.asarray(hz), alpha=alpha, T=T,
+                            ram0=np.asarray(z["ram0"], np.uint8), ram_frames=ram_frames,
                             n_instr=int(ends[-1]), seconds=dt, compile_seconds=compile_s)
         print(f"{a.scene.stem} alpha={alpha:g} T={T:g}: {ends[-1]} instr, forward exact, "
               f"J nonzero {int((J != 0).sum())}, {dt:.0f}s (compile {compile_s:.0f}s) -> {out.name}",

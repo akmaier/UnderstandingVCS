@@ -72,12 +72,16 @@ def main(argv=None) -> int:
     for jf in sorted((a.root / "jacobians").glob("*.npz")):
         m = re.match(r"(.+)_f(\d+)_a([\d.]+)_T([\d.]+)$", jf.stem)
         game, fstar, alpha, T = m.group(1), int(m.group(2)), float(m.group(3)), float(m.group(4))
-        scene = np.load(a.root / "scenes" / f"{game}_f{fstar}.npz")
         deltas, ram0, base, ram = load_interventions(a.root / "interventions" / f"{game}_f{fstar}.bin")
         z = np.load(jf)
-        fe = scene["frame_end"]
-        rec = np.stack([scene["ram"][fe[h - 1] - 1] for h in range(1, len(fe) + 1)]).astype(np.uint8)
-        if not (np.array_equal(ram0, scene["ram0"]) and np.array_equal(base, rec[:len(base)])):
+        if "ram_frames" in z:                      # self-contained J file (cluster runs)
+            rec, r0 = z["ram_frames"], z["ram0"]
+        else:                                      # older J files: read the scene trace
+            scene = np.load(a.root / "scenes" / f"{game}_f{fstar}.npz")
+            fe = scene["frame_end"]
+            rec = np.stack([scene["ram"][e - 1] for e in fe]).astype(np.uint8)
+            r0 = scene["ram0"]
+        if not (np.array_equal(ram0, r0) and np.array_equal(base, rec[:len(base)])):
             invalid.append(f"{game}_f{fstar}")
             continue
         for hi, H in enumerate(z["horizons"]):
