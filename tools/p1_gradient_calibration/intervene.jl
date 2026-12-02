@@ -6,7 +6,8 @@
 # every value v in {x-16, x-1, x+1, x+16} (mod 256, x = RAM[u] at f*), set
 # RAM[u] := v on a copy of the environment and rerun the same NOOP frames on the
 # hard machine. Records the RAM after each horizon frame for the unperturbed run
-# and for every intervention.
+# and for every intervention, and per intervention and frame whether the screen
+# differs from the unperturbed run (the effect is visible on screen).
 #
 # The NOOP frames bypass env_step!'s terminal short-circuit (env.terminal is
 # cleared before each frame), so an intervention that ends the game still
@@ -17,7 +18,7 @@
 
 include(joinpath(@__DIR__, "..", "jutari_trace_dump.jl"))   # _settings_for_rom (no main run)
 
-using JuTari.Env: StellaEnvironment, env_reset!, env_step!, get_ram
+using JuTari.Env: StellaEnvironment, env_reset!, env_step!, get_ram, get_screen
 
 const ACTIONS_FILE = joinpath(@__DIR__, "..", "breakout_video", "output",
                               "breakout_random_actions.txt")
@@ -28,14 +29,20 @@ function noop_frame!(env)
     env_step!(env, 0)
 end
 
-"RAM after each of `hmax` NOOP frames from `env` (mutated). Returns UInt8[hmax, 128]."
-function run_noop(env, hmax)
+"""RAM after each of `hmax` NOOP frames from `env` (mutated). Returns UInt8[hmax, 128]
+and the screens (Vector of frames), or, given `ref` screens, a UInt8[hmax] flag that is 1
+where the screen differs from `ref` (the intervention is visible on screen)."""
+function run_noop(env, hmax; ref = nothing)
     out = Array{UInt8}(undef, hmax, 128)
+    scr = Vector{Any}(undef, hmax)
+    vis = zeros(UInt8, hmax)
     for h in 1:hmax
         noop_frame!(env)
         out[h, :] = UInt8.(get_ram(env))
+        s = copy(get_screen(env))
+        ref === nothing ? (scr[h] = s) : (vis[h] = UInt8(s != ref[h]))
     end
-    out
+    ref === nothing ? (out, scr) : (out, vis)
 end
 
 function run_interventions(argv)
@@ -54,18 +61,20 @@ function run_interventions(argv)
         end
         done = fstar
         ram0 = UInt8.(get_ram(env))
-        base = run_noop(deepcopy(env), hmax)
+        base, base_scr = run_noop(deepcopy(env), hmax)
         # ram[h, o, u, d]: RAM cell o after horizon frame h, intervention on u with DELTAS[d]
         ram = Array{UInt8}(undef, hmax, 128, 128, length(DELTAS))
+        vis = Array{UInt8}(undef, hmax, 128, length(DELTAS))   # screen differs at frame h
         for u in 1:128, (d, dv) in enumerate(DELTAS)
             e = deepcopy(env)
             e.console.bus.ram[u] = UInt8(mod(Int(ram0[u]) + dv, 256))
-            ram[:, :, u, d] = run_noop(e, hmax)
+            ram[:, :, u, d], vis[:, u, d] = run_noop(e, hmax; ref = base_scr)
         end
         path = joinpath(outdir, "$(game)_f$(fstar).bin")
         open(path, "w") do io
             write(io, Int32(hmax), Int32(length(DELTAS)), Int32.(collect(DELTAS)))
             write(io, ram0, permutedims(base, (2, 1)), permutedims(ram, (2, 1, 3, 4)))
+            write(io, vis)   # vis[h, u, d] column-major = C order (d, u, h); absent in older files
         end
         println("$game f*=$fstar: $(128 * length(DELTAS)) interventions x $hmax frames ",
                 "in $(round(time() - t0, digits = 1)) s -> $(basename(path))")

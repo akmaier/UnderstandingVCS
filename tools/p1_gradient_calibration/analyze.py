@@ -40,8 +40,20 @@ def load_interventions(path: Path):
     ram0 = np.frombuffer(raw[off:off + 128], np.uint8); off += 128
     base = np.frombuffer(raw[off:off + hmax * 128], np.uint8).reshape(hmax, 128)
     off += hmax * 128
-    ram = np.frombuffer(raw[off:], np.uint8).reshape(nd, 128, hmax, 128)   # d, u, h, o
+    n = nd * 128 * hmax * 128
+    ram = np.frombuffer(raw[off:off + n], np.uint8).reshape(nd, 128, hmax, 128)   # d, u, h, o
     return deltas, ram0, base, ram
+
+
+def load_visibility(path: Path):
+    """vis[d, u, h] = 1 if intervention (d, u) changes the screen at frame h; None for
+    files written before intervene.jl recorded it."""
+    raw = path.read_bytes()
+    hmax, nd = (int(v) for v in np.frombuffer(raw[:8], np.int32))
+    off = 8 + 4 * nd + 128 + hmax * 128 + nd * 128 * hmax * 128
+    if len(raw) == off:
+        return None
+    return np.frombuffer(raw[off:off + nd * 128 * hmax], np.uint8).reshape(nd, 128, hmax)
 
 
 def signed(a):

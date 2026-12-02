@@ -53,3 +53,56 @@ laptop), `analyze.py` (run on the first laptop once all Jacobians are in),
   scenes, 90 more Jacobians (150/150 forward exact), intervene.jl for all 10 games
   (30 sets, regenerated here), `analyze.py` -> `results/p1_gradcal/scores.json`
   (600 rows, invalid scenes: none). Breakout added to `run_all.sh` / `p1_gradcal.sbatch`.
+
+## 2. Repeated contexts: 30 scenes per game (all 10 games)
+
+Question: does the gradient find more of the true RAM->RAM dependencies when the same
+pair is seen in many contexts? With 3 scenes per game the answer is no (recall 3.0% ->
+3.1% at H=1). This run uses 30 contexts per game and stays at H <= 16 to keep the cost
+down (recall changes little from H=16 to 64). `intervene.jl` now also records whether
+each intervention changes the screen, so recall can be split into dependencies visible
+on screen and internal ones. Same load rules as section 1 (plugged in, at most 3 jobs).
+
+Cost estimate (from section 1): jaxtari stepping to f* ~1.5 h per game, recording
+~3–4 min per 16-frame scene, a Jacobian setting ~3–5 min, jutari interventions ~15 s
+per scene: about 10–12 h in total with 3 parallel jobs.
+
+Everything goes under `results/p1_gradcal/rep30/` (scenes, interventions, logs gitignored).
+
+- [ ] **2a. Record scenes** f* = 120, 140, ..., 700 (30 per game), 16 NOOP frames:
+  ```bash
+  R=results/p1_gradcal/rep30; mkdir -p $R/logs
+  SC=$(seq -s, 120 20 700)
+  printf '%s\n' breakout elevator_action freeway montezuma_revenge ms_pacman pong \
+      road_runner robotank seaquest space_invaders | xargs -P 3 -I{} sh -c \
+    "jaxtari/.venv/bin/python tools/p1_gradient_calibration/record_scene.py --game {} \
+       --scenes $SC --hmax 16 --out $R/scenes > $R/logs/record_{}.log 2>&1"
+  ```
+  Expect 300 files `$R/scenes/<game>_f<f*>.npz`; note in the checkbox any scene with
+  `terminal_at_f*=True`.
+
+- [ ] **2b. Jacobians**, two settings (plain SOFT-STE and address relaxation):
+  ```bash
+  ls $R/scenes/*.npz | xargs -P 3 -I{} sh -c \
+    "jaxtari/.venv/bin/python tools/p1_gradient_calibration/jacobian.py {} \
+       --settings 10:0,10:1 --out $R/jacobians > $R/logs/jacobian_\$(basename {} .npz).log 2>&1"
+  ```
+  Expect 600 files. Any `forward != hard` is a real finding: stop and report it.
+
+- [ ] **2c. Interventions** (jutari, needs the updated `intervene.jl` with screen flags):
+  ```bash
+  SC=$(seq -s, 120 20 700)
+  printf '%s\n' breakout elevator_action freeway montezuma_revenge ms_pacman pong \
+      road_runner robotank seaquest space_invaders | xargs -P 3 -I{} sh -c \
+    "julia --project=jutari tools/p1_gradient_calibration/intervene.jl {} $SC 16 $R/interventions \
+       > $R/logs/intervene_{}.log 2>&1"
+  ```
+
+- [ ] **2d. Analysis and commit:**
+  ```bash
+  python3 tools/p1_gradient_calibration/analyze.py --root $R
+  python3 tools/p1_gradient_calibration/contexts.py --root $R | tee $R/contexts.txt
+  git add $R/jacobians $R/scores.json $R/contexts.json $R/contexts.txt todo.md
+  ```
+  `analyze.py` must report no invalid scenes. Paste the `contexts.py` table for k = 1,
+  3, 10, 30 into the commit message.
