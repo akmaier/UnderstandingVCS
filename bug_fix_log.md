@@ -14,6 +14,19 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### 🔍 FASTHARD batched engine: B=16,384 GPU OOM is the initial row hash, not the step — 2026-12-02
+- **Symptom**: stage-4 GPU sweep (GTX 1080 Ti 11 GB) fails at B=16,384 with a 6.17 GiB allocation.
+- **Root cause** (CPU HLO + `memory_analysis()`, `tools/fasthard/kernel_anatomy/`): `roll` in
+  `jaxtari/jaxtari/fast/batch.py:272` hashes the incoming framebuffers with `vmap(vmap(vmap(row_hash)))`;
+  `row_hash` multiplies a [160] row by ROW_C [2,160] before summing, so XLA materialises u32[B,2,312,2,160]
+  (798 KB/lane; 204 of the 211 MB temp at B=256). 6.17 GiB / 16,384 = 404,352 B = u32[2,312,160] + u32[2,312,2]
+  exactly. The per-step temporaries are only ~27 KB/lane.
+- **Fix (not applied; engine untouched by this analysis)**: compute the initial `rh` row by row (`lax.map`) or as an
+  integer dot, so B >= 16k fits. Not a correctness issue.
+- **Also measured**: the step body is 722 thunks (not 616: that counted loop fusions only), ~824 kernels and ~6 host
+  predicate syncs per step incl. render/conds, ~100 KB of state traffic per lane per step (90x the 1,123-byte
+  state). Details: jaxtari/FASTHARD.md "Kernel reduction: analysis and options".
+
 ### 🔧 FASTHARD stage 4 (jaxtari/fast/batch.py, flip.py, cpu.py make_cpu): batching + flip API — 2026-12-02
 - **Result**: branch-free micro-op CPU (7 fused bus slots per opcode from decode tables), an explicitly batched
   engine (batch-level while loop; line render only for lanes that end a line, compacted; framebuffer out of the

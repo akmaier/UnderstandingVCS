@@ -1,0 +1,557 @@
+# seaquest B=256 mode=hash unroll=1 conds=True (from the CPU HLO dump)
+
+computations 1963, fusion instructions in module 1688, memory None
+
+## step: loop condition: 3 kernels, 0.00 MB operand+result
+     2  fusion: elementwise
+     1  fusion: reduce to scalar (jnp.any)
+  -- by source (innermost fast/*.py frame)
+     2  batch.py:294 (<lambda>)
+     1  (no source: XLA-inserted)
+  -- by group (innermost source frame)
+     2     0.00 MB  step: batch.py other
+     1     0.00 MB  XLA-inserted (no source: copies, broadcasts, layout)
+  -- group | category
+     1  step: batch.py other | fusion: elementwise
+     1  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+     1  step: batch.py other | fusion: reduce to scalar (jnp.any)
+  -- largest by bytes
+      0.00 MB  fusion: elementwise @ batch.py:294 (<lambda>)  pred[256]{0}
+      0.00 MB  fusion: elementwise @ (no source: XLA-inserted)  pred[8]{0}
+      0.00 MB  fusion: reduce to scalar (jnp.any) @ batch.py:294 (<lambda>)  pred[]
+
+## step: body: 722 kernels, 25.72 MB operand+result
+   389  fusion: elementwise
+   134  fusion: gather (+elementwise)
+    55  copy
+    46  fusion: reduce
+    45  fusion: dynamic-update-slice
+    25  fusion: scatter
+    16  fusion: concatenate
+     8  concatenate
+     2  conditional
+     2  while (loop)
+  -- by source (innermost fast/*.py frame)
+    83  bus.py:109 (access)
+    76  batch.py:82 (f)
+    67  (no source: XLA-inserted)
+    50  tia.py:376 (tia_write_render_fields)
+    25  tia.py:423 (tia_write_render_fields)
+    20  tia.py:373 (tia_write_render_fields)
+    15  tia.py:366 (tia_write_render_fields)
+    15  cpu.py:598 (derived)
+    14  cpu.py:618 (exec_instruction)
+    12  bus.py:50 (peek)
+    10  tia.py:446 (tia_write_render_fields)
+    10  tia_timing.py:140 (tia_write_fields)
+    10  cpu.py:619 (exec_instruction)
+    10  tia.py:368 (tia_write_render_fields)
+    10  tia.py:367 (tia_write_render_fields)
+    10  bus.py:77 (poke)
+     8  riot.py:54 (riot_read)
+     7  tia_timing.py:125 (tia_read)
+     7  tia_timing.py:114 (tia_read)
+     7  cart.py:79 (_rd)
+     7  tia_timing.py:128 (tia_read)
+     7  tia_timing.py:123 (tia_read)
+     7  tia_timing.py:121 (tia_read)
+     6  cpu.py:620 (exec_instruction)
+     6  cpu.py:628 (exec_instruction)
+  -- by group (innermost source frame)
+   206     9.67 MB  CPU: TIA write render effects (queue, HMOVE, RES*)
+   162     2.28 MB  CPU: decode / address / ALU selects (cpu.py)
+    83     6.94 MB  CPU: per-slot state select (bus.access, 7 slots x changed fields)
+    76     0.96 MB  step: per-lane select of the whole state (_tree_where)
+    67     4.71 MB  XLA-inserted (no source: copies, broadcasts, layout)
+    35     0.17 MB  CPU: TIA register read (tia_timing.tia_read)
+    22     0.65 MB  CPU: bus peek/poke region decode + RAM read/write (bus.py)
+    18     0.13 MB  step: batch.py body (flip, bookkeeping, gathers/scatters)
+    15     0.04 MB  CPU: TIA write timing effects (tia_write_fields)
+    14     0.03 MB  CPU: RIOT read/write (riot.py)
+    10     0.04 MB  post-step: TIA timing advance (advance_timing)
+     7     0.01 MB  CPU: ROM fetch / mapper (cart.py)
+     5     0.09 MB  CPU: collision catch-up lookup (cx_catch_up)
+     2     0.00 MB  step: batch.py other
+  -- group | category
+   112  CPU: decode / address / ALU selects (cpu.py) | fusion: elementwise
+    78  CPU: per-slot state select (bus.access, 7 slots x changed fields) | fusion: elementwise
+    76  step: per-lane select of the whole state (_tree_where) | fusion: elementwise
+    60  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: elementwise
+    60  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: gather (+elementwise)
+    55  XLA-inserted (no source: copies, broadcasts, layout) | copy
+    45  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: dynamic-update-slice
+    35  CPU: TIA register read (tia_timing.tia_read) | fusion: gather (+elementwise)
+    25  CPU: decode / address / ALU selects (cpu.py) | fusion: reduce
+    20  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: scatter
+    17  CPU: decode / address / ALU selects (cpu.py) | fusion: gather (+elementwise)
+    15  CPU: TIA write timing effects (tia_write_fields) | fusion: elementwise
+    14  step: batch.py body (flip, bookkeeping, gathers/scatters) | fusion: elementwise
+    12  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+    11  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: reduce
+    10  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: concatenate
+    10  post-step: TIA timing advance (advance_timing) | fusion: elementwise
+     8  CPU: RIOT read/write (riot.py) | fusion: reduce
+     8  CPU: decode / address / ALU selects (cpu.py) | concatenate
+     7  CPU: ROM fetch / mapper (cart.py) | fusion: gather (+elementwise)
+     7  CPU: bus peek/poke region decode + RAM read/write (bus.py) | fusion: gather (+elementwise)
+     5  CPU: collision catch-up lookup (cx_catch_up) | fusion: elementwise
+     5  CPU: bus peek/poke region decode + RAM read/write (bus.py) | fusion: concatenate
+     5  CPU: bus peek/poke region decode + RAM read/write (bus.py) | fusion: elementwise
+     5  CPU: bus peek/poke region decode + RAM read/write (bus.py) | fusion: scatter
+     4  CPU: RIOT read/write (riot.py) | fusion: gather (+elementwise)
+     4  CPU: per-slot state select (bus.access, 7 slots x changed fields) | fusion: gather (+elementwise)
+     2  CPU: RIOT read/write (riot.py) | fusion: elementwise
+     2  step: batch.py body (flip, bookkeeping, gathers/scatters) | fusion: reduce
+     2  step: batch.py body (flip, bookkeeping, gathers/scatters) | conditional
+     2  step: batch.py other | while (loop)
+     1  CPU: per-slot state select (bus.access, 7 slots x changed fields) | fusion: concatenate
+  -- largest by bytes
+      0.19 MB  fusion: elementwise @ bus.py:109 (access)  s32[256]{0}
+      0.19 MB  fusion: elementwise @ bus.py:109 (access)  s32[256]{0}
+      0.19 MB  fusion: elementwise @ bus.py:109 (access)  pred[256]{0}
+      0.18 MB  fusion: elementwise @ tia.py:446 (tia_write_render_fields)  s32[256,48]{1,0}
+      0.17 MB  fusion: elementwise @ tia.py:446 (tia_write_render_fields)  s32[256,48]{1,0}
+      0.17 MB  fusion: elementwise @ tia.py:446 (tia_write_render_fields)  s32[256,48]{1,0}
+
+## step: body > cond cond.592 [batch.py:203 (body)] branch 0: 0 kernels, 0.00 MB operand+result
+  -- by source (innermost fast/*.py frame)
+  -- by group (innermost source frame)
+  -- group | category
+  -- largest by bytes
+
+## step: body > cond cond.592 [batch.py:203 (body)] branch 1: 682 kernels, 70.95 MB operand+result
+   340  fusion: elementwise
+   157  fusion: gather (+elementwise)
+    45  fusion: reduce
+    45  fusion: dynamic-update-slice
+    40  copy
+    25  fusion: scatter
+    16  fusion: concatenate
+     9  concatenate
+     5  fusion: reduce to scalar (jnp.any)
+  -- by source (innermost fast/*.py frame)
+    55  tia.py:376 (tia_write_render_fields)
+    54  (no source: XLA-inserted)
+    50  batch.py:82 (f)
+    40  bus.py:109 (access)
+    25  tia.py:423 (tia_write_render_fields)
+    20  tia.py:373 (tia_write_render_fields)
+    16  tia.py:180 (pair_hits)
+    15  cpu.py:618 (exec_instruction)
+    15  tia.py:366 (tia_write_render_fields)
+    15  cpu.py:598 (derived)
+    12  bus.py:50 (peek)
+    12  tia.py:153 (player)
+    10  tia.py:446 (tia_write_render_fields)
+    10  tia_timing.py:140 (tia_write_fields)
+    10  cpu.py:619 (exec_instruction)
+    10  tia.py:368 (tia_write_render_fields)
+    10  tia.py:367 (tia_write_render_fields)
+    10  bus.py:77 (poke)
+     9  tia.py:151 (player)
+     9  tia.py:170 (missile)
+     8  riot.py:54 (riot_read)
+     7  cart.py:79 (_rd)
+     7  cpu.py:620 (exec_instruction)
+     7  tia_timing.py:128 (tia_read)
+     7  tia_timing.py:125 (tia_read)
+  -- by group (innermost source frame)
+   211     9.68 MB  CPU: TIA write render effects (queue, HMOVE, RES*)
+   159     2.08 MB  CPU: decode / address / ALU selects (cpu.py)
+    58    34.67 MB  render: scanline renderer (render_line_core & co)
+    54    15.61 MB  XLA-inserted (no source: copies, broadcasts, layout)
+    50     4.32 MB  step: per-lane select of the whole state (_tree_where)
+    40     3.22 MB  CPU: per-slot state select (bus.access, 7 slots x changed fields)
+    35     0.35 MB  CPU: TIA register read (tia_timing.tia_read)
+    27     0.67 MB  CPU: bus peek/poke region decode + RAM read/write (bus.py)
+    15     0.04 MB  CPU: TIA write timing effects (tia_write_fields)
+    14     0.03 MB  CPU: RIOT read/write (riot.py)
+    11     0.19 MB  CPU: collision catch-up lookup (cx_catch_up)
+     7     0.01 MB  CPU: ROM fetch / mapper (cart.py)
+     1     0.10 MB  step: batch.py other
+  -- group | category
+   111  CPU: decode / address / ALU selects (cpu.py) | fusion: elementwise
+    60  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: elementwise
+    60  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: gather (+elementwise)
+    45  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: dynamic-update-slice
+    43  step: per-lane select of the whole state (_tree_where) | fusion: elementwise
+    40  render: scanline renderer (render_line_core & co) | fusion: elementwise
+    40  XLA-inserted (no source: copies, broadcasts, layout) | copy
+    40  CPU: per-slot state select (bus.access, 7 slots x changed fields) | fusion: elementwise
+    35  CPU: TIA register read (tia_timing.tia_read) | fusion: gather (+elementwise)
+    25  CPU: decode / address / ALU selects (cpu.py) | fusion: reduce
+    20  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: scatter
+    16  render: scanline renderer (render_line_core & co) | fusion: gather (+elementwise)
+    15  CPU: decode / address / ALU selects (cpu.py) | fusion: gather (+elementwise)
+    15  CPU: TIA write timing effects (tia_write_fields) | fusion: elementwise
+    14  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+    11  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: reduce
+    10  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: concatenate
+     9  CPU: bus peek/poke region decode + RAM read/write (bus.py) | fusion: elementwise
+     8  CPU: RIOT read/write (riot.py) | fusion: reduce
+     8  CPU: bus peek/poke region decode + RAM read/write (bus.py) | fusion: gather (+elementwise)
+     8  CPU: decode / address / ALU selects (cpu.py) | concatenate
+     7  CPU: ROM fetch / mapper (cart.py) | fusion: gather (+elementwise)
+     6  CPU: collision catch-up lookup (cx_catch_up) | fusion: gather (+elementwise)
+     6  step: per-lane select of the whole state (_tree_where) | fusion: gather (+elementwise)
+     5  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: reduce to scalar (jnp.any)
+     5  CPU: collision catch-up lookup (cx_catch_up) | fusion: elementwise
+     5  CPU: bus peek/poke region decode + RAM read/write (bus.py) | fusion: concatenate
+     5  CPU: bus peek/poke region decode + RAM read/write (bus.py) | fusion: scatter
+     4  CPU: RIOT read/write (riot.py) | fusion: gather (+elementwise)
+     2  CPU: RIOT read/write (riot.py) | fusion: elementwise
+     1  render: scanline renderer (render_line_core & co) | concatenate
+     1  render: scanline renderer (render_line_core & co) | fusion: reduce
+     1  step: batch.py other | fusion: elementwise
+     1  step: per-lane select of the whole state (_tree_where) | fusion: concatenate
+  -- largest by bytes
+      4.92 MB  fusion: elementwise @ (no source: XLA-inserted)  s32[256,15,10,16]{3,2,1,0}
+      3.94 MB  fusion: reduce @ tia.py:332 (catch_up_table)  s32[256,160,8]{2,1,0}
+      3.07 MB  fusion: elementwise @ (no source: XLA-inserted)  s32[256,15,10,16]{3,2,1,0}
+      3.01 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[256,160,1]{2,1,0}
+      2.61 MB  fusion: elementwise @ (no source: XLA-inserted)  s32[256,15,10]{2,1,0}
+      2.03 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[256,160,1]{2,1,0}
+
+## step: body > while while.688 [batch.py:175 (render_phase)] cond: 2 kernels, 0.00 MB operand+result
+     1  fusion: elementwise
+     1  fusion: reduce to scalar (jnp.any)
+  -- by source (innermost fast/*.py frame)
+     1  (no source: XLA-inserted)
+     1  batch.py:175 (<lambda>)
+  -- by group (innermost source frame)
+     1     0.00 MB  XLA-inserted (no source: copies, broadcasts, layout)
+     1     0.00 MB  step: batch.py other
+  -- group | category
+     1  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+     1  step: batch.py other | fusion: reduce to scalar (jnp.any)
+  -- largest by bytes
+      0.00 MB  fusion: elementwise @ (no source: XLA-inserted)  pred[8]{0}
+      0.00 MB  fusion: reduce to scalar (jnp.any) @ batch.py:175 (<lambda>)  pred[]
+
+## step: body > while while.688 [batch.py:175 (render_phase)] body: 113 kernels, 3.61 MB operand+result
+    40  fusion: elementwise
+    32  fusion: gather (+elementwise)
+    23  fusion: scatter
+    12  copy
+     3  fusion: reduce
+     1  sort
+     1  fusion: concatenate
+     1  while (loop)
+  -- by source (innermost fast/*.py frame)
+    28  (no source: XLA-inserted)
+    23  batch.py:161 (body)
+    21  batch.py:165 (body)
+     5  batch.py:158 (body)
+     2  tia.py:257 (render_line_core)
+     2  tia.py:266 (render_line_core)
+     2  batch.py:171 (body)
+     2  tia.py:262 (render_line_core)
+     2  tia.py:258 (render_line_core)
+     2  batch.py:62 (row_hash)
+     1  batch.py:172 (body)
+     1  tia.py:313 (render_line_core)
+     1  tia.py:163 (missile)
+     1  tia.py:314 (render_line_core)
+     1  tia.py:164 (missile)
+     1  tia.py:133 (object_masks)
+     1  tia.py:311 (render_line_core)
+     1  tia.py:278 (body)
+     1  tia.py:321 (render_line_core)
+     1  tia.py:107 (_i)
+     1  tia.py:256 (render_line_core)
+     1  tia.py:261 (render_line_core)
+     1  tia.py:264 (render_line_core)
+     1  tia.py:260 (render_line_core)
+     1  tia.py:259 (render_line_core)
+  -- by group (innermost source frame)
+    52     2.89 MB  step: batch.py body (flip, bookkeeping, gathers/scatters)
+    30     0.41 MB  render: scanline renderer (render_line_core & co)
+    28     0.17 MB  XLA-inserted (no source: copies, broadcasts, layout)
+     2     0.13 MB  render: row hash
+     1     0.02 MB  CPU: TIA write render effects (queue, HMOVE, RES*)
+  -- group | category
+    24  step: batch.py body (flip, bookkeeping, gathers/scatters) | fusion: gather (+elementwise)
+    23  step: batch.py body (flip, bookkeeping, gathers/scatters) | fusion: scatter
+    18  render: scanline renderer (render_line_core & co) | fusion: elementwise
+    16  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+    12  XLA-inserted (no source: copies, broadcasts, layout) | copy
+     8  render: scanline renderer (render_line_core & co) | fusion: gather (+elementwise)
+     4  step: batch.py body (flip, bookkeeping, gathers/scatters) | fusion: elementwise
+     1  step: batch.py body (flip, bookkeeping, gathers/scatters) | fusion: reduce
+     1  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: elementwise
+     1  render: scanline renderer (render_line_core & co) | sort
+     1  render: scanline renderer (render_line_core & co) | fusion: reduce
+     1  render: scanline renderer (render_line_core & co) | fusion: concatenate
+     1  render: scanline renderer (render_line_core & co) | while (loop)
+     1  render: row hash | fusion: elementwise
+     1  render: row hash | fusion: reduce
+  -- largest by bytes
+      2.56 MB  fusion: scatter @ batch.py:171 (body)  u32[256,2,312,2]{3,2,1,0}
+      0.12 MB  fusion: elementwise @ batch.py:62 (row_hash)  u32[64,2,160]{2,1,0}
+      0.08 MB  fusion: elementwise @ (no source: XLA-inserted)  u32[64,2,5]{2,1,0}
+      0.06 MB  fusion: gather (+elementwise) @ batch.py:161 (body)  s32[64,1,48]{2,1,0}
+      0.06 MB  fusion: gather (+elementwise) @ batch.py:161 (body)  s32[64,1,48]{2,1,0}
+      0.06 MB  fusion: gather (+elementwise) @ batch.py:161 (body)  s32[64,1,48]{2,1,0}
+
+## step: body > while while.688 [batch.py:175 (render_phase)] body > while while.546 [tia.py:292 (render_line_core)] cond: 3 kernels, 0.00 MB operand+result
+     2  fusion: elementwise
+     1  fusion: reduce to scalar (jnp.any)
+  -- by source (innermost fast/*.py frame)
+     1  tia.py:269 (cond)
+     1  (no source: XLA-inserted)
+     1  tia.py:292 (render_line_core)
+  -- by group (innermost source frame)
+     2     0.00 MB  render: scanline renderer (render_line_core & co)
+     1     0.00 MB  XLA-inserted (no source: copies, broadcasts, layout)
+  -- group | category
+     1  render: scanline renderer (render_line_core & co) | fusion: elementwise
+     1  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+     1  render: scanline renderer (render_line_core & co) | fusion: reduce to scalar (jnp.any)
+  -- largest by bytes
+      0.00 MB  fusion: elementwise @ tia.py:269 (cond)  pred[64]{0}
+      0.00 MB  fusion: elementwise @ (no source: XLA-inserted)  pred[2]{0}
+      0.00 MB  fusion: reduce to scalar (jnp.any) @ tia.py:292 (render_line_core)  pred[]
+
+## step: body > while while.688 [batch.py:175 (render_phase)] body > while while.546 [tia.py:292 (render_line_core)] body: 91 kernels, 9.75 MB operand+result
+    52  fusion: elementwise
+    22  fusion: gather (+elementwise)
+    13  copy
+     1  fusion: concatenate
+     1  fusion: scatter
+     1  concatenate
+     1  fusion: reduce
+  -- by source (innermost fast/*.py frame)
+    16  tia.py:180 (pair_hits)
+    14  (no source: XLA-inserted)
+    14  tia.py:292 (render_line_core)
+    12  tia.py:151 (player)
+    12  tia.py:153 (player)
+     6  tia.py:148 (player)
+     6  tia.py:170 (missile)
+     3  tia.py:217 (apply_write)
+     2  tia.py:142 (player)
+     2  tia.py:129 (object_masks)
+     2  tia.py:284 (body)
+     1  tia.py:273 (body)
+     1  tia.py:281 (body)
+  -- by group (innermost source frame)
+    77     9.53 MB  render: scanline renderer (render_line_core & co)
+    14     0.23 MB  XLA-inserted (no source: copies, broadcasts, layout)
+  -- group | category
+    51  render: scanline renderer (render_line_core & co) | fusion: elementwise
+    22  render: scanline renderer (render_line_core & co) | fusion: gather (+elementwise)
+    13  XLA-inserted (no source: copies, broadcasts, layout) | copy
+     1  render: scanline renderer (render_line_core & co) | fusion: concatenate
+     1  render: scanline renderer (render_line_core & co) | fusion: scatter
+     1  render: scanline renderer (render_line_core & co) | concatenate
+     1  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+     1  render: scanline renderer (render_line_core & co) | fusion: reduce
+  -- largest by bytes
+      1.22 MB  fusion: elementwise @ tia.py:292 (render_line_core)  s32[64,160]{1,0}
+      0.77 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[64,160,1]{2,1,0}
+      0.52 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[64,160,1]{2,1,0}
+      0.52 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[64,160,1]{2,1,0}
+      0.52 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[64,160,1]{2,1,0}
+      0.52 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[64,160,1]{2,1,0}
+
+## step: body > while while.689 [batch.py:175 (render_phase)] cond: 2 kernels, 0.00 MB operand+result
+     1  fusion: elementwise
+     1  fusion: reduce to scalar (jnp.any)
+  -- by source (innermost fast/*.py frame)
+     1  (no source: XLA-inserted)
+     1  batch.py:175 (<lambda>)
+  -- by group (innermost source frame)
+     1     0.00 MB  XLA-inserted (no source: copies, broadcasts, layout)
+     1     0.00 MB  step: batch.py other
+  -- group | category
+     1  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+     1  step: batch.py other | fusion: reduce to scalar (jnp.any)
+  -- largest by bytes
+      0.00 MB  fusion: elementwise @ (no source: XLA-inserted)  pred[8]{0}
+      0.00 MB  fusion: reduce to scalar (jnp.any) @ batch.py:175 (<lambda>)  pred[]
+
+## step: body > while while.689 [batch.py:175 (render_phase)] body: 113 kernels, 3.61 MB operand+result
+    40  fusion: elementwise
+    32  fusion: gather (+elementwise)
+    23  fusion: scatter
+    12  copy
+     3  fusion: reduce
+     1  sort
+     1  fusion: concatenate
+     1  while (loop)
+  -- by source (innermost fast/*.py frame)
+    28  (no source: XLA-inserted)
+    23  batch.py:161 (body)
+    21  batch.py:165 (body)
+     5  batch.py:158 (body)
+     2  tia.py:257 (render_line_core)
+     2  tia.py:266 (render_line_core)
+     2  batch.py:171 (body)
+     2  tia.py:262 (render_line_core)
+     2  tia.py:258 (render_line_core)
+     2  batch.py:62 (row_hash)
+     1  batch.py:172 (body)
+     1  tia.py:313 (render_line_core)
+     1  tia.py:163 (missile)
+     1  tia.py:314 (render_line_core)
+     1  tia.py:164 (missile)
+     1  tia.py:133 (object_masks)
+     1  tia.py:311 (render_line_core)
+     1  tia.py:278 (body)
+     1  tia.py:321 (render_line_core)
+     1  tia.py:107 (_i)
+     1  tia.py:256 (render_line_core)
+     1  tia.py:261 (render_line_core)
+     1  tia.py:264 (render_line_core)
+     1  tia.py:260 (render_line_core)
+     1  tia.py:259 (render_line_core)
+  -- by group (innermost source frame)
+    52     2.89 MB  step: batch.py body (flip, bookkeeping, gathers/scatters)
+    30     0.41 MB  render: scanline renderer (render_line_core & co)
+    28     0.17 MB  XLA-inserted (no source: copies, broadcasts, layout)
+     2     0.13 MB  render: row hash
+     1     0.02 MB  CPU: TIA write render effects (queue, HMOVE, RES*)
+  -- group | category
+    24  step: batch.py body (flip, bookkeeping, gathers/scatters) | fusion: gather (+elementwise)
+    23  step: batch.py body (flip, bookkeeping, gathers/scatters) | fusion: scatter
+    18  render: scanline renderer (render_line_core & co) | fusion: elementwise
+    16  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+    12  XLA-inserted (no source: copies, broadcasts, layout) | copy
+     8  render: scanline renderer (render_line_core & co) | fusion: gather (+elementwise)
+     4  step: batch.py body (flip, bookkeeping, gathers/scatters) | fusion: elementwise
+     1  step: batch.py body (flip, bookkeeping, gathers/scatters) | fusion: reduce
+     1  CPU: TIA write render effects (queue, HMOVE, RES*) | fusion: elementwise
+     1  render: scanline renderer (render_line_core & co) | sort
+     1  render: scanline renderer (render_line_core & co) | fusion: reduce
+     1  render: scanline renderer (render_line_core & co) | fusion: concatenate
+     1  render: scanline renderer (render_line_core & co) | while (loop)
+     1  render: row hash | fusion: elementwise
+     1  render: row hash | fusion: reduce
+  -- largest by bytes
+      2.56 MB  fusion: scatter @ batch.py:171 (body)  u32[256,2,312,2]{3,2,1,0}
+      0.12 MB  fusion: elementwise @ batch.py:62 (row_hash)  u32[64,2,160]{2,1,0}
+      0.08 MB  fusion: elementwise @ (no source: XLA-inserted)  u32[64,2,5]{2,1,0}
+      0.06 MB  fusion: gather (+elementwise) @ batch.py:161 (body)  s32[64,1,48]{2,1,0}
+      0.06 MB  fusion: gather (+elementwise) @ batch.py:161 (body)  s32[64,1,48]{2,1,0}
+      0.06 MB  fusion: gather (+elementwise) @ batch.py:161 (body)  s32[64,1,48]{2,1,0}
+
+## step: body > while while.689 [batch.py:175 (render_phase)] body > while while.559 [tia.py:292 (render_line_core)] cond: 3 kernels, 0.00 MB operand+result
+     2  fusion: elementwise
+     1  fusion: reduce to scalar (jnp.any)
+  -- by source (innermost fast/*.py frame)
+     1  tia.py:269 (cond)
+     1  (no source: XLA-inserted)
+     1  tia.py:292 (render_line_core)
+  -- by group (innermost source frame)
+     2     0.00 MB  render: scanline renderer (render_line_core & co)
+     1     0.00 MB  XLA-inserted (no source: copies, broadcasts, layout)
+  -- group | category
+     1  render: scanline renderer (render_line_core & co) | fusion: elementwise
+     1  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+     1  render: scanline renderer (render_line_core & co) | fusion: reduce to scalar (jnp.any)
+  -- largest by bytes
+      0.00 MB  fusion: elementwise @ tia.py:269 (cond)  pred[64]{0}
+      0.00 MB  fusion: elementwise @ (no source: XLA-inserted)  pred[2]{0}
+      0.00 MB  fusion: reduce to scalar (jnp.any) @ tia.py:292 (render_line_core)  pred[]
+
+## step: body > while while.689 [batch.py:175 (render_phase)] body > while while.559 [tia.py:292 (render_line_core)] body: 91 kernels, 9.75 MB operand+result
+    52  fusion: elementwise
+    22  fusion: gather (+elementwise)
+    13  copy
+     1  fusion: concatenate
+     1  fusion: scatter
+     1  concatenate
+     1  fusion: reduce
+  -- by source (innermost fast/*.py frame)
+    16  tia.py:180 (pair_hits)
+    14  (no source: XLA-inserted)
+    14  tia.py:292 (render_line_core)
+    12  tia.py:151 (player)
+    12  tia.py:153 (player)
+     6  tia.py:148 (player)
+     6  tia.py:170 (missile)
+     3  tia.py:217 (apply_write)
+     2  tia.py:142 (player)
+     2  tia.py:129 (object_masks)
+     2  tia.py:284 (body)
+     1  tia.py:273 (body)
+     1  tia.py:281 (body)
+  -- by group (innermost source frame)
+    77     9.53 MB  render: scanline renderer (render_line_core & co)
+    14     0.23 MB  XLA-inserted (no source: copies, broadcasts, layout)
+  -- group | category
+    51  render: scanline renderer (render_line_core & co) | fusion: elementwise
+    22  render: scanline renderer (render_line_core & co) | fusion: gather (+elementwise)
+    13  XLA-inserted (no source: copies, broadcasts, layout) | copy
+     1  render: scanline renderer (render_line_core & co) | fusion: concatenate
+     1  render: scanline renderer (render_line_core & co) | fusion: scatter
+     1  render: scanline renderer (render_line_core & co) | concatenate
+     1  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+     1  render: scanline renderer (render_line_core & co) | fusion: reduce
+  -- largest by bytes
+      1.22 MB  fusion: elementwise @ tia.py:292 (render_line_core)  s32[64,160]{1,0}
+      0.77 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[64,160,1]{2,1,0}
+      0.52 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[64,160,1]{2,1,0}
+      0.52 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[64,160,1]{2,1,0}
+      0.52 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[64,160,1]{2,1,0}
+      0.52 MB  fusion: elementwise @ tia.py:180 (pair_hits)  pred[64,160,1]{2,1,0}
+
+## step: body > cond cond.643 [batch.py:256 (body)] branch 0: 4 kernels, 0.01 MB operand+result
+     4  copy
+  -- by source (innermost fast/*.py frame)
+     4  (no source: XLA-inserted)
+  -- by group (innermost source frame)
+     4     0.01 MB  XLA-inserted (no source: copies, broadcasts, layout)
+  -- group | category
+     4  XLA-inserted (no source: copies, broadcasts, layout) | copy
+  -- largest by bytes
+      0.00 MB  copy @ (no source: XLA-inserted)  s32[256]{0}
+      0.00 MB  copy @ (no source: XLA-inserted)  s32[256]{0}
+      0.00 MB  copy @ (no source: XLA-inserted)  s32[256]{0}
+      0.00 MB  copy @ (no source: XLA-inserted)  pred[256]{0}
+
+## step: body > cond cond.643 [batch.py:256 (body)] branch 1: 16 kernels, 2.39 MB operand+result
+     6  fusion: elementwise
+     3  fusion: gather (+elementwise)
+     3  fusion: scatter
+     1  fusion: reduce to scalar (jnp.any)
+     1  fusion: concatenate
+     1  fusion: dynamic-update-slice
+     1  fusion: reduce
+  -- by source (innermost fast/*.py frame)
+     3  batch.py:82 (f)
+     2  batch.py:237 (on_frame_end)
+     2  batch.py:69 (screen_hash)
+     1  inputs.py:93 (apply_action)
+     1  batch.py:245 (on_frame_end)
+     1  batch.py:251 (on_frame_end)
+     1  batch.py:144 (frame_start)
+     1  batch.py:253 (on_frame_end)
+     1  batch.py:252 (on_frame_end)
+     1  batch.py:240 (on_frame_end)
+     1  (no source: XLA-inserted)
+     1  batch.py:238 (on_frame_end)
+  -- by group (innermost source frame)
+    11     1.94 MB  step: batch.py other
+     3     0.01 MB  step: per-lane select of the whole state (_tree_where)
+     1     0.00 MB  other: inputs.py:apply_action
+     1     0.44 MB  XLA-inserted (no source: copies, broadcasts, layout)
+  -- group | category
+     4  step: batch.py other | fusion: elementwise
+     3  step: batch.py other | fusion: scatter
+     2  step: batch.py other | fusion: gather (+elementwise)
+     1  other: inputs.py:apply_action | fusion: reduce to scalar (jnp.any)
+     1  step: batch.py other | fusion: concatenate
+     1  step: per-lane select of the whole state (_tree_where) | fusion: elementwise
+     1  XLA-inserted (no source: copies, broadcasts, layout) | fusion: elementwise
+     1  step: per-lane select of the whole state (_tree_where) | fusion: dynamic-update-slice
+     1  step: per-lane select of the whole state (_tree_where) | fusion: gather (+elementwise)
+     1  step: batch.py other | fusion: reduce
+  -- largest by bytes
+      1.71 MB  fusion: gather (+elementwise) @ batch.py:69 (screen_hash)  u32[256,210,2]{2,1,0}
+      0.44 MB  fusion: elementwise @ (no source: XLA-inserted)  u32[256,7,2]{2,1,0}
+      0.17 MB  fusion: scatter @ batch.py:237 (on_frame_end)  u8[256,2,128]{2,1,0}
+      0.02 MB  fusion: reduce @ batch.py:69 (screen_hash)  u32[256,1,1,2]{3,2,1,0}
+      0.01 MB  fusion: scatter @ batch.py:238 (on_frame_end)  u32[256,2,2]{2,1,0}
+      0.01 MB  fusion: scatter @ batch.py:240 (on_frame_end)  s32[256,2]{1,0}
+

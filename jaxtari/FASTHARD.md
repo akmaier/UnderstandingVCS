@@ -459,3 +459,105 @@ limit; the ~616 kernels per instruction step are. A larger GPU (A6000 48 GB, V10
 32 GB) would allow B >= 16,384, but at the observed scaling it would at best reach
 a few multiples of one CPU thread. Changing that needs fewer, fatter kernels per
 step (packed scalar state, a loop-free renderer, or a custom kernel), not more lanes.
+
+## Kernel reduction: analysis and options (2026-12-02)
+
+Question: how can the number of GPU kernels per emulated instruction be reduced, and
+which path should be taken? No GPU was available for this analysis (laptop only, CPU
+backend); everything below about the GPU is either the stage-4 measurement above or
+marked as an estimate. Tools: `tools/fasthard/kernel_anatomy/` (`anatomy.py` parses the
+optimized HLO, `count_dynamic.py` counts how often each while/cond runs, reports
+`seaquest_b256_hash*.txt`, `dyn_seaquest_b256.json`).
+
+### 1. Kernel anatomy of one batched instruction step (measured, CPU HLO)
+
+Seaquest, B=256, mode hash, unroll 1, device conds (the configuration of the GPU
+table above). Optimized HLO of `jit(roll)`: 1,963 computations, 1,688 fusions in the
+module. A "kernel" below is a top-level instruction of a control computation other
+than parameter / get-tuple-element / tuple / constant / bitcast; on the XLA GPU backend
+each is one thunk (kernel launch, memcpy, or a while/conditional whose predicate is
+copied to the host when command buffers are off). Caveat: the GPU compiler's fusion
+decisions differ from the CPU's; the GPU HLO could not be produced here. The
+stage-4 figure "~616 loop fusions" counted loop fusions only; all thunks are 722.
+
+Static structure of the outer instruction-step `while` (batch.py:294):
+
+| computation | kernels | runs |
+|---|---:|---|
+| loop condition (`jnp.any(h < horizon)`) | 3 | every step |
+| **step body** | **722** | every step |
+| catch-up re-execution (`lax.cond`, batch.py:203) | 682 | when any lane reads CXxx mid-line before the table exists |
+| line-render chunk loop body (batch.py:156, x2 phases) / its condition | 113 / 2 | per chunk of lanes that end a line / per test |
+| segment loop inside `render_line_core` (tia.py:271) / its condition | 91 / 3 | per queued-write segment of the chunk's worst lane |
+| frame-end bookkeeping (`lax.cond`, batch.py:256) true / false | 16 / 4 | when any lane ends a frame / otherwise |
+
+Dynamic counts (`count_dynamic.py`, seaquest B=256, 2 frames, 9,830 steps; the lanes
+start from one state, like the GPU benchmark and the flip runs, and stay nearly in
+lockstep): render chunks 2,874 (0.29 per step, 1.93 segments each), catch-up redo 48
+(0.5 % of steps), frame ends 5. **Kernels launched per instruction step ≈ 824**
+(725 loop + body, 91 render, 3 redo, 4 frame end) and **≈ 6.1 host-synchronised
+predicates per step** (outer loop, 2 render-loop tests, 2 conds, extra loop
+iterations).
+
+The 722 body kernels by category (innermost source frame of the fusion root;
+fusions merge ops from several lines, so the attribution is approximate):
+
+| category | kernels | source | inherent? |
+|---|---:|---|---|
+| TIA write render effects in the 5 write-capable slots (per slot 9 dynamic-update-slices: register file x6 incl. HMCLR, queue `pw_act/reg/val` x3; `RESET_WHEN_T` / `MOTION_T` gathers, HMOVE, RES*, VDEL shadow `max` reduce) | 206 (60 elementwise, 60 gather, 45 DUS, 20 scatter, 11 reduce, 10 concat) | tia.py:337-466 `tia_write_render_fields` via bus.py:80 `poke` | avoidable: ~41 kernels per write slot for an effect that only TIA writes need (≈ 1 in 8 instructions) |
+| CPU decode / address candidates / ALU selects | 162 (112 elementwise, 25 reduce, 17 gather, 8 concat) | cpu.py:575-702 (`derived` 598, `cands` stack 617-624, `wv` select 628, ALU 644-701) | partly: decode-table gathers are per-instruction inherent; the 21-way `cands[addrs[s]]` gather and per-slot selects are layout artefacts |
+| per-slot select of every changed state field (`jnp.where(is_wr, w, jnp.where(is_rd, r, a))` over ~45 fields) | 83 | bus.py:105-111 `access` | avoidable (packing; one select of one array) |
+| per-lane select of the whole state (`_tree_where(active, S1, S)`) | 76 | batch.py:79-83, called at 226 | avoidable (one select per packed array) |
+| XLA-inserted copies / broadcasts (loop-carry copies of ~75 state arrays) | 67 (55 copy) | no source | avoidable (fewer, larger carried arrays) |
+| TIA register read (collision/INPT/paddle gathers, driven mask) | 35 (gather) | tia_timing.py:111-129 `tia_read`, x7 slots | partly inherent (a read is a gather), 7x because every slot may read |
+| bus region decode, RAM read (gather) / write (scatter) | 22 | bus.py:41-84 | **inherent**: RAM is the one true data dependence between slots |
+| TIA write timing (VSYNC gate, WSYNC, VBLANK, CXCLR) | 15 | tia_timing.py:131-176 | small |
+| RIOT read / write | 14 | riot.py | small |
+| batch bookkeeping (flip, active, counters) + 2 conds + 2 render whiles | 20 | batch.py:182-257 | control flow is avoidable (see below) |
+| TIA timing advance | 10 | tia_timing.py:51-74 `advance_timing` | small |
+| ROM fetch (cart mapper gather) | 7 | cart.py:79, one per slot | **inherent** (one gather per bus read) |
+| collision catch-up lookup | 5 | tia_timing.py:93-108 | small |
+
+What is inherent: within one instruction the bus slots are data dependent (the
+operand bytes from slots 1-2 form the pointer that slot 3-4 read, whose value is the
+address/operand of the next), so a straight-line XLA graph needs about one dependent
+gather "level" per read slot: ~7 levels per instruction (opcode, 2 operand bytes, 2
+pointer bytes, data, wrong-page/branch dummy). Everything else (the ~45 state fields
+selected per slot, the 206 write-effect kernels, the whole-state selects, the copies)
+is a consequence of the state layout (75 separate arrays) and of evaluating every
+effect in every slot.
+
+**Memory traffic and what bounds the GPU (estimate from the HLO + measurement).**
+The per-lane state is 1,123 bytes (64 scalar fields + RAM, SC RAM, TIA registers, the
+48-entry write queue). The 722 body kernels read and write ~25.7 MB at B=256 (operand +
+result shapes, indexed operands capped at their result size) = **~100 KB per lane per
+step, ~90x the state**: XLA's CPU fusions take up to ~145 state arrays as parameters
+and many are re-read by several fusions. A two-term model fits the GTX 1080 Ti
+measurement: time per step = a fixed ~0.47 ms (B=1 measured: 0.47 ms seaquest,
+0.48 ms pong; the launch + host-sync floor of ~824 kernels and ~6 predicate syncs)
++ traffic / 484 GB/s (1080 Ti peak):
+
+| B | predicted ms/step | measured ms/step (seaquest hash) |
+|---:|---:|---:|
+| 256 | 0.52 | 0.49 |
+| 1,024 | 0.68 | 0.71 |
+| 4,096 | 1.32 | 1.27 |
+| 4,096, `--no-conds` (catch-up table every step: 287 KB/lane/step, 778 kernels) | 2.84 (0.415 + 2.42) | 2.46 |
+
+So the engine is **launch/sync-bound up to B≈1k and bandwidth-bound by unfused state
+traffic beyond** — which is why throughput grows sub-linearly from 1,024 to 4,096 and
+why removing the conds (fewer syncs, but more bytes) was slower. Both terms come from
+the same cause (many small kernels each streaming many state arrays). Consequence for
+any XLA-level fix: it must cut the *bytes per lane per step*, not only the kernel
+count; and the fixed term caps the batch at ≤ ~2,100 steps/s, i.e. even with zero
+traffic B=4,096 would give ≤ 8.7M instr/s (still below jutari's 9.5M on 12 threads).
+
+**The B=16,384 out-of-memory is not the step.** `memory_analysis()` at B=256: 211 MB
+temp, of which 204 MB is ONE buffer: the initial row hash in `roll`
+(batch.py:272, `vmap(vmap(vmap(row_hash)))` over both framebuffers) materialises
+u32[B, 2, 312, 2, 160] (798 KB per lane) before the sum. The GPU's 6.17 GiB allocation
+at B=16,384 is 404,352 B/lane = u32[2,312,160] (399,360 B) + u32[2,312,2] (4,992 B)
+exactly, i.e. the same row-hash computation in the GPU's fusion layout. Without it
+the step's temporaries are ~27 KB per lane (~0.45 GB at B=16,384), so B=16k-64k fits
+on 11 GB once the initial hashes are computed without the broadcast product (e.g.
+`lax.map` over rows or an integer matmul). (Engine issue; logged in bug_fix_log.md.)
