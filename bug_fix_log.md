@@ -90,6 +90,18 @@ measured before/after, and any conformance (PXC) numbers that moved.
   hardware; irrelevant for the cart (zero page) but the fast CPU must not turn it into a peek.
 - **No sweep ROM uses F4, F6SC or F4SC**; those are tested only by the synthetic tests in
   jaxtari/tests/test_fast_stage2.py.
+### 🐛 jaxtari pong RAM off by 1 at env step 460 (new, not fixed) — found by the P1 rep30 validity gate — 2026-12-02
+- **Symptom**: `analyze.py --root results/p1_gradcal/rep30` reports `pong_f460` as invalid. Its RAM at f*=460
+  has $B3 = $BC = 175 in the jaxtari recording (`record_scene.py`, eager `console_step`). Jutari
+  (`intervene.jl`) has 174, and xitari has 174 too (`tools/trace_dump --rom pong.bin --actions
+  breakout_random_actions.txt`, line 460). All other cells match.
+- **Scope**: jaxtari's RAM equals xitari's exactly at f*=440 and f*=480, so the divergence does not
+  persist through 480. It sits at the frame of #98 (jutari: ball drawn 2 scanlines low at f459-460, RAM
+  bit-exact), so it is probably the same beam-timing edge reaching RAM in jaxtari. Not investigated
+  further; the scene is excluded from the study (299 of 300 scored).
+- **Next step for whoever picks it up**: RAM-first (CLAUDE.md), jaxtari vs xitari RAM per frame for
+  frames 455-465 of pong under this action stream, then a bus trace of frame 459/460.
+
 ### 📊 P1 boundary-term gradients (todo.md 3): section-1 scores, spot checks, tooling gotchas — 2026-12-02
 - **Result** (30 scenes, 10 games, `results/p1_gradcal/boundary_report.txt`): recall of the +-1
   interventions at H=1 / 64 is 3.0% / 1.9% for SOFT-STE T=0 and 45.5% / 43.4% for interior + boundary.

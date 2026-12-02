@@ -69,7 +69,7 @@ per scene: about 10–12 h in total with 3 parallel jobs.
 
 Everything goes under `results/p1_gradcal/rep30/` (scenes, interventions, logs gitignored).
 
-- [ ] **2a. Record scenes** f* = 120, 140, ..., 700 (30 per game), 16 NOOP frames:
+- [x] **2a. Record scenes** (Andreas-iMac-8, 300/300; terminal_at_f*=True: breakout f600-f700, game over, kept) f* = 120, 140, ..., 700 (30 per game), 16 NOOP frames:
   ```bash
   R=results/p1_gradcal/rep30; mkdir -p $R/logs
   SC=$(seq -s, 120 20 700)
@@ -81,7 +81,7 @@ Everything goes under `results/p1_gradcal/rep30/` (scenes, interventions, logs g
   Expect 300 files `$R/scenes/<game>_f<f*>.npz`; note in the checkbox any scene with
   `terminal_at_f*=True`.
 
-- [ ] **2b. Jacobians**, two settings (plain SOFT-STE and address relaxation):
+- [x] **2b. Jacobians** (600/600, all forward exact), two settings (plain SOFT-STE and address relaxation):
   ```bash
   ls $R/scenes/*.npz | xargs -P 3 -I{} sh -c \
     "jaxtari/.venv/bin/python tools/p1_gradient_calibration/jacobian.py {} \
@@ -89,7 +89,7 @@ Everything goes under `results/p1_gradcal/rep30/` (scenes, interventions, logs g
   ```
   Expect 600 files. Any `forward != hard` is a real finding: stop and report it.
 
-- [ ] **2c. Interventions** (jutari, needs the updated `intervene.jl` with screen flags):
+- [x] **2c. Interventions** (300/300) (jutari, needs the updated `intervene.jl` with screen flags):
   ```bash
   SC=$(seq -s, 120 20 700)
   printf '%s\n' breakout elevator_action freeway montezuma_revenge ms_pacman pong \
@@ -98,7 +98,8 @@ Everything goes under `results/p1_gradcal/rep30/` (scenes, interventions, logs g
        > $R/logs/intervene_{}.log 2>&1"
   ```
 
-- [ ] **2d. Analysis and commit:**
+- [x] **2d. Analysis and commit** (one invalid scene, pong_f460: jaxtari RAM at f*=460 differs from xitari and
+  jutari by 1 in $B3/$BC, a jaxtari conformance divergence, see bug_fix_log; excluded, 299 scenes scored):
   ```bash
   python3 tools/p1_gradient_calibration/analyze.py --root $R
   python3 tools/p1_gradient_calibration/contexts.py --root $R | tee $R/contexts.txt
