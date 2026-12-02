@@ -14,6 +14,24 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### 🔧 FASTHARD stage 1 (jaxtari/fast): eager quirks that a traceable port must reproduce — 2026-12-02
+- **Result**: new jit/vmap/scan engine (CPU + RAM + 2K/4K ROM + RIOT + TIA timing) is bit-exact against
+  `console_step` after every instruction for 20,000 instructions on pong, breakout, freeway and space_invaders
+  (record_scene boot). Seaquest is bit-exact to instruction 2179; at 2180 `BIT $03` (CXP1FB) reads a P1-ball
+  collision that only the eager renderer latches (collisions are stubbed in stage 1): P $35 vs $75.
+  Details and throughput: jaxtari/FASTHARD.md "Stage 1 results".
+- **Gotcha — `console_reset` leaves `pending_tia_cycles = 2`**: the two reset-vector peeks count as bus cycles
+  and are only zeroed by the first `_tia_post_step`, so the first instruction after a reset places its TIA
+  writes 2 cycles late. `from_console` copies `pending` instead of assuming 0.
+- **Gotcha — two different "now"s on reads**: the RIOT timer uses `total_cycles + pending` (this op included),
+  but the INPT dump-pot compare and the VBLANK `dump_disabled_cycle` stamp use the instruction-start
+  `total_cycles`. TIA writes use beam `color_clock + pending*3` (not reduced mod 228).
+- **Gotcha — the max-scanlines cutoff runs on every TIA write**, including writes to registers that are
+  otherwise deferred (PF/GRP/COLU…), because it sits before the defer branches in `tia_poke`.
+- **Gotcha — eager `cycles` is uint32 already**: `jnp.uint64` is truncated without x64; FASTHARD uses uint32.
+- Unimplemented opcodes in the eager CPU: PC += 1, cycles += CYCLE_TABLE, only the opcode fetch on the bus, P
+  untouched. RTS's discard read at `new_pc - 1` masks -1 to $1FFF.
+
 ### 📊 P2 end-to-end gradient arm on all 44 scored games — 2026-10-27/28
 - **Run**: cluster jobs 780442–45 + 780455 (packed, 9 games per node, commit 56e3a03), 38 non-core games
   + beam_rider (no longer scored, left out of the merge). All rc=0. Backward 8–23 h per game; a 200-instruction

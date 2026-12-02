@@ -100,9 +100,10 @@ def from_console(console) -> FastState:
     `FastState`. The cart must be 2K/4K in stage 1 (no bank state)."""
     cpu, bus = console.cpu, console.bus
     tia, riot = bus.tia, bus.riot
-    if int(bus.pending_tia_cycles) != 0:
-        raise ValueError("from_console: console is mid-instruction "
-                         f"(pending_tia_cycles={bus.pending_tia_cycles})")
+    # `pending_tia_cycles` is normally 0 between instructions, but
+    # `console_reset` leaves the two reset-vector reads counted (2): the eager
+    # first instruction after a reset then sees its TIA writes 2 cycles late.
+    # Carry it over as-is so that quirk is reproduced.
     if tia.pending_writes:
         # Render-only state; harmless for stage 1 timing, noted for stage 3.
         pass
@@ -113,7 +114,7 @@ def from_console(console) -> FastState:
         cycles=_u32(cpu.cycles),
         ram=jnp.asarray(np.asarray(bus.ram, dtype=np.uint8)),
         data_bus=_u8(bus.data_bus_state),
-        pending=jnp.int32(0),
+        pending=jnp.int32(int(bus.pending_tia_cycles)),
         scanline_cycle=_i32(tia.scanline_cycle),
         color_clock=_i32(tia.color_clock),
         scanline=_i32(tia.scanline),

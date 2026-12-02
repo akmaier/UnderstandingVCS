@@ -40,6 +40,13 @@ from jaxtari.fast import FastState, from_console, make_step, run, TRACE_FIELDS  
 GAMES = ("pong", "breakout", "freeway", "space_invaders", "seaquest")
 N_INSTR = 20_000
 
+# Divergences caused by what stage 1 deliberately stubs (collision latches need
+# the renderer, stage 3). Pinned exactly so any change is noticed:
+#   seaquest @ instruction 2180: `BIT $03` (CXP1FB) at PC $F3A7, scanline 114 —
+#   the eager renderer has latched a P1-ball collision (D6 -> V flag), the stub
+#   latch is 0: P fast $35 vs eager $75. Everything before is bit-exact.
+KNOWN_STUB_DIVERGENCE = {"seaquest": (2180, "P", [0x35], [0x75])}
+
 
 def _eager_hash() -> str:
     h = hashlib.sha256()
@@ -121,6 +128,11 @@ def test_fast_matches_eager_per_instruction(game, cache_dir):
     step = make_step(rom, kind)
     _, trace = jax.jit(lambda s: run(step, s, N_INSTR))(S0)
     first = _first_divergence(trace, ref, N_INSTR)
+    if game in KNOWN_STUB_DIVERGENCE:
+        idx, field, fast_v, eager_v = KNOWN_STUB_DIVERGENCE[game]
+        assert first is not None and (first[0], first[1], first[3], first[4]) == \
+            (idx, field, fast_v, eager_v), f"{game}: expected stub divergence moved: {first}"
+        return
     assert first is None, (
         f"{game}: first divergence at instruction {first[0]} field {first[1]} "
         f"cols {first[2]} fast {first[3]} eager {first[4]}")
