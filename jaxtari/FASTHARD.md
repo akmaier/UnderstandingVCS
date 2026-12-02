@@ -427,28 +427,35 @@ ONE jutari thread at B=256: batching on the CPU does not pay. Batched ablation
 is ~616 XLA loop fusions per instruction step (CPU HLO), i.e. on a GPU it will
 be launch-bound unless the batch is very large.
 
-### GPU measurement: prepared, not yet run
+### GPU measurement (2026-12-02, LME cluster lme51, 1x GTX 1080 Ti 11 GB, jax 0.10.1)
 
-The LME cluster refused every submission during this session
-(AssocMaxSubmitJobLimit: 10 long jobs of another project). The job is ready:
+Jobs 782799 (part a, 16.6 min) and 782800 (part b, 31.1 min) at commit 1e5d702d,
+`tools/cluster/fasthard_stage4.sbatch`; raw results in
+`tools/fasthard/results/s4_gtx1080ti_{a,b}.jsonl` (2 frames per lane per timed call,
+after a compile call of 47-64 s; 118-203 s with unroll 4).
 
-```bash
-# on the cluster, in a worktree at the commit to measure (e.g. /cluster/maier/UVCS_fasthard),
-# with tools/fasthard/states/{seaquest,pong}.npz copied from a laptop
-# (written by tools/fasthard/common.py load_state from the eager boot cache;
-# not in git because they contain the ROM bytes):
-mkdir -p results/slurm
-sbatch --gres=gpu:1 --export=ALL,GPUTYPE=<type>,PART=a tools/cluster/fasthard_stage4.sbatch
-sbatch --gres=gpu:1 --export=ALL,GPUTYPE=<type>,PART=b tools/cluster/fasthard_stage4.sbatch
-```
+Frames/s, total over the batch (batched engine, device conds, unroll 1):
 
-Part a: seaquest hash mode B = 1 ... 65,536, the same with XLA command buffers
-for while/conditional (`--xla_gpu_enable_command_buffer=+WHILE,+CONDITIONAL`,
-no host sync per loop/cond), fb mode B = 1/256/4096, the stage-3 `vmap`
-baseline. Part b: pong hash/fb, seaquest `--unroll 4`, `--no-conds` (no
-device-side cond per step) with and without command buffers. Output:
-`results/fasthard/s4_<type>_<part>.jsonl` (frames/s, instructions/s, compile
-time per batch). The bar to beat (laptop, same workload): jutari 665 frames/s
-on 1 thread, 1,929 on 12 threads (seaquest). With ~616 fused kernels per
-instruction step, the GPU is expected to be launch-bound up to a large batch;
-the run decides whether it pays off and from which B.
+| batch | seaquest hash | seaquest fb | pong hash | pong fb |
+|---:|---:|---:|---:|---:|
+| 1 | 0.4 | 0.4 | 0.3 | 0.3 |
+| 64 | 35.2 | – | 23.0 | – |
+| 256 | 105.6 | 103.2 | 75.4 | 74.5 |
+| 1,024 | 294.2 | – | 207.2 | – |
+| 4,096 | **655.4** (3.22M instr/s) | 652.5 | **472.1** (3.13M instr/s) | 474.2 |
+| 16,384 | out of memory (6.2 GiB allocation) | | | |
+
+Variants (seaquest hash): XLA command buffers for while/cond: no gain (622.1 at
+B=4096); `--unroll 4`: 661.1 at B=4096 (+1%); `--no-conds`: worse (338.7 at B=4096,
+342.8 with command buffers). The stage-3 `vmap` engine: 10.9 frames/s at B=64.
+
+**Answer: on this GPU, batching does not pay off.** The best GPU result (seaquest
+655 frames/s at B=4096) equals jutari on ONE laptop CPU thread (665 frames/s, same
+workload) and is 2.9x below jutari on 12 threads (1,929); pong 472 vs 537 / 1,644.
+Throughput still grows with B but sub-linearly (B 1,024 -> 4,096: x2.2 for x4 lanes),
+and B=16,384 does not fit into 11 GB. Batch 1 is ~0.4 frames/s (launch-bound). Hash
+and framebuffer modes cost the same, so memory traffic of the framebuffer is not the
+limit; the ~616 kernels per instruction step are. A larger GPU (A6000 48 GB, V100
+32 GB) would allow B >= 16,384, but at the observed scaling it would at best reach
+a few multiples of one CPU thread. Changing that needs fewer, fatter kernels per
+step (packed scalar state, a loop-free renderer, or a custom kernel), not more lanes.
