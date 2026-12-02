@@ -1,0 +1,162 @@
+"""FASTHARD stage 1 — the array-only machine state.
+
+`FastState` is one NamedTuple of fixed-shape integer / bool `jnp` arrays (no
+Python scalars that depend on data), so `jax.jit`, `jax.vmap` and `lax.scan`
+work on it by construction. It mirrors the parts of the eager reference
+(`jaxtari.console.Console`) that stage 1 models: CPU registers, the 128 B RIOT
+RAM, the bus latches of `bus/system.py`, the RIOT timer/ports, and the *timing*
+fields of the TIA (no register file, no framebuffer, no object positions).
+
+Widths: registers / RAM / ports are uint8, PC uint16. The eager `cycles` is a
+`jnp.uint64` that silently becomes uint32 without `jax_enable_x64` (the repo
+default); FASTHARD stores it as uint32 too. `total_cycles` and the RIOT cycle
+stamps are uint32 (the RIOT model is defined mod 2**32 anyway — xitari's
+`uInt32`/`Int32` casts); beam/frame counters are int32.
+"""
+from __future__ import annotations
+
+from typing import NamedTuple
+
+import jax.numpy as jnp
+import numpy as np
+
+VSYNC_FINISH_NEVER = 0x7FFFFFFF
+
+
+class FastState(NamedTuple):
+    # --- CPU (jaxtari.types.CPUState) ---
+    A: jnp.ndarray          # uint8
+    X: jnp.ndarray          # uint8
+    Y: jnp.ndarray          # uint8
+    SP: jnp.ndarray         # uint8
+    PC: jnp.ndarray         # uint16
+    P: jnp.ndarray          # uint8
+    cycles: jnp.ndarray     # uint32 (eager: uint64 -> uint32 without x64)
+    # --- Bus (bus/system.py Bus) ---
+    ram: jnp.ndarray        # uint8[128]
+    data_bus: jnp.ndarray   # uint8  (Bus.data_bus_state)
+    pending: jnp.ndarray    # int32  (Bus.pending_tia_cycles; 0 between instructions)
+    # --- TIA timing (tia/system.py TIAState) ---
+    scanline_cycle: jnp.ndarray     # int32
+    color_clock: jnp.ndarray        # int32
+    scanline: jnp.ndarray           # int32
+    frame: jnp.ndarray              # int32
+    lines_since_frame: jnp.ndarray  # int32
+    total_cycles: jnp.ndarray       # uint32
+    wsync_pending: jnp.ndarray      # bool
+    vsync_active: jnp.ndarray       # bool
+    vsync_finish_clock: jnp.ndarray  # int32
+    vsync_reset_pending: jnp.ndarray  # bool
+    vblank_active: jnp.ndarray      # bool
+    buffer_swap_pending: jnp.ndarray  # bool
+    color_loss_enabled: jnp.ndarray  # bool
+    color_loss_active: jnp.ndarray  # bool
+    max_scanlines: jnp.ndarray      # int32
+    scanlines_per_frame: jnp.ndarray  # int32
+    # TIA read side (collision latches are STUBBED in stage 1: held, only CXCLR clears)
+    collisions: jnp.ndarray         # uint8[8]
+    inpt: jnp.ndarray               # uint8[6]
+    dump_enabled: jnp.ndarray       # bool
+    dump_disabled_cycle: jnp.ndarray  # uint32
+    paddle_dump: jnp.ndarray        # bool[4]   (TIAState.paddle_use_dump_pot)
+    paddle_needed: jnp.ndarray      # int32[4]  int(1.6*r*0.01e-6*1.19e6), precomputed
+    # --- RIOT (riot/system.py RIOTState) ---
+    my_timer: jnp.ndarray           # uint32
+    interval_shift: jnp.ndarray     # uint32
+    cycles_when_set: jnp.ndarray    # uint32
+    read_after_int: jnp.ndarray     # bool
+    cycles_when_int_reset: jnp.ndarray  # uint32
+    swcha_in: jnp.ndarray           # uint8
+    swchb_in: jnp.ndarray           # uint8
+    swacnt: jnp.ndarray             # uint8
+    swbcnt: jnp.ndarray             # uint8
+    swcha_out: jnp.ndarray          # uint8
+    swchb_out: jnp.ndarray          # uint8
+
+
+def _u8(x):
+    return jnp.uint8(int(x) & 0xFF)
+
+
+def _u32(x):
+    return jnp.uint32(int(x) & 0xFFFFFFFF)
+
+
+def _i32(x):
+    return jnp.int32(int(x))
+
+
+def _b(x):
+    return jnp.bool_(bool(x))
+
+
+def paddle_needed_cycles(resistance: int) -> int:
+    """The eager `tia_peek` dump-pot threshold, computed exactly as there."""
+    return int(1.6 * int(resistance) * 0.01e-6 * 1.19e6)
+
+
+def from_console(console) -> FastState:
+    """Convert an eager `jaxtari.console.Console` (between instructions) to a
+    `FastState`. The cart must be 2K/4K in stage 1 (no bank state)."""
+    cpu, bus = console.cpu, console.bus
+    tia, riot = bus.tia, bus.riot
+    if int(bus.pending_tia_cycles) != 0:
+        raise ValueError("from_console: console is mid-instruction "
+                         f"(pending_tia_cycles={bus.pending_tia_cycles})")
+    if tia.pending_writes:
+        # Render-only state; harmless for stage 1 timing, noted for stage 3.
+        pass
+    pres = np.asarray(tia.paddle_resistance)
+    return FastState(
+        A=_u8(cpu.A), X=_u8(cpu.X), Y=_u8(cpu.Y), SP=_u8(cpu.SP),
+        PC=jnp.uint16(int(cpu.PC) & 0xFFFF), P=_u8(cpu.P),
+        cycles=_u32(cpu.cycles),
+        ram=jnp.asarray(np.asarray(bus.ram, dtype=np.uint8)),
+        data_bus=_u8(bus.data_bus_state),
+        pending=jnp.int32(0),
+        scanline_cycle=_i32(tia.scanline_cycle),
+        color_clock=_i32(tia.color_clock),
+        scanline=_i32(tia.scanline),
+        frame=_i32(tia.frame),
+        lines_since_frame=_i32(tia.lines_since_frame),
+        total_cycles=_u32(tia.total_cycles),
+        wsync_pending=_b(tia.wsync_pending),
+        vsync_active=_b(tia.vsync_active),
+        vsync_finish_clock=_i32(tia.vsync_finish_clock),
+        vsync_reset_pending=_b(tia.vsync_reset_pending),
+        vblank_active=_b(tia.vblank_active),
+        buffer_swap_pending=_b(tia.buffer_swap_pending),
+        color_loss_enabled=_b(tia.color_loss_enabled),
+        color_loss_active=_b(tia.color_loss_active),
+        max_scanlines=_i32(tia.max_scanlines),
+        scanlines_per_frame=_i32(tia.scanlines_per_frame),
+        collisions=jnp.asarray(np.asarray(tia.collisions, dtype=np.uint8)),
+        inpt=jnp.asarray(np.asarray(tia.inpt, dtype=np.uint8)),
+        dump_enabled=_b(tia.dump_enabled),
+        dump_disabled_cycle=_u32(tia.dump_disabled_cycle),
+        paddle_dump=jnp.asarray(np.asarray(tia.paddle_use_dump_pot, dtype=bool)),
+        paddle_needed=jnp.asarray(
+            np.array([paddle_needed_cycles(r) for r in pres], dtype=np.int32)),
+        my_timer=_u32(riot.my_timer),
+        interval_shift=_u32(riot.interval_shift),
+        cycles_when_set=_u32(riot.cycles_when_set),
+        read_after_int=_b(riot.read_after_int),
+        cycles_when_int_reset=_u32(riot.cycles_when_int_reset),
+        swcha_in=_u8(riot.swcha_in), swchb_in=_u8(riot.swchb_in),
+        swacnt=_u8(riot.swacnt), swbcnt=_u8(riot.swbcnt),
+        swcha_out=_u8(riot.swcha_out), swchb_out=_u8(riot.swchb_out),
+    )
+
+
+REG_FIELDS = ("A", "X", "Y", "SP", "PC", "P", "cycles")
+TIMING_FIELDS = ("scanline_cycle", "color_clock", "scanline", "frame")
+
+
+def to_ram(state: FastState) -> jnp.ndarray:
+    """The 128 RIOT RAM bytes (uint8[..., 128])."""
+    return state.ram
+
+
+def to_regs(state: FastState) -> dict:
+    """CPU registers as a dict of arrays (A, X, Y, SP, PC, P, cycles)."""
+    return {k: getattr(state, k) for k in REG_FIELDS}
