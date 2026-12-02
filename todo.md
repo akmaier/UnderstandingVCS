@@ -47,3 +47,9 @@ Setup: the jaxtari venv (`jaxtari/.venv`) and the 64 ROMs in `tools/rom_sweep/ro
 Not needed on this machine: `intervene.jl` (all 27 intervention sets exist on the first
 laptop), `analyze.py` (run on the first laptop once all Jacobians are in),
 `si_scene_sweep.jl` (done, `results/p1_gradcal/si_scenes.tsv`).
+
+- [x] **1d. Other five games + breakout (10th game), interventions, analysis** — all on
+  Andreas-iMac-8 instead of the cluster (cluster busy with another project): 18 more
+  scenes, 90 more Jacobians (150/150 forward exact), intervene.jl for all 10 games
+  (30 sets, regenerated here), `analyze.py` -> `results/p1_gradcal/scores.json`
+  (600 rows, invalid scenes: none). Breakout added to `run_all.sh` / `p1_gradcal.sbatch`.

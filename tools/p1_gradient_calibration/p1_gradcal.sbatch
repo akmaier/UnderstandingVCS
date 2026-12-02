@@ -18,7 +18,7 @@ cd "$WT"
 export JAX_PLATFORMS=cpu OMP_NUM_THREADS=1
 R=results/p1_gradcal
 mkdir -p $R/logs $R/scenes $R/jacobians
-GAMES=${GAMES:-"pong freeway space_invaders seaquest ms_pacman road_runner montezuma_revenge robotank elevator_action"}
+GAMES=${GAMES:-"pong freeway space_invaders seaquest ms_pacman road_runner montezuma_revenge robotank elevator_action breakout"}
 SETTINGS=10:0,3:0,30:0,10:0.25,10:1
 echo "=== node=$(hostname) $(date -u +%FT%TZ) commit=$(git rev-parse --short HEAD) ==="
 

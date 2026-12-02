@@ -11,7 +11,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 JOBS=${1:-8}
-GAMES="pong freeway space_invaders seaquest ms_pacman road_runner montezuma_revenge robotank elevator_action"
+GAMES="pong freeway space_invaders seaquest ms_pacman road_runner montezuma_revenge robotank elevator_action breakout"
 SCENES=120,240,360
 SETTINGS=10:0,3:0,30:0,10:0.25,10:1
 R=results/p1_gradcal
