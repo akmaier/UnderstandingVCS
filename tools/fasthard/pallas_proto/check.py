@@ -33,6 +33,8 @@ def main():
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--lanes-per-block", type=int, default=4)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--compiled", action="store_true",
+                    help="run the kernel compiled (interpret=False), e.g. Triton on a GPU")
     args = ap.parse_args()
     from common import load_state  # noqa: PLC0415
     from jaxtari.fast import make_step  # noqa: PLC0415
@@ -63,7 +65,8 @@ def main():
     tr_ref = np.asarray(tr_ref)
     t_ref = time.time() - t
 
-    run, _ = K.make_kernel_run(rom, N, lanes_per_block=args.lanes_per_block, interpret=True)
+    run, _ = K.make_kernel_run(rom, N, lanes_per_block=args.lanes_per_block,
+                               interpret=not args.compiled)
     f, r, a = K.pack(SB)
     t = time.time()
     fo, ramo, auxo, tr = jax.jit(run)(f, r, a)
