@@ -191,7 +191,7 @@ def _ref_flip_run(rom, kind, cfg, S, fkind, fval, at, H):
             if int(S.frame) != int(start) or int(count) >= BUDGET:
                 break
             if fkind and n == at:          # the flipped instruction
-                v = jnp.uint8(fval)
+                v = jnp.uint8(fval & 0xFF)
                 if fkind == 1:
                     S2 = jstep(S._replace(P=v))._replace(P=S.P)
                 elif fkind == 2:
