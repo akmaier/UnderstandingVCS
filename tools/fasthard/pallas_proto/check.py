@@ -40,8 +40,14 @@ def main():
     from common import load_state  # noqa: PLC0415
     from jaxtari.fast import make_step  # noqa: PLC0415
     import cpu_kernel as K  # noqa: PLC0415
-    if args.compiled:                       # registers the Triton (GPU) lowering of pallas_call
-        import jax.experimental.pallas.triton  # noqa: F401, PLC0415
+    if args.compiled:      # select the Triton backend (as bench_gpu.py); without
+        from jax.experimental.pallas import triton as plgpu  # noqa: PLC0415
+        orig = K.pl.pallas_call   # compiler_params pallas_call has no GPU lowering
+
+        def patched(*a, **kw):
+            kw["compiler_params"] = plgpu.CompilerParams(num_warps=4, num_stages=1)
+            return orig(*a, **kw)
+        K.pl.pallas_call = patched
     S0, rom, kind, cfg = load_state(args.game)
     B, N = args.batch, args.n
     SB = jax.tree_util.tree_map(lambda x: jnp.broadcast_to(x, (B,) + x.shape).copy(), S0)

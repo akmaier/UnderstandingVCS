@@ -32,7 +32,9 @@ done
 # 2. throughput: batch x lanes-per-block x warps (each run capped; every batch size
 #    recompiles, ~2.5 min on an A6000). STAGE=2 runs only the large batches of the best
 #    configuration of the first run (lpb 32, 4 warps).
-if [ "${STAGE:-1}" = 1 ]; then
+if [ "${STAGE:-1}" = 0 ]; then
+  :   # exactness check only
+elif [ "${STAGE:-1}" = 1 ]; then
   for g in pong space_invaders; do
     for lpb in 32 128; do
       for w in 1 4; do
