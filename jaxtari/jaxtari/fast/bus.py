@@ -87,3 +87,25 @@ def poke(S, addr, value, mapper):
 def tick(S):
     """`pending_tick`: one counted internal cycle, no bus traffic."""
     return S._replace(pending=S.pending + 1)
+
+
+SLOT_NONE, SLOT_TICK, SLOT_READ, SLOT_WRITE = 0, 1, 2, 3
+
+
+def access(S, addr, wval, kind, mapper, cx=None, can_write=True):
+    """One micro-op slot of the stage-4 CPU (`fast/cpu.py make_cpu`):
+    `kind` 0 = nothing, 1 = `tick`, 2 = `peek(addr)`, 3 = `poke(addr, wval)`.
+    Both bus paths are evaluated and the changed fields selected (branch-free,
+    so it vmaps without evaluating extra branches). Returns `(value, S)`."""
+    is_rd = kind == SLOT_READ
+    is_wr = kind == SLOT_WRITE
+    v, Sr = peek(S, addr, mapper, cx)
+    Sw = poke(S, addr, wval, mapper) if can_write else S
+    out = {}
+    for k in S._fields:
+        a, r, w = getattr(S, k), getattr(Sr, k), getattr(Sw, k)
+        if r is a and w is a:
+            continue
+        out[k] = jnp.where(is_wr, w, jnp.where(is_rd, r, a))
+    out["pending"] = S.pending + (kind > 0).astype(S.pending.dtype)
+    return v, S._replace(**out)

@@ -238,7 +238,17 @@ def apply_write(R, reg, val, act, live):
 def render_line(S):
     """Render the scanline that the current advance completes (eager
     `tia_advance` with line_advance > 0, for line_advance == 1). Returns the
-    dict of updated FastState fields."""
+    dict of updated FastState fields (incl. the framebuffer row)."""
+    out, row, line, wrote = render_line_core(S)
+    out["framebuffer"] = jnp.where(
+        wrote, S.framebuffer.at[jnp.clip(line, 0, SCREEN_HEIGHT - 1)].set(row), S.framebuffer)
+    return out
+
+
+def render_line_core(S):
+    """`render_line` without the framebuffer: returns `(fields, row uint8[160],
+    line int32, wrote bool)`; the caller stores `row` at `line` when `wrote`
+    (stage 4: the batched engine scatters rows into its own screen buffers)."""
     R0 = render_view(S)
     n = _i(S.pw_n)
     idx = jnp.arange(PW_CAP, dtype=jnp.int32)
@@ -284,8 +294,6 @@ def render_line(S):
     line = _i(S.scanline)
     wrote = line >= _i(S.y_start_row)
     new_row = jnp.where(vis, row, 0).astype(jnp.uint8)
-    fb = jnp.where(wrote, S.framebuffer.at[jnp.clip(line, 0, SCREEN_HEIGHT - 1)].set(new_row),
-                   S.framebuffer)
     collisions = (_i(S.collisions) | pairs_to_bytes(coll)).astype(jnp.uint8)
     mn = _i(S.hmove_motion_next)
     m0_x = jnp.mod(_i(R["m0_x"]) - mn[2], W)
@@ -294,7 +302,6 @@ def render_line(S):
     m0_x = jnp.where(ca, jnp.mod(m0_x - COSMIC_T[cnt], W), m0_x)
     regs = R["regs"]
     return dict(
-        framebuffer=fb,
         collisions=collisions,
         regs=regs.astype(jnp.uint8),
         p0_x=jnp.mod(_i(R["p0_x"]) - mn[0], W),
@@ -314,7 +321,7 @@ def render_line(S):
         hmove_blank=jnp.where(wrote, False, S.hmove_blank) | S.hmove_blank_next,
         hmove_blank_next=jnp.zeros_like(S.hmove_blank_next),
         pw_n=jnp.zeros_like(S.pw_n),
-    )
+    ), new_row, line, wrote
 
 
 def catch_up_table(S) -> jnp.ndarray:

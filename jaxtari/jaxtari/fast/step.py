@@ -28,16 +28,20 @@ import jax.numpy as jnp
 import numpy as np
 
 from jaxtari.fast.cart import make_mapper
-from jaxtari.fast.cpu import make_cpu
+from jaxtari.fast.cpu import make_cpu, make_cpu_switch
 from jaxtari.fast.state import MAPPER_FIELDS, REG_FIELDS, TIA_FIELDS, TIMING_FIELDS  # noqa: F401
 from jaxtari.fast.tia import catch_up_table
 from jaxtari.fast.tia_timing import tia_post_step
 
 
-def make_step(rom, kind: int):
+def make_step(rom, kind: int, cpu: str = "switch"):
     """Build `step(state) -> state` for a static ROM image and mapper kind
-    (2K, 4K, F8, F6, F4, F8SC, F6SC, F4SC, E0, FE — `fast/cart.py`)."""
-    exec_instruction = make_cpu(make_mapper(np.asarray(rom, dtype=np.uint8), kind))
+    (2K, 4K, F8, F6, F4, F8SC, F6SC, F4SC, E0, FE — `fast/cart.py`).
+    `cpu="switch"` (default): the stage 1-3 two-switch CPU, fastest for one
+    lane under `jit`; `cpu="micro"`: the stage-4 branch-free micro-op CPU
+    (what the batched engine `fast/batch.py` uses; faster under `vmap`)."""
+    mk = {"switch": make_cpu_switch, "micro": make_cpu}[cpu]
+    exec_instruction = mk(make_mapper(np.asarray(rom, dtype=np.uint8), kind))
 
     def step(S):
         fb, fbp = S.framebuffer, S.framebuffer_prev

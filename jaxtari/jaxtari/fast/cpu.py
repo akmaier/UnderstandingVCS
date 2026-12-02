@@ -24,7 +24,7 @@ import numpy as np
 from jaxtari.cpu.addressing import INSTRUCTION_LENGTH
 from jaxtari.cpu.m6502 import OPCODES
 from jaxtari.cpu.tables import ADDRESSING_MODE_TABLE, CYCLE_TABLE, ADDR_IMPLIED
-from jaxtari.fast.bus import peek, poke, tick
+from jaxtari.fast.bus import SLOT_NONE, SLOT_READ, SLOT_TICK, SLOT_WRITE, access, peek, poke, tick
 
 FLAG_N, FLAG_V, FLAG_U, FLAG_B = 0x80, 0x40, 0x20, 0x10
 FLAG_D, FLAG_I, FLAG_Z, FLAG_C = 0x08, 0x04, 0x02, 0x01
@@ -196,8 +196,9 @@ def _select_state(c, a, b):
     return jax.tree_util.tree_map(lambda x, y: jnp.where(c, x, y), a, b)
 
 
-def make_cpu(mapper):
-    """Return `exec_instruction(S) -> (S, delta_cycles)` for a static cartridge
+def make_cpu_switch(mapper):
+    """Stage 1-3 CPU (two `lax.switch`es; kept for comparison, see `make_cpu`).
+    Return `exec_instruction(S) -> (S, delta_cycles)` for a static cartridge
     (`mapper` = `fast.cart.make_mapper(rom, kind)`).
     `delta_cycles` is base + extra (page-cross / branch); `S.PC`, registers,
     RAM and `S.cycles` are updated; the TIA/RIOT post-step is NOT applied.
@@ -465,3 +466,243 @@ def make_cpu(mapper):
         return S, delta
 
     return exec_instruction
+
+
+# ===================================================== stage 4: micro-op CPU == #
+# Every opcode is a fixed sequence of 7 bus slots (slot 0 = opcode fetch):
+# per slot a kind (none / tick / read / write / conditional read), an address
+# source, a destination temp for a read and a source for a written value, all
+# looked up from per-opcode tables built here from the same classification as
+# the switch CPU. One instruction is then a straight-line pipeline of 7 fused
+# bus ops (`fast/bus.py access`) plus one element-wise ALU stage: no
+# `lax.switch`, so under `vmap` nothing is evaluated that a lane does not use
+# except the 7 bus slots. The bus-op sequence equals the switch CPU's (and so
+# the eager one's) op for op; the per-instruction tests are the gate.
+
+N_SLOTS = 7
+# slot kinds (resolved per lane to bus.SLOT_* at run time)
+(MK_NONE, MK_TICK, MK_READ, MK_WRITE, MK_READ_IF_CROSSED, MK_READ_IF_TAKE,
+ MK_READ_IF_TAKE_XR) = range(7)
+# address sources
+(MA_PC1, MA_PC2, MA_T0, MA_ZPX, MA_ZPX1, MA_T0P1, MA_PTR, MA_PTRHI, MA_WRONG,
+ MA_EFF, MA_BRBASE, MA_BRWRONG, MA_STKM2, MA_STKM1, MA_STK0, MA_STK1, MA_STK2,
+ MA_STK3, MA_FFFE, MA_FFFF, MA_LOHI) = range(21)
+# read destinations
+MD_NONE, MD_T0, MD_T1, MD_LO, MD_HI, MD_V = range(6)
+# written value sources
+MW_NONE, MW_STORE, MW_V, MW_RMW, MW_RETHI, MW_RETLO, MW_PBU, MW_PUSH = range(8)
+
+
+def _resolve_prog(rk, rmw_or_store):
+    """Slots of the operand resolve for resolve kind `rk`."""
+    R, IFX = MK_READ, MK_READ_IF_CROSSED
+    if rk in (RK_NONE, RK_IMM):
+        return []
+    if rk == RK_ZP:
+        return [(R, MA_PC1, MD_T0, MW_NONE)]
+    if rk in (RK_ZPX, RK_ZPY):
+        return [(R, MA_PC1, MD_T0, MW_NONE), (MK_TICK, 0, MD_NONE, MW_NONE)]
+    if rk == RK_ABS:
+        return [(R, MA_PC1, MD_T0, MW_NONE), (R, MA_PC2, MD_T1, MW_NONE)]
+    # STORE / RMW in an indexed mode always peek the wrong-page address once
+    # (the resolver when crossed, else the handler at eff == wrong page).
+    wp = R if rmw_or_store else IFX
+    if rk in (RK_ABSX, RK_ABSY):
+        return [(R, MA_PC1, MD_T0, MW_NONE), (R, MA_PC2, MD_T1, MW_NONE),
+                (wp, MA_WRONG, MD_NONE, MW_NONE)]
+    if rk == RK_IND:
+        return [(R, MA_PC1, MD_T0, MW_NONE), (R, MA_PC2, MD_T1, MW_NONE),
+                (R, MA_PTR, MD_LO, MW_NONE), (R, MA_PTRHI, MD_HI, MW_NONE)]
+    if rk == RK_INDX:
+        return [(R, MA_PC1, MD_T0, MW_NONE), (R, MA_T0, MD_NONE, MW_NONE),
+                (R, MA_ZPX, MD_LO, MW_NONE), (R, MA_ZPX1, MD_HI, MW_NONE)]
+    if rk == RK_INDY:
+        return [(R, MA_PC1, MD_T0, MW_NONE), (R, MA_T0, MD_LO, MW_NONE),
+                (R, MA_T0P1, MD_HI, MW_NONE), (wp, MA_WRONG, MD_NONE, MW_NONE)]
+    raise AssertionError(rk)
+
+
+def _class_prog(cls):
+    R, W, T = MK_READ, MK_WRITE, MK_TICK
+    n = MD_NONE
+    return {
+        C_STUB: [],
+        C_READ: [(R, MA_EFF, MD_V, MW_NONE)],
+        C_STORE: [(W, MA_EFF, n, MW_STORE)],
+        C_RMW: [(R, MA_EFF, MD_V, MW_NONE), (W, MA_EFF, n, MW_V), (W, MA_EFF, n, MW_RMW)],
+        C_IMPLIED: [(T, 0, n, MW_NONE)],
+        C_BRANCH: [(R, MA_PC1, MD_T0, MW_NONE), (MK_READ_IF_TAKE, MA_BRBASE, n, MW_NONE),
+                   (MK_READ_IF_TAKE_XR, MA_BRWRONG, n, MW_NONE)],
+        C_JMP: [],
+        C_JSR: [(R, MA_STK0, n, MW_NONE), (W, MA_STK0, n, MW_RETHI),
+                (W, MA_STKM1, n, MW_RETLO)],
+        C_RTS: [(T, 0, n, MW_NONE), (R, MA_STK0, n, MW_NONE), (R, MA_STK1, MD_LO, MW_NONE),
+                (R, MA_STK2, MD_HI, MW_NONE), (R, MA_LOHI, n, MW_NONE)],
+        C_PUSH: [(T, 0, n, MW_NONE), (W, MA_STK0, n, MW_PUSH)],
+        C_PULL: [(T, 0, n, MW_NONE), (R, MA_STK0, n, MW_NONE), (R, MA_STK1, MD_V, MW_NONE)],
+        C_BRK: [(R, MA_PC1, n, MW_NONE), (W, MA_STK0, n, MW_RETHI),
+                (W, MA_STKM1, n, MW_RETLO), (W, MA_STKM2, n, MW_PBU),
+                (R, MA_FFFE, MD_LO, MW_NONE), (R, MA_FFFF, MD_HI, MW_NONE)],
+        C_RTI: [(T, 0, n, MW_NONE), (R, MA_STK0, n, MW_NONE), (R, MA_STK1, MD_V, MW_NONE),
+                (R, MA_STK2, MD_LO, MW_NONE), (R, MA_STK3, MD_HI, MW_NONE)],
+    }[cls]
+
+
+def _build_micro_tables():
+    cls_t, _, rk_t, _, _ = (np.asarray(t) for t in _build_tables())
+    tabs = np.zeros((4, 256, N_SLOTS), np.int32)
+    for op in range(256):
+        cls, rk = int(cls_t[op]), int(rk_t[op])
+        prog = [(MK_READ, 0, MD_NONE, MW_NONE)]                 # slot 0: opcode fetch
+        prog += _resolve_prog(rk, cls in (C_STORE, C_RMW))
+        prog += _class_prog(cls)
+        assert len(prog) <= N_SLOTS, (op, prog)
+        for s, entry in enumerate(prog):
+            tabs[:, op, s] = entry
+    return tabs
+
+
+_MT = _build_micro_tables()
+MKIND_T, MADDR_T, MDEST_T, MWVAL_T = (jnp.asarray(t) for t in _MT)
+SLOT_CAN_WRITE = tuple(bool((_MT[0][:, s] == MK_WRITE).any()) for s in range(N_SLOTS))
+_BR_FLAG_M = jnp.array([FLAG_N, FLAG_V, FLAG_C, FLAG_Z], dtype=jnp.int32)
+
+
+def make_cpu(mapper):
+    """Stage-4 micro-op CPU. Return `exec_instruction(S, cx=None) -> (S, delta)`
+    with the same contract as `make_cpu_switch` (stage 1-3)."""
+
+    def exec_instruction(S, cx=None):
+        pc = _i(S.PC)
+        A, X, Y, SP, P = _regs(S)
+        op, S = access(S, pc, 0, jnp.int32(SLOT_READ), mapper, cx)
+        cls, sub, rk = CLS_T[op], SUB_T[op], RK_T[op]
+        ln, base = LEN_T[op], CYC_T[op]
+        kinds, addrs, dests, wvals = MKIND_T[op], MADDR_T[op], MDEST_T[op], MWVAL_T[op]
+        idx = jnp.where((rk == RK_ABSX) | (rk == RK_ZPX) | (rk == RK_INDX), X, Y)
+        idx_mode = (rk == RK_ABSX) | (rk == RK_ABSY) | (rk == RK_INDY)
+        # branch decision (needs only P and the opcode)
+        flag_set = (P & _BR_FLAG_M[(op >> 6) & 3]) != 0
+        take = flag_set == (((op >> 5) & 1) == 1)
+        br_base = (pc + 2) & 0xFFFF
+        ret = (pc + 2) & 0xFFFF
+        z = jnp.int32(0)
+        t0 = t1 = lo = hi = v = z
+
+        def derived(t0, t1, lo, hi):
+            ptr = t0 | (t1 << 8)
+            lohi = lo | (hi << 8)
+            ibase = jnp.where(rk == RK_INDY, lohi, ptr)
+            ieff = (ibase + idx) & 0xFFFF
+            crossed = ((ibase & 0xFF00) != (ieff & 0xFF00)) & idx_mode
+            eff = jnp.select(
+                [rk == RK_IMM, rk == RK_ZP, (rk == RK_ZPX) | (rk == RK_ZPY), rk == RK_ABS,
+                 (rk == RK_ABSX) | (rk == RK_ABSY) | (rk == RK_INDY),
+                 (rk == RK_IND) | (rk == RK_INDX)],
+                [(pc + 1) & 0xFFFF, t0, (t0 + idx) & 0xFF, ptr, ieff, lohi], z)
+            wrong = (ibase & 0xFF00) | (ieff & 0xFF)
+            target = (br_base + _s8(t0)) & 0xFFFF
+            xr = (br_base & 0xFF00) != (target & 0xFF00)
+            return ptr, lohi, eff, wrong, crossed, target, xr
+
+        for s in range(1, N_SLOTS):
+            ptr, lohi, eff, wrong, crossed, target, xr = derived(t0, t1, lo, hi)
+            mk = kinds[s]
+            kind = jnp.select(
+                [mk == MK_TICK, mk == MK_READ, mk == MK_WRITE,
+                 mk == MK_READ_IF_CROSSED, mk == MK_READ_IF_TAKE, mk == MK_READ_IF_TAKE_XR],
+                [SLOT_TICK, SLOT_READ, SLOT_WRITE,
+                 jnp.where(crossed, SLOT_READ, SLOT_NONE), jnp.where(take, SLOT_READ, SLOT_NONE),
+                 jnp.where(take & xr, SLOT_READ, SLOT_NONE)], SLOT_NONE)
+            cands = jnp.stack([
+                (pc + 1) & 0xFFFF, (pc + 2) & 0xFFFF, t0, (t0 + X) & 0xFF, (t0 + X + 1) & 0xFF,
+                (t0 + 1) & 0xFF, ptr, (ptr & 0xFF00) | ((ptr + 1) & 0xFF), wrong, eff,
+                br_base, (br_base & 0xFF00) | (target & 0xFF),
+                0x100 + ((SP - 2) & 0xFF), 0x100 + ((SP - 1) & 0xFF), 0x100 + SP,
+                0x100 + ((SP + 1) & 0xFF), 0x100 + ((SP + 2) & 0xFF), 0x100 + ((SP + 3) & 0xFF),
+                jnp.int32(0xFFFE), jnp.int32(0xFFFF), lohi])
+            addr = cands[addrs[s]]
+            sh_v, _ = shift_ops(P, v, jnp.minimum(sub, 3))
+            rmw_v = jnp.where(sub <= 3, sh_v, jnp.where(sub == 4, v + 1, v - 1) & 0xFF)
+            wsel = wvals[s]
+            wv = jnp.select(
+                [wsel == MW_STORE, wsel == MW_V, wsel == MW_RMW, wsel == MW_RETHI,
+                 wsel == MW_RETLO, wsel == MW_PBU, wsel == MW_PUSH],
+                [jnp.select([sub == 0, sub == 1, sub == 2], [A, X, Y], A & X), v, rmw_v,
+                 (ret >> 8) & 0xFF, ret & 0xFF, P | FLAG_B | FLAG_U,
+                 jnp.where(sub == 0, A, P | FLAG_B | FLAG_U)], z)
+            val, S = access(S, addr, wv, kind, mapper, cx, can_write=SLOT_CAN_WRITE[s])
+            d = dests[s]
+            t0 = jnp.where(d == MD_T0, val, t0)
+            t1 = jnp.where(d == MD_T1, val, t1)
+            lo = jnp.where(d == MD_LO, val, lo)
+            hi = jnp.where(d == MD_HI, val, hi)
+            v = jnp.where(d == MD_V, val, v)
+
+        ptr, lohi, eff, wrong, crossed, target, xr = derived(t0, t1, lo, hi)
+        # ---- ALU / register stage (element-wise selects over the classes) ----
+        s = sub
+        # read class
+        a_adc, p_adc = adc(P, A, v)
+        a_sbc, p_sbc = sbc(P, A, v)
+        r_A = jnp.select([(s == 0) | (s == 3), s == 4, s == 5, s == 6, s == 7, s == 8],
+                         [v, A & v, A | v, A ^ v, a_adc, a_sbc], A)
+        r_X = jnp.where((s == 1) | (s == 3), v, X)
+        r_Y = jnp.where(s == 2, v, Y)
+        r_P = jnp.select(
+            [s <= 3, s == 4, s == 5, s == 6, s == 7, s == 8, s == 9, s == 10, s == 11, s == 12],
+            [set_zn(P, v), set_zn(P, A & v), set_zn(P, A | v), set_zn(P, A ^ v), p_adc, p_sbc,
+             compare(P, A, v), compare(P, X, v), compare(P, Y, v), bit_flags(P, A, v)], P)
+        # rmw class (flags of the written result)
+        sv, sp_ = shift_ops(P, v, jnp.minimum(s, 3))
+        incdec = jnp.where(s == 4, v + 1, v - 1) & 0xFF
+        m_P = jnp.where(s <= 3, sp_, set_zn(P, incdec))
+        # implied class
+        fl = _FLAG_OF_M[jnp.clip(s - 6, 0, 6)]
+        is_set = (s == 7) | (s == 9) | (s == 12)
+        p_flag = (jnp.where(is_set, P | fl, P & (~fl & 0xFF)) | FLAG_U) & 0xFF
+        inx, iny, dex, dey = (X + 1) & 0xFF, (Y + 1) & 0xFF, (X - 1) & 0xFF, (Y - 1) & 0xFF
+        sh_v, sh_p = shift_ops(P, A, jnp.clip(s - 18, 0, 3))
+        is_flag = (s >= 6) & (s <= 12)
+        i_A = jnp.select([s == 2, s == 3, s >= 18], [X, Y, sh_v], A)
+        i_X = jnp.select([s == 0, s == 4, s == 14, s == 16], [A, SP, inx, dex], X)
+        i_Y = jnp.select([s == 1, s == 15, s == 17], [A, iny, dey], Y)
+        i_SP = jnp.where(s == 5, X, SP)
+        i_P = jnp.select(
+            [s == 0, s == 1, s == 2, s == 3, s == 4, s == 5, is_flag, s == 13,
+             s == 14, s == 15, s == 16, s == 17],
+            [set_zn(P, A), set_zn(P, A), set_zn(P, X), set_zn(P, Y), set_zn(P, SP),
+             P | FLAG_U, p_flag, P,
+             set_zn(P, inx), set_zn(P, iny), set_zn(P, dex), set_zn(P, dey)], sh_p)
+
+        c = cls
+        nA = jnp.select([c == C_READ, c == C_IMPLIED, (c == C_PULL) & (s == 0)],
+                        [r_A, i_A, v], A)
+        nX = jnp.select([c == C_READ, c == C_IMPLIED], [r_X, i_X], X)
+        nY = jnp.select([c == C_READ, c == C_IMPLIED], [r_Y, i_Y], Y)
+        nSP = jnp.select(
+            [c == C_IMPLIED, c == C_JSR, c == C_RTS, c == C_PUSH, c == C_PULL, c == C_BRK,
+             c == C_RTI],
+            [i_SP, SP - 2, SP + 2, SP - 1, SP + 1, SP - 3, SP + 3], SP) & 0xFF
+        nP = jnp.select(
+            [c == C_READ, c == C_RMW, c == C_IMPLIED, c == C_PULL, c == C_BRK, c == C_RTI],
+            [r_P, m_P, i_P, jnp.where(s == 0, set_zn(P, v), v | FLAG_U | FLAG_B),
+             P | FLAG_I | FLAG_U, v | FLAG_U | FLAG_B], P)
+        npc = jnp.select(
+            [(c == C_STUB) | (c == C_IMPLIED) | (c == C_PUSH) | (c == C_PULL),
+             c == C_BRANCH, (c == C_JMP) | (c == C_JSR), c == C_RTS, (c == C_BRK) | (c == C_RTI)],
+            [pc + 1, jnp.where(take, target, br_base), eff, lohi + 1, lohi], pc + ln) & 0xFFFF
+        extra = jnp.select([c == C_READ, c == C_BRANCH],
+                           [crossed.astype(jnp.int32),
+                            jnp.where(take, 1 + xr.astype(jnp.int32), 0)], 0)
+        S = _set(S, A=nA, X=nX, Y=nY, SP=nSP, P=nP)
+        delta = base + extra
+        S = S._replace(PC=npc.astype(jnp.uint16),
+                       cycles=S.cycles + delta.astype(jnp.uint32))
+        return S, delta
+
+    return exec_instruction
+
+
+_FLAG_OF_M = jnp.array([FLAG_C, FLAG_C, FLAG_I, FLAG_I, FLAG_V, FLAG_D, FLAG_D],
+                       dtype=jnp.int32)

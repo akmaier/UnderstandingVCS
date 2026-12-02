@@ -41,6 +41,16 @@ def tia_advance(S, n):
     the line end), so at most one line is rendered."""
     la0 = (S.scanline_cycle + n) // CYCLES_PER_LINE
     S = jax.lax.cond(la0 > 0, lambda s: s._replace(**render_line(s)), lambda s: s, S)
+    return advance_timing(S, n)
+
+
+def line_ends(S, n):
+    """Does advancing by `n` complete the current scanline (render needed)?"""
+    return (S.scanline_cycle + n) // CYCLES_PER_LINE > 0
+
+
+def advance_timing(S, n):
+    """The timing part of `tia_advance` (after the line render, if any)."""
     total = S.scanline_cycle + n
     new_sc = total % CYCLES_PER_LINE
     la = total // CYCLES_PER_LINE
