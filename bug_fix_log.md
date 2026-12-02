@@ -75,6 +75,20 @@ measured before/after, and any conformance (PXC) numbers that moved.
     taken. Correct for any change of $E6.
   - space_invaders $F524: `LDA $CA; LSR A; BCC $F549`, A=$09, so C=1 and not taken. The flip sets
     P=$34 (C=0), so it is taken. Correct for +-1 on $CA.
+- **Joystick as a cause** (24 scenes, 8 joystick games, `results/p1_gradcal/joystick_report.txt`): recall of the
+  held-direction effects at H=1 / 64 is 12.9% / 3.5% (interior) and 20.1% / 10.4% (interior + boundary).
+  Precision is 100% / 97%. Space Invaders cannon x is exact at H<=16 in all scenes. At H=64, LEFT predicts
+  -32 against the exact -17 / -13 (the cannon stops at the left wall). ms_pacman, road_runner, robotank
+  and seaquest get 0%. Two causes, both checked on the trace:
+  - The soft step has no value gradient through LSR/ASL/ROL/ROR or AND/ORA/EOR (`soft_step.py`
+    l.1151, by design since P7c-c). Games decode SWCHA with `LSR`x4 / `AND`, so J = 0 exactly. Example:
+    seaquest stores `(SWCHA >> 4) & $0F` in $84, which changes by -1/-2/-4/-8 under UP/DOWN/LEFT/RIGHT
+    with J = 0. The would-be operands in the boundary pass come from the same tangents, so those
+    branches are not found either.
+  - The branches that are found are "any input?" gates: `LDA SWCHA; TAY; ...; INY; BEQ` (seaquest
+    $F6DA, robotank $F2E2, freeway $F4B6) and `LDA SWCHA; CMP #$FF; BEQ` (ms_pacman $D613). Flipping one
+    gate alone leaves the decoded direction at "none", so the per-direction effect needs a nested flip,
+    which first order does not follow.
 - **Gotchas**:
   - `from jaxtari.diff import soft_step` gives the function (the package re-exports it), not the
     module. Use `importlib.import_module("jaxtari.diff.soft_step")` to reach `set_relaxation`.
