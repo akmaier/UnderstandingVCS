@@ -426,3 +426,29 @@ ONE jutari thread at B=256: batching on the CPU does not pay. Batched ablation
 25% — CPU/bus slots, timing and state selects dominate. The compiled loop body
 is ~616 XLA loop fusions per instruction step (CPU HLO), i.e. on a GPU it will
 be launch-bound unless the batch is very large.
+
+### GPU measurement: prepared, not yet run
+
+The LME cluster refused every submission during this session
+(AssocMaxSubmitJobLimit: 10 long jobs of another project). The job is ready:
+
+```bash
+# on the cluster, in a worktree at the commit to measure (e.g. /cluster/maier/UVCS_fasthard),
+# with tools/fasthard/states/{seaquest,pong}.npz copied from a laptop
+# (written by tools/fasthard/common.py load_state from the eager boot cache;
+# not in git because they contain the ROM bytes):
+mkdir -p results/slurm
+sbatch --gres=gpu:1 --export=ALL,GPUTYPE=<type>,PART=a tools/cluster/fasthard_stage4.sbatch
+sbatch --gres=gpu:1 --export=ALL,GPUTYPE=<type>,PART=b tools/cluster/fasthard_stage4.sbatch
+```
+
+Part a: seaquest hash mode B = 1 ... 65,536, the same with XLA command buffers
+for while/conditional (`--xla_gpu_enable_command_buffer=+WHILE,+CONDITIONAL`,
+no host sync per loop/cond), fb mode B = 1/256/4096, the stage-3 `vmap`
+baseline. Part b: pong hash/fb, seaquest `--unroll 4`, `--no-conds` (no
+device-side cond per step) with and without command buffers. Output:
+`results/fasthard/s4_<type>_<part>.jsonl` (frames/s, instructions/s, compile
+time per batch). The bar to beat (laptop, same workload): jutari 665 frames/s
+on 1 thread, 1,929 on 12 threads (seaquest). With ~616 fused kernels per
+instruction step, the GPU is expected to be launch-bound up to a large batch;
+the run decides whether it pays off and from which B.

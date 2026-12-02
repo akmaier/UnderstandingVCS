@@ -46,7 +46,7 @@ from jaxtari.fast.cart import make_mapper
 from jaxtari.fast.cpu import make_cpu
 from jaxtari.fast.frame import BUDGET
 from jaxtari.fast.inputs import apply_action, paddle_action
-from jaxtari.fast.tia import SCREEN_HEIGHT, catch_up_table, render_line_core
+from jaxtari.fast.tia import R_FIELDS, SCREEN_HEIGHT, catch_up_table, render_line_core
 from jaxtari.fast.tia_timing import CYCLES_PER_LINE, advance_timing, line_ends
 
 FLIP_NONE, FLIP_BRANCH, FLIP_PC, FLIP_X, FLIP_Y = range(5)
@@ -67,6 +67,13 @@ def screen_hash(rh, y0: int, height: int):
     rh uint32[312, 2] -> uint32[2]."""
     sl = slice(y0, min(y0 + height, SCREEN_HEIGHT))
     return (rh[sl, :] * LINE_C[:, sl].T).sum(axis=0, dtype=jnp.uint32)
+
+
+# FastState fields `render_line_core` reads (the render chunk gathers only these)
+RENDER_IN = frozenset(R_FIELDS) | {
+    "collisions", "color_loss_active", "cosmic_ark", "cosmic_counter", "cosmic_line",
+    "hmove_blank", "hmove_blank_next", "hmove_motion_next", "pw_act", "pw_n", "pw_reg",
+    "pw_val", "scanline", "vblank_d1_carry", "y_start_row"}
 
 
 def _tree_where(c, a, b):
@@ -151,7 +158,8 @@ def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int | Non
             idx = jnp.nonzero(need, size=K, fill_value=B)[0]
             valid = idx < B
             gi = jnp.minimum(idx, B - 1)
-            sub = jax.tree_util.tree_map(lambda x: x[gi], S)
+            sub = S._replace(**{f: (getattr(S, f)[gi] if f in RENDER_IN else None)
+                                for f in S._fields})
             out, row, line, wrote = jax.vmap(render_line_core)(sub)
             si = jnp.where(valid, idx, B)
             S = S._replace(**{f: getattr(S, f).at[si].set(
