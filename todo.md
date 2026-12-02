@@ -106,3 +106,99 @@ Everything goes under `results/p1_gradcal/rep30/` (scenes, interventions, logs g
   ```
   `analyze.py` must report no invalid scenes. Paste the `contexts.py` table for k = 1,
   3, 10, 30 into the commit message.
+
+## 3. Boundary-term gradients for discrete decisions (Paper 1 core method)
+
+**Goal.** SOFT-STE gives exact gradients along the executed path ("interior": every
+load, add, store the hard machine ran) but none for *which* path runs: a branch is a
+step function of its compared value, so its true derivative is zero almost everywhere,
+and the surrogate gradient into the PC never reaches RAM (this is why alpha changes
+nothing in section 1). Differentiable rendering has the same problem with visibility
+edges and solves it with a boundary term (edge sampling, Li et al. 2018). Here:
+
+    Delta_hat_d[o,u] = d * J_d[o,u] + sum over decisions b flipped by (u, d) of (y_flip,b - y)[o]
+
+for a unit step d in {+1, -1} of cause u: an interior first-order term plus, for every
+decision that the step flips, the effect of running the hard machine with that one
+decision flipped. One flipped run serves all causes that flip it, so the cost scales
+with the number of sensitive decisions, not with causes x deltas (the intervention
+oracle's cost). The flipped decision is also the explanation (which branch at which ROM
+address carries the dependency). Context: chat of 2026-12-02 ("It's a key of how to
+compute this").
+
+Read first: `tools/p1_gradient_calibration/` (record_scene.py, jacobian.py, analyze.py,
+contexts.py), `jaxtari/jaxtari/diff/soft_step.py` (handlers, `_bus_read_mode`,
+`_relaxed_read_term`, branch handlers ~l.530-720, flag update ~l.419-456),
+`soft_replay.py` (`record_soft_trace`, `soft_system_replay`), `soft_branch.py`;
+jutari `src/diff/SoftStep.jl`, `SoftBranch.jl`, `src/env/`. This runs mostly on one
+process; the flip rollouts may use up to 3 parallel jobs (load rules above).
+
+- [ ] **3.1 Definition (write it into `tools/p1_gradient_calibration/BOUNDARY.md` first).**
+  Decisions and when a unit step d of cause u flips them (first order: evaluate the
+  *hard* rule on operands advanced by their tangent, one decision at a time):
+  - *Branches* (BPL/BMI, BVC/BVS, BCC/BCS, BNE/BEQ): the flag comes from the last
+    flag-setting instruction (LDA/LDX/LDY, AND/ORA/EOR, ADC/SBC, CMP/CPX/CPY, BIT,
+    INC/DEC, shifts, ...). Re-evaluate that flag with every operand v replaced by
+    round(v + d * dv/du) (mod 256; carry-in included); the branch flips iff the flag
+    differs. Carry these per-cause "would-be flags" forward to the branch.
+  - *Computed addresses* (zp,X / abs,X / abs,Y / (zp,X) / (zp),Y, and JMP (ind)):
+    the address moves by round(d * d(index)/du); for data reads this is a value change
+    on the same path (read m[a'] instead of m[a]), so use the one-sided difference as
+    the interior tangent of the read: m[a+1]-m[a] for d=+1 and m[a]-m[a-1] for d=-1
+    (two separate forward passes, one per sign; this replaces the T-relaxation).
+    For stores to a moved address and for JMP (ind) treat it as a decision (flip run).
+  - *Bank switches* triggered by a moved address: decision (flip run).
+  Nested flips are not followed (first order). State this and the cost model.
+
+- [ ] **3.2 Implementation** (hybrid of both ports; they are bit-exact, so the hard state
+  at any instruction is the same):
+  - *jaxtari, per-sign interior pass:* a variant of `jacobian.py` that runs the
+    replay once for d=+1 and once for d=-1 (one-sided address differences) with the
+    128 unit tangents, and also emits, per decision instance (instruction index i,
+    ROM address, kind), the set of causes u whose step flips it. The tangents inside
+    `lax.scan` are not visible to `jax.jvp`'s caller: carry the per-cause first-order
+    operand values explicitly (e.g. a `[128]` "shadow" vector of v + d*dv/du per
+    flag-relevant operand, built from the tangent at each step with `jax.jvp` inside
+    the step, or by `jax.linearize` per step) and output a boolean flip mask
+    `[n_decisions, 128]`. Keep forward exactness asserted as in jacobian.py.
+  - *jutari, flip rollouts:* for every decision instance flipped by at least one
+    cause: deepcopy the scene env, step to instruction i, take the other branch (set
+    PC to the other target; for addresses use the moved address), run NOOP frames to
+    each horizon H, record RAM (and whether the screen differs). New script
+    `flip_runs.jl`; input: scene id + list of instruction indices and flip kinds;
+    output like intervene.jl. Before the flip, assert jutari's state at i equals the
+    jaxtari recording (registers + RAM; the validity gate of analyze.py per instruction).
+  - Combine: Delta_hat_d = d*J_d + sum of (y_flip - y) over the decisions flipped by
+    (u,d) — `boundary.py`, writing `<scene>_boundary.npz` with Delta_hat_{+1},
+    Delta_hat_{-1}, the per-pair list of responsible decisions, and the counts.
+  - Unit tests (jaxtari + jutari, small programs in RAM/ROM fixtures):
+    `LDA $80; CMP #$10; BCS +2; INC $81` with RAM[$80]=$0F: d=+1 on $80 flips BCS ->
+    Delta_hat[$81,$80] = -1 = exact intervention; d=-1 flips nothing -> 0 = exact.
+    Same for BNE after DEC (zero crossing), BMI after LDA (bit 7), an indexed read
+    `LDX $80; LDA $90,X; STA $81` (one-sided differences), and a JMP (ind).
+
+- [ ] **3.3 Score it** with the existing interventions (no new oracle runs needed for
+  section 1's 30 scenes; section 2's rep30 too once it exists):
+  - extend `analyze.py`: for a method that gives Delta_hat_{+1}, Delta_hat_{-1}, G =
+    either non-zero; unit-exact = Delta_hat_{+1} == Delta_{+1} and Delta_hat_{-1} ==
+    Delta_{-1}; sign agreement on Delta_hat_{+1} vs Delta_{+1}; recall/precision as now.
+    Report side by side: SOFT-STE (T=0), address relaxation (T=1), interior with
+    one-sided addresses only, and interior + boundary; per horizon and per game; and
+    split by "visible on screen" vs internal when intervene.jl wrote screen flags.
+  - cost: number of decision instances, of flipped instances, flip-run instructions,
+    wall time, vs. the oracle's 128 x 4 runs per scene.
+  - responsible decisions: for the top dependencies per game, the ROM address of the
+    branch that carries them (spot-check 3 against a disassembly in the bug log style).
+  - expected and to be stated honestly: for unit steps a complete first-order
+    boundary term approaches the +-1 interventions by construction; misses come from
+    nested flips, multi-unit causes (+-16) and non-local effects. That gap is a result.
+  - joystick as a cause (the player's control through real game code): hold each
+    direction vs. NOOP as the intervention; for the gradient, put the tangent on the
+    joystick bits the CPU reads (SWCHA reads in the trace, `io_val`), so the branch
+    on the bit is a decision. Expect plain SOFT-STE ~0 and the boundary term to find
+    joystick -> player position in every live scene (compare si_scenes.tsv).
+  Commit code, the small result files (`results/p1_gradcal/boundary/*.npz`, scores),
+  BOUNDARY.md and this checkbox; report the headline table in the commit message.
+
+Section 4 (a jit/vmap-able full-system hard step in jaxtari, so flip runs can be
+batched on a GPU) is being done on the first laptop; do not start it here.
