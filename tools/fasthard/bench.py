@@ -22,7 +22,7 @@ import numpy as np
 from common import hw, load_state, setup_cache
 
 
-def build(engine, mode, rom, kind, cfg, unroll=1, chunk=256, conds=True):
+def build(engine, mode, rom, kind, cfg, unroll=1, chunk=0, conds=True):
     import jax  # noqa: PLC0415
     import jax.numpy as jnp  # noqa: PLC0415
     if engine == "vmap":
@@ -53,7 +53,7 @@ def build(engine, mode, rom, kind, cfg, unroll=1, chunk=256, conds=True):
 
         return jax.jit(jax.vmap(lane))
     from jaxtari.fast.batch import make_batched_rollout  # noqa: PLC0415
-    roll = make_batched_rollout(rom, kind, cfg, mode=mode, unroll=unroll, chunk=chunk,
+    roll = make_batched_rollout(rom, kind, cfg, mode=mode, unroll=unroll, chunk=chunk or None,
                                 conds=conds)
 
     def f(SB, acts):
@@ -74,7 +74,7 @@ def main():
                     help="stop the batch sweep once one timed call exceeds this")
     ap.add_argument("--tag", default="")
     ap.add_argument("--unroll", type=int, default=1)
-    ap.add_argument("--chunk", type=int, default=256)
+    ap.add_argument("--chunk", type=int, default=0, help="0 = auto (max(64, B/8))")
     ap.add_argument("--no-conds", action="store_true")
     ap.add_argument("--cache-dir", default=None)
     ap.add_argument("--out", default=None)

@@ -38,7 +38,7 @@ K_BRANCH, K_PC, K_X, K_Y = 1, 2, 3, 4
 
 
 def make_flip_rollouts(rom, kind: int, cfg, horizon: int, mode: str = "hash",
-                       chunk: int = 256):
+                       chunk: int | None = None):
     roll = make_batched_rollout(rom, kind, cfg, mode=mode, chunk=chunk)
 
     def flip(S, kinds, values, at, start=None):

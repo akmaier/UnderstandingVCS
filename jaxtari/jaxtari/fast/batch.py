@@ -95,7 +95,7 @@ class Carry(NamedTuple):
     out_fbp: object
 
 
-def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int = 256,
+def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int | None = None,
                          record_fb: bool = False, budget: int = BUDGET, unroll: int = 1,
                          conds: bool = True):
     """Build `roll(SB, actions, horizon=None, flips=None, start=None) -> dict`.
@@ -114,6 +114,7 @@ def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int = 256
     framebuffers are rebuilt in mode fb, None in mode hash) and, with
     record_fb, fb / fb_prev uint8[B,H,312,160].
 
+    `chunk`: lanes per line-render pass (default max(64, B/8)).
     `unroll`: instruction steps per iteration of the outer while loop (exact
     for any value: the step is a no-op for lanes past their horizon).
     `conds=False`: no device-side `lax.cond` in the step (each is a host sync
@@ -143,7 +144,7 @@ def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int = 256
 
     def render_phase(S, px, rh, cur, need):
         B = need.shape[0]
-        K = min(B, chunk)
+        K = min(B, chunk if chunk else max(64, B // 8))
 
         def body(c):
             S, px, rh, need = c
