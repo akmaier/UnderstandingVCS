@@ -545,18 +545,35 @@ def _addr_ind_y(state: SoftCPUState, bus: SoftBus) -> jnp.ndarray:
 # window reads sg(m)). Instruction fetches, writes and read-modify-write
 # operands are not relaxed.
 #
-# Both knobs are read at TRACE time: call `set_relaxation` before building /
+# ADDR_ONESIDED (0 = off, the default; +1 or -1) is the one-sided address rule of
+# the boundary-term method (tools/p1_gradient_calibration/BOUNDARY.md): a data read
+# at a computed address a with zero-valued address tangent t adds
+#
+#     t * sg(m[a+1] - m[a])   (+1)      or      t * sg(m[a] - m[a-1])   (-1),
+#
+# the forward / backward difference of memory at a, for a unit step of the cause in
+# that direction. Exactly 0 in the forward pass; same reads as the T-relaxation
+# (RAM or cartridge ROM; 0 for TIA / RIOT / Superchip). It takes precedence over
+# ADDR_RELAX_T.
+#
+# All knobs are read at TRACE time: call `set_relaxation` before building /
 # jitting the function that calls `soft_step`.
 BRANCH_ALPHA = 10.0
 ADDR_RELAX_T = 0.0
 ADDR_RELAX_W = 4
+ADDR_ONESIDED = 0
 
 
-def set_relaxation(alpha: float = 10.0, addr_T: float = 0.0, addr_W: int = 4) -> None:
-    """Set the branch-gate sharpness and the address-relaxation temperature
-    (see the comment above). Defaults restore the paper's SOFT-STE step."""
-    global BRANCH_ALPHA, ADDR_RELAX_T, ADDR_RELAX_W
+def set_relaxation(alpha: float = 10.0, addr_T: float = 0.0, addr_W: int = 4,
+                   addr_onesided: int = 0) -> None:
+    """Set the branch-gate sharpness, the address-relaxation temperature and the
+    one-sided address rule (see the comment above). Defaults restore the paper's
+    SOFT-STE step."""
+    global BRANCH_ALPHA, ADDR_RELAX_T, ADDR_RELAX_W, ADDR_ONESIDED
+    if addr_onesided not in (-1, 0, 1):
+        raise ValueError(f"addr_onesided must be -1, 0 or +1, got {addr_onesided}")
     BRANCH_ALPHA, ADDR_RELAX_T, ADDR_RELAX_W = float(alpha), float(addr_T), int(addr_W)
+    ADDR_ONESIDED = int(addr_onesided)
     # `lax.switch` caches each opcode handler's traced jaxpr by function, so
     # handlers traced under the old knobs would be reused: drop those caches.
     jax.clear_caches()
@@ -587,13 +604,11 @@ def _addr_tangent(state: SoftCPUState, bus: SoftBus, mode: str):
     return None
 
 
-def _relaxed_read_term(bus: SoftBus, addr, t: jnp.ndarray) -> jnp.ndarray:
-    """r_soft - sg(r_soft) for a data read at `addr` with address tangent `t`
-    (RAM or cartridge ROM; 0 for TIA / RIOT / Superchip reads)."""
+def _neighbour_reads(bus: SoftBus, addr, ks: jnp.ndarray) -> jnp.ndarray:
+    """sg(m[a + k]) for the offsets `ks` around a data read at `addr` (RAM or
+    cartridge ROM under the read's mapping; 0 for TIA / RIOT / Superchip)."""
     a_full = jnp.asarray(addr).astype(jnp.int32)
     a = a_full & 0x1FFF
-    ks = jnp.arange(-ADDR_RELAX_W, ADDR_RELAX_W + 1)
-    w = jax.nn.softmax(-jnp.abs(ks.astype(jnp.float32) - t) / ADDR_RELAX_T)
     sys_on = bus.sys_on != 0
     is_cart = (a & 0x1000) != 0
     ram_vals = jax.lax.stop_gradient(bus.ram.astype(jnp.float32))[((a & 0x7F) + ks) % 128]
@@ -603,9 +618,23 @@ def _relaxed_read_term(bus: SoftBus, addr, t: jnp.ndarray) -> jnp.ndarray:
     rom_vals = jax.lax.stop_gradient(rom)[jnp.clip(base + ks, 0, rom.shape[0] - 1)]
     use_rom = is_cart & jnp.where(sys_on, ctx_idx >= 0, True)
     use_ram = (~is_cart) & jnp.where(sys_on, _is_ram_addr(a), True)
-    vals = jnp.where(use_rom, rom_vals, jnp.where(use_ram, ram_vals, 0.0))
-    r = jnp.dot(w, vals)
+    return jnp.where(use_rom, rom_vals, jnp.where(use_ram, ram_vals, 0.0))
+
+
+def _relaxed_read_term(bus: SoftBus, addr, t: jnp.ndarray) -> jnp.ndarray:
+    """r_soft - sg(r_soft) for a data read at `addr` with address tangent `t`
+    (RAM or cartridge ROM; 0 for TIA / RIOT / Superchip reads)."""
+    ks = jnp.arange(-ADDR_RELAX_W, ADDR_RELAX_W + 1)
+    w = jax.nn.softmax(-jnp.abs(ks.astype(jnp.float32) - t) / ADDR_RELAX_T)
+    r = jnp.dot(w, _neighbour_reads(bus, addr, ks))
     return r - jax.lax.stop_gradient(r)
+
+
+def _onesided_read_term(bus: SoftBus, addr, t: jnp.ndarray) -> jnp.ndarray:
+    """t * sg(m[a+1] - m[a]) (ADDR_ONESIDED = +1) or t * sg(m[a] - m[a-1]) (-1)."""
+    ks = jnp.array([0, ADDR_ONESIDED]) if ADDR_ONESIDED > 0 else jnp.array([ADDR_ONESIDED, 0])
+    v = _neighbour_reads(bus, addr, ks)
+    return t * (v[1] - v[0])
 
 
 _ADDR_FN = {"zp": _addr_zp, "zp_x": _addr_zp_x, "zp_y": _addr_zp_y,
@@ -614,11 +643,16 @@ _ADDR_FN = {"zp": _addr_zp, "zp_x": _addr_zp_x, "zp_y": _addr_zp_y,
 
 
 def _bus_read_mode(bus: SoftBus, state: SoftCPUState, mode: str) -> jnp.ndarray:
-    """`_bus_read` at the address of addressing `mode`, plus the address
-    relaxation term when `ADDR_RELAX_T > 0`."""
+    """`_bus_read` at the address of addressing `mode`, plus the one-sided
+    address term when `ADDR_ONESIDED != 0`, else the address relaxation term
+    when `ADDR_RELAX_T > 0`."""
     addr = _ADDR_FN[mode](state, bus)
     val = _bus_read(bus, addr)
-    if ADDR_RELAX_T > 0:
+    if ADDR_ONESIDED != 0:
+        t = _addr_tangent(state, bus, mode)
+        if t is not None:
+            val = val + _onesided_read_term(bus, addr, t)
+    elif ADDR_RELAX_T > 0:
         t = _addr_tangent(state, bus, mode)
         if t is not None:
             val = val + _relaxed_read_term(bus, addr, t)

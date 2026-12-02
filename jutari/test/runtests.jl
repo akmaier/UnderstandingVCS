@@ -6283,3 +6283,67 @@ end
         @test g !== nothing && all(isfinite, g) && any(!iszero, g)
     end
 end
+
+@testset "Boundary-term flips (tools/p1_gradient_calibration/flip_core.jl)" begin
+    # The flip run of each decision equals the exact unit intervention on the cause,
+    # for the small programs of jaxtari/tests/test_soft_boundary.py (where the
+    # interior term is 0 for the tested output cell). The decisions (instruction
+    # index, kind, value) are those jaxtari's boundary pass reports for them.
+    include(joinpath(@__DIR__, "..", "..", "tools", "p1_gradient_calibration", "flip_core.jl"))
+
+    N = 12
+    loop(code, at) = vcat(code, [0x4C, (at + length(code)) & 0xFF, (at + length(code)) >> 8])
+    function console_with(prog, ram_init)
+        rom = zeros(UInt8, 2048)
+        for (addr, code) in prog
+            o = addr & 0x7FF
+            rom[o+1:o+length(code)] = UInt8.(code)
+        end
+        rom[0x7FD], rom[0x7FE] = 0x00, 0xF0
+        c = JuTari.initial_console(rom)
+        JuTari.ConsoleModule.console_reset!(c)
+        for (k, v) in ram_init
+            c.bus.ram[k - 0x80 + 1] = UInt8(v)
+        end
+        c
+    end
+    function run(c, flip = nothing)
+        for i in 0:N-1
+            if flip !== nothing && i == flip[1]
+                flip_step!(c, flip[2], flip[3])
+            else
+                JuTari.ConsoleModule.console_step!(c)
+            end
+        end
+        Int.(c.bus.ram)
+    end
+    sgn(a) = mod.(a .+ 128, 256) .- 128
+
+    # (name, program, RAM, cause, sign, output cell, decision (i, kind, value))
+    cases = [
+        ("bcs after cmp", Dict(0xF000 => loop([0xA5, 0x80, 0xC9, 0x10, 0xB0, 0x02, 0xE6, 0x81], 0xF000)),
+         Dict(0x80 => 0x0F), 0x80, +1, 0x81, (2, K_BRANCH, 0x37)),
+        ("bne after dec +1", Dict(0xF000 => loop([0xC6, 0x80, 0xD0, 0x02, 0xE6, 0x81], 0xF000)),
+         Dict(0x80 => 0x01), 0x80, +1, 0x81, (1, K_BRANCH, 0x34)),
+        ("bne after dec -1", Dict(0xF000 => loop([0xC6, 0x80, 0xD0, 0x02, 0xE6, 0x81], 0xF000)),
+         Dict(0x80 => 0x01), 0x80, -1, 0x81, (1, K_BRANCH, 0xB4)),
+        ("bmi after lda", Dict(0xF000 => loop([0xA5, 0x80, 0x30, 0x02, 0xE6, 0x81], 0xF000)),
+         Dict(0x80 => 0x7F), 0x80, +1, 0x81, (1, K_BRANCH, 0xB4)),
+        ("jmp (ind) +1", Dict(0xF000 => [0x6C, 0x80, 0x00],
+                              0xF100 => loop([0xE6, 0x82], 0xF100), 0xF200 => loop([0xE6, 0x83], 0xF200),
+                              0xF300 => loop([0xE6, 0x84], 0xF300)),
+         Dict(0x80 => 0x00, 0x81 => 0xF2), 0x81, +1, 0x84, (0, K_PC, 0xF300)),
+        ("indexed store", Dict(0xF000 => loop([0xA9, 0x07, 0xA6, 0x80, 0x95, 0x90], 0xF000)),
+         Dict(0x80 => 2), 0x80, +1, 0x93, (2, K_X, 3)),
+    ]
+    for (name, prog, ram, u, d, o, dec) in cases
+        @testset "$name" begin
+            base = run(console_with(prog, ram))
+            moved = copy(ram); moved[u] = mod(get(ram, u, 0) + d, 256)
+            exact = sgn(run(console_with(prog, moved)) .- base)
+            flip = sgn(run(console_with(prog, ram), dec) .- base)
+            @test exact[o - 0x80 + 1] != 0
+            @test flip[o - 0x80 + 1] == exact[o - 0x80 + 1]
+        end
+    end
+end
