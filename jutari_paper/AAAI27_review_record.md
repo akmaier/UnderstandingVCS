@@ -31,7 +31,7 @@ Most criticism was correct and has been acted on in the TMLR version
 | Point (reviewers) | Change |
 |---|---|
 | The paper called surrogate gradients "ground-truth gradients", which suggests they are the reference (sMEZ, dHb1, nEzx, AI) | Ground truth is now defined as exact intervention on the hard machine; every gradient (naive, STE, sampler, leaky) is a method under test |
-| The XAI evidence is one qualitative scene (all) | New study inside Paper 1: surrogate gradients scored against exact interventions over many Space Invaders scenes and RAM→RAM dependencies over 1–64 frames in 9 games (`tools/p1_gradient_calibration/`) |
+| The XAI evidence is one qualitative scene (all) | New study inside Paper 1: surrogate gradients scored against exact interventions over many Space Invaders scenes and RAM→RAM dependencies over 1–64 frames in 10 games (30 scenes) (`tools/p1_gradient_calibration/`) |
 | Theorem 2: missing coupling of α and T; "forward-exact for small T" overstated (sMEZ, AI) | Finite-parameter exactness proved by rounding (Proposition: α ≥ 6, T ≤ 0.14); limit theorem kept separate |
 | Relaxed opcode dispatch not fully defined (AI) | Stated that the relaxed variant runs hard dispatch |
 | Shipped jaxtari screen sweep said 62/64; long-horizon file stale; ROM manifest without hashes (nEzx) | The reviewer was right: the files were stale. Sweep re-run (64/64), long-horizon re-run, SHA-256 manifest `tools/rom_sweep/rom_sha256.txt`, opcode coverage `results_opcode_coverage.md` |
