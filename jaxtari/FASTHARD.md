@@ -154,6 +154,39 @@ selects only touch the fields a branch writes.
 dummy reads, SC RAM with the LCG init and its read/write windows, E0 slices, FE
 A13 from the *unmasked* address — the eager bus passes the full address to
 `cart_peek`), `cart_reset` semantics in conversion.
+## Stage 2 results (2026-12-02)
+
+Code: `jaxtari/jaxtari/fast/cart.py` (new) ports `cart/system.py` `cart_peek` /
+`cart_poke` as a static per-kind mapper `(read, write)`; `FastState` gains `bank`
+(int32), `slices` (int32[3], E0) and `sc_ram` (uint8[128]), present for every kind
+(fixed shapes), copied from the eager `Cart` by `from_console`. The fast bus applies
+the mapper updates only to cart-decoded accesses and, like the eager bus, passes the
+un-masked address on reads (FE banks on A13) and the 13-bit one on writes. The CPU
+bus-op sequence was already identical to eager, so hotspots fire on exactly the
+eager accesses: dummy reads (wrong-page, JSR/RTS/PLA discards, branch prefetch,
+store's unconditional wrong-page read) and the RMW read + double write. Not on the
+`zp,X`/`zp,Y` cycle-3 dummy read: eager counts it with `pending_tick` and does no
+bus access (it cannot reach the cart anyway, the address is zero page).
+
+Test: `jaxtari/tests/test_fast_stage2.py` (26 tests; 1 min 46 s with cached boots,
+5 eager boots ~7-8 min each on the first run):
+
+| test | kinds | N | result |
+|---|---|---|---|
+| random cart bus ops (reads/writes biased to hotspots and SC windows, random A13-A15) | all 10: 2K 4K F8 F6 F4 F8SC F6SC F4SC E0 FE | 4,000 ops each | value, data bus, bank, slices, SC RAM equal after every op |
+| synthetic bank-switching program from `console_reset` | all 10 | 4,000 instructions each | bit-exact every instruction (regs, cycles, RAM, TIA timing, bank, slices, SC RAM); bank changes and SC RAM writes asserted to happen |
+| ms_pacman | F8 | 20,000 | bit-exact every instruction |
+| road_runner | F6 | 20,000 | bit-exact every instruction |
+| elevator_action | F8SC | 20,000 | bit-exact every instruction (incl. the LCG-initialised SC RAM) |
+| montezuma_revenge | E0 | 20,000 | bit-exact every instruction |
+| robotank (only FE ROM) | FE | 5,710 bit-exact, then a stub divergence | instruction 5711: `LDA $04` (CXM0FB) at PC $F618, scanline 10; the eager renderer has latched an M0-playfield collision (D7), the stub latch is 0 → A fast $04 vs eager $84. Pinned (`KNOWN_STUB_DIVERGENCE`). With the latch injected at each collision read (6 reads: CXM0FB at $F618 and CXP0FB at $F641, once per frame) the run is bit-exact to 20,000 incl. the bank state (`test_robotank_clean_with_collision_reads_injected`). Closes with stage 3. |
+
+The 64 sweep ROMs contain no F4, F6SC or F4SC cart (F8 17, F6 3, F8SC 1, E0 3, FE 1,
+4K 30, 2K 9), so those three are covered by the bus-op and synthetic-program tests
+only. A deliberate mutation (switch the bank before the read instead of after) fails
+6 of the 20 bus-op / synthetic tests. Stage 1 after the change: 6/6 pass (old stage-1
+caches lack the mapper fields; the loader fills the 2K/4K power-on defaults).
+
 **Stage 3 must add:** the TIA register file with deferred `pending_writes`
 (activation clocks, sorted drain), rendering + collisions (incl. the CXxx
 partial-scanline catch-up at `color_clock + pending*3`, skipped in VBLANK),

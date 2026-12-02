@@ -14,6 +14,26 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### 🔧 FASTHARD stage 2 (jaxtari/fast/cart.py): mapper quirks a traceable port must reproduce — 2026-12-02
+- **Result**: F8/F6/F4, F8SC/F6SC/F4SC, E0 and FE in the jit/vmap engine; bit-exact per instruction to eager on
+  ms_pacman (F8), road_runner (F6), elevator_action (F8SC), montezuma_revenge (E0) for 20,000 instructions, and on
+  all 10 kinds in random-bus-op and synthetic-program tests. robotank (FE) is exact to 5,710; at 5,711 `LDA $04`
+  (CXM0FB, PC $F618) reads an M0-playfield collision only the eager renderer latches (stub): A $04 vs $84; with
+  the collision latches injected it is exact to 20,000. Details: jaxtari/FASTHARD.md "Stage 2 results".
+- **Gotcha — the eager `Cart` is one mutable object shared by every `Console` of a run.** `console_step` returns
+  a new Console but the same Cart; convert (`from_console`) and snapshot bank/slices/SC RAM immediately, never
+  from an older Console afterwards.
+- **Gotcha — eager reads pass the FULL address to `cart_peek`, writes pass the 13-bit one to `cart_poke`.**
+  Only FE cares (A13 banking on reads; FE writes are no-ops).
+- **Gotcha — SC windows are asymmetric**: a read of $1080-$10FF returns SC RAM and skips the hotspot check, a
+  read of the write window $1000-$107F returns ROM; a write to the read window is dropped. A store with
+  abs,X/abs,Y/(zp),Y into the write window therefore first READS that address (the unconditional wrong-page
+  dummy read) and gets ROM.
+- **Gotcha — eager models the `zp,X`/`zp,Y` cycle-3 dummy read as `pending_tick` (no bus access)**, unlike real
+  hardware; irrelevant for the cart (zero page) but the fast CPU must not turn it into a peek.
+- **No sweep ROM uses F4, F6SC or F4SC**; those are tested only by the synthetic tests in
+  jaxtari/tests/test_fast_stage2.py.
+
 ### 🔧 FASTHARD stage 1 (jaxtari/fast): eager quirks that a traceable port must reproduce — 2026-12-02
 - **Result**: new jit/vmap/scan engine (CPU + RAM + 2K/4K ROM + RIOT + TIA timing) is bit-exact against
   `console_step` after every instruction for 20,000 instructions on pong, breakout, freeway and space_invaders
