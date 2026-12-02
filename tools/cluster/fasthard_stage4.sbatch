@@ -1,8 +1,8 @@
 #!/bin/bash
 # FASTHARD stage 4 GPU measurement plan in one job (tools/fasthard/bench.py).
-# PART=a: seaquest fb + hash, batches 1..16384, + the stage-3 vmap baseline.
-# PART=b: pong fb + hash, + seaquest hash with unroll 4 and with XLA command buffers
-#         for while/conditional.
+# PART=a: seaquest hash (1..16384), hash with XLA command buffers for while/conditional,
+#         fb, + the stage-3 vmap baseline.
+# PART=b: pong hash + fb, + seaquest hash with unroll 4.
 # Submit from the repo root of a checkout/worktree on /cluster/<user>:
 #   mkdir -p results/slurm
 #   sbatch --gres=gpu:rtxa6000:1 --export=ALL,GPUTYPE=rtxa6000,PART=a tools/cluster/fasthard_stage4.sbatch
@@ -38,13 +38,13 @@ PY
 B="python tools/fasthard/bench.py --cache-dir /cluster/maier/.jax_cache --out $OUT --frames 2 --repeats 1 --max-seconds 120"
 if [ "$PART" = a ]; then
   $B --game seaquest --engine batched --mode hash --batches 1,64,256,1024,4096,16384
-  $B --game seaquest --engine batched --mode fb --batches 1,64,256,1024,4096
+  XLA_FLAGS="--xla_gpu_enable_command_buffer=+WHILE,+CONDITIONAL" \
+    $B --game seaquest --engine batched --mode hash --batches 1,256,4096,16384 --tag cmdbuf
+  $B --game seaquest --engine batched --mode fb --batches 1,256,4096
   $B --game seaquest --engine vmap --batches 1,64 --max-seconds 60
 else
   $B --game pong --engine batched --mode hash --batches 1,64,256,1024,4096,16384
   $B --game pong --engine batched --mode fb --batches 1,256,4096
   $B --game seaquest --engine batched --mode hash --unroll 4 --batches 1,256,4096
-  XLA_FLAGS="--xla_gpu_enable_command_buffer=+WHILE,+CONDITIONAL" \
-    $B --game seaquest --engine batched --mode hash --batches 1,256,4096 --tag cmdbuf
 fi
 echo "=== DONE $(date -u +%FT%TZ) ==="
