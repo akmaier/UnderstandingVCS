@@ -202,3 +202,17 @@ process; the flip rollouts may use up to 3 parallel jobs (load rules above).
 
 Section 4 (a jit/vmap-able full-system hard step in jaxtari, so flip runs can be
 batched on a GPU) is being done on the first laptop; do not start it here.
+
+## 4. FASTHARD (jit/vmap-able jaxtari hard engine): 64-ROM conformance sweep
+
+Stages 1-3 are on main (`jaxtari/jaxtari/fast/`, `jaxtari/FASTHARD.md`); tests pass on
+the first laptop (stage 1-3: 58/58, `-n 0`). The full sweep against xitari has only run
+for seaquest, pong and pitfall. ~20 s per ROM incl. compile; one process.
+
+- [ ] **4a. Sweep all 64 ROMs** (RAM 30 frames, screen 60 frames, vs `tools/trace_dump`):
+  ```bash
+  JAX_PLATFORMS=cpu jaxtari/.venv/bin/python tools/fasthard_sweep.py --out results_fasthard.md
+  ```
+  Commit `results_fasthard.md` (where the script writes it) and this checkbox; put the
+  RAM-exact and pixel-exact counts in the commit message. Any divergence: record game,
+  first frame, field in bug_fix_log.md; do not fix the eager engine.
