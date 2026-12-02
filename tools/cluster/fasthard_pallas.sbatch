@@ -29,13 +29,22 @@ for g in pong space_invaders; do
   timeout 600 python $P/check.py --game $g --n 3000 --batch 8 --lanes-per-block 4 --compiled \
     --out results/fasthard/pallas_check_${GPUTYPE}_$g.json | tail -2
 done
-# 2. throughput: batch x lanes-per-block x warps (each run capped)
-for g in pong space_invaders; do
-  for lpb in 32 128; do
-    for w in 1 4; do
-      timeout 420 python $P/bench_gpu.py --game $g --batches 1024,4096,16384,65536 --n 2000 \
-        --lanes-per-block $lpb --warps $w | grep '^{' | tee -a $OUT
+# 2. throughput: batch x lanes-per-block x warps (each run capped; every batch size
+#    recompiles, ~2.5 min on an A6000). STAGE=2 runs only the large batches of the best
+#    configuration of the first run (lpb 32, 4 warps).
+if [ "${STAGE:-1}" = 1 ]; then
+  for g in pong space_invaders; do
+    for lpb in 32 128; do
+      for w in 1 4; do
+        timeout 420 python $P/bench_gpu.py --game $g --batches 1024,4096,16384,65536 --n 2000 \
+          --lanes-per-block $lpb --warps $w | grep '^{' | tee -a $OUT
+      done
     done
   done
-done
+else
+  for B in 16384 65536; do
+    timeout 900 python $P/bench_gpu.py --game pong --batches $B --n 2000 \
+      --lanes-per-block 32 --warps 4 | grep '^{' | tee -a $OUT
+  done
+fi
 echo "=== DONE $(date -u +%FT%TZ) ==="

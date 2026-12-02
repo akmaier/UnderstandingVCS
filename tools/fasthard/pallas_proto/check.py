@@ -40,6 +40,8 @@ def main():
     from common import load_state  # noqa: PLC0415
     from jaxtari.fast import make_step  # noqa: PLC0415
     import cpu_kernel as K  # noqa: PLC0415
+    if args.compiled:                       # registers the Triton (GPU) lowering of pallas_call
+        import jax.experimental.pallas.triton  # noqa: F401, PLC0415
     S0, rom, kind, cfg = load_state(args.game)
     B, N = args.batch, args.n
     SB = jax.tree_util.tree_map(lambda x: jnp.broadcast_to(x, (B,) + x.shape).copy(), S0)
