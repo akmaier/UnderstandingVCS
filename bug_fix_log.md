@@ -14,6 +14,27 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### 🔧 FASTHARD stage 4 (jaxtari/fast/batch.py, flip.py, cpu.py make_cpu): batching + flip API — 2026-12-02
+- **Result**: branch-free micro-op CPU (7 fused bus slots per opcode from decode tables), an explicitly batched
+  engine (batch-level while loop; line render only for lanes that end a line, compacted; framebuffer out of the
+  per-instruction state; RAM + screen-hash mode), and `make_flip_rollouts` with the flip_core.jl decision codes.
+  Bit-exact: micro == switch CPU per instruction on 10 games x 20k; batched B=1 == eager per env step (RAM + both
+  framebuffers, 8 games x 60); B=8 divergent lanes == 8 single runs; flip runs == jutari flip_runs.jl 48/48 (RAM per
+  frame + vis). Stage 1-3 58/58 unchanged. Details + numbers: jaxtari/FASTHARD.md "Stage 4".
+- **Finding — jutari HARD is ~3.3M instr/s per thread** (seaquest 665 frames/s, 12 threads 1,929 frames/s on the
+  M3 Pro), ~9x the README's soft-mode 370k. That is the bar for any batched JAX engine; on the laptop CPU the batched
+  FASTHARD tops out at ~58 frames/s (B=256), i.e. CPU batching does not pay.
+- **Gotcha — vmap of a single-lane step is the wrong batching primitive**: every `lax.cond`/`lax.switch` becomes a
+  select, so rare work (line render, catch-up re-execution) runs on every instruction of every lane. Make the batch
+  explicit and put `jnp.any(...)`-guarded conditionals / compacted gathers at batch level.
+- **Gotcha — the micro-op CPU is 10x SLOWER than the switch CPU at batch 1** under jit (all 7 slots always run);
+  `make_step` keeps the switch CPU as default; the batched engine uses the micro one.
+- **Gotcha — store/RMW in an indexed mode always peek the wrong-page address exactly once** (resolver when crossed,
+  handler otherwise, same address) — in a slot table that is ONE unconditional read.
+- **Perf note**: the compiled batched step is ~616 XLA loop fusions (CPU HLO) — every slot materialises ~45
+  separate state arrays. On a GPU this is launch-bound; the CPU profile says the CPU slots + timing dominate, the
+  renderer only ~25%.
+
 ### 🔧 FASTHARD stage 3 (jaxtari/fast/tia.py, inputs.py, frame.py): eager render model in the jit engine — 2026-12-02
 - **Result**: TIA register file, queued writes, rendering, collisions, inputs, frame loop and env step in the
   jit/vmap engine. Bit-exact vs eager per instruction (incl. collision latches + all TIA render state) on 10 games
