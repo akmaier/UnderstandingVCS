@@ -71,6 +71,7 @@ def main():
     ap.add_argument("--mode", default="fb")
     ap.add_argument("--max-seconds", type=float, default=300.0,
                     help="stop the batch sweep once one timed call exceeds this")
+    ap.add_argument("--tag", default="")
     ap.add_argument("--unroll", type=int, default=1)
     ap.add_argument("--chunk", type=int, default=256)
     ap.add_argument("--cache-dir", default=None)
@@ -101,7 +102,7 @@ def main():
             break
         n = int(np.asarray(ninstr).sum())
         row = dict(game=args.game, engine=args.engine, mode=args.mode, batch=B,
-                   unroll=args.unroll, chunk=args.chunk,
+                   unroll=args.unroll, chunk=args.chunk, tag=args.tag,
                    frames_per_lane=args.frames, first_call_s=round(first, 2),
                    wall_s=round(best, 4), frames_per_s=round(B * args.frames / best, 2),
                    instr_per_s=round(n / best, 1), instr_total=n, hw=info)
