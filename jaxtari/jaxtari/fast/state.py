@@ -72,6 +72,10 @@ class FastState(NamedTuple):
     swbcnt: jnp.ndarray             # uint8
     swcha_out: jnp.ndarray          # uint8
     swchb_out: jnp.ndarray          # uint8
+    # --- Cartridge mapper state (stage 2; cart/system.py Cart, see fast/cart.py) ---
+    bank: jnp.ndarray               # int32     Cart.current_bank (F8/F6/F4[SC])
+    slices: jnp.ndarray             # int32[3]  Cart.slice_slots (E0; zeros otherwise)
+    sc_ram: jnp.ndarray             # uint8[128] Cart.ram (SC kinds; zeros otherwise)
 
 
 def _u8(x):
@@ -97,8 +101,17 @@ def paddle_needed_cycles(resistance: int) -> int:
 
 def from_console(console) -> FastState:
     """Convert an eager `jaxtari.console.Console` (between instructions) to a
-    `FastState`. The cart must be 2K/4K in stage 1 (no bank state)."""
+    `FastState`, including the live cart mapper state (`current_bank`, the
+    E0 `slice_slots`, the SC `ram` bytes). The eager `Cart` is mutable and
+    shared by every `Console` of a run, so convert BEFORE stepping on.
+    `cart_reset` semantics need no special case: the eager `console_reset`
+    already applied it to the cart this copies."""
     cpu, bus = console.cpu, console.bus
+    cart = bus.cart
+    slices = list(cart.slice_slots) if cart.slice_slots else [0, 0, 0]
+    sc_ram = np.zeros(128, np.uint8)
+    if len(cart.ram):
+        sc_ram[:] = np.frombuffer(bytes(cart.ram), dtype=np.uint8)
     tia, riot = bus.tia, bus.riot
     # `pending_tia_cycles` is normally 0 between instructions, but
     # `console_reset` leaves the two reset-vector reads counted (2): the eager
@@ -146,11 +159,15 @@ def from_console(console) -> FastState:
         swcha_in=_u8(riot.swcha_in), swchb_in=_u8(riot.swchb_in),
         swacnt=_u8(riot.swacnt), swbcnt=_u8(riot.swbcnt),
         swcha_out=_u8(riot.swcha_out), swchb_out=_u8(riot.swchb_out),
+        bank=_i32(cart.current_bank),
+        slices=jnp.asarray(np.array(slices, dtype=np.int32)),
+        sc_ram=jnp.asarray(sc_ram),
     )
 
 
 REG_FIELDS = ("A", "X", "Y", "SP", "PC", "P", "cycles")
 TIMING_FIELDS = ("scanline_cycle", "color_clock", "scanline", "frame")
+MAPPER_FIELDS = ("bank", "slices", "sc_ram")
 
 
 def to_ram(state: FastState) -> jnp.ndarray:

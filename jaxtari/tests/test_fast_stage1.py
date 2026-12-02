@@ -33,7 +33,8 @@ REPO = Path(__file__).resolve().parents[2]
 ROMS = REPO / "tools" / "rom_sweep" / "roms"
 JAXTARI = REPO / "jaxtari" / "jaxtari"
 
-from jaxtari.fast import FastState, from_console, make_step, run, TRACE_FIELDS  # noqa: E402
+from jaxtari.fast import (  # noqa: E402
+    FastState, from_console, make_step, mapper_defaults, run, TRACE_FIELDS)
 
 # 2K / 4K games (cart/system.py _SIZE_TO_KIND): pong, breakout, freeway are 2K,
 # space_invaders and seaquest 4K.
@@ -58,8 +59,9 @@ def _eager_hash() -> str:
     return h.hexdigest()[:16]
 
 
-def _record_eager(game: str, n: int):
-    """Boot as record_scene.py, then step the eager console n instructions."""
+def _record_eager(game: str, n: int, fields=TRACE_FIELDS):
+    """Boot as record_scene.py, then step the eager console n instructions.
+    `fields` may add the stage-2 mapper fields (`bank`, `slices`, `sc_ram`)."""
     sys.path.insert(0, str(REPO / "tools"))
     import jaxtari_dump  # noqa: PLC0415
     from jaxtari.console import console_step  # noqa: PLC0415
@@ -72,7 +74,8 @@ def _record_eager(game: str, n: int):
     con = env._console
     S0 = from_console(con)
     kind = int(con.bus.cart.kind)
-    rec = {k: [] for k in TRACE_FIELDS}
+    rec = {k: [] for k in fields}
+    cart = con.bus.cart                 # mutable, shared by every Console
     c = con
     for _ in range(n):
         c = console_step(c)
@@ -82,11 +85,18 @@ def _record_eager(game: str, n: int):
         rec["ram"].append(np.asarray(c.bus.ram, dtype=np.uint8))
         for k in ("scanline_cycle", "color_clock", "scanline", "frame"):
             rec[k].append(int(getattr(c.bus.tia, k)))
+        if "bank" in rec:
+            rec["bank"].append(int(cart.current_bank))
+        if "slices" in rec:
+            rec["slices"].append(list(cart.slice_slots) or [0, 0, 0])
+        if "sc_ram" in rec:
+            rec["sc_ram"].append(np.frombuffer(bytes(cart.ram), np.uint8).copy()
+                                 if len(cart.ram) else np.zeros(128, np.uint8))
     ref = {k: np.asarray(v) for k, v in rec.items()}
     return S0, ref, np.asarray(rom), kind
 
 
-def _load_case(game: str, n: int, cache_dir: Path):
+def _load_case(game: str, n: int, cache_dir: Path, fields=TRACE_FIELDS):
     rom_path = ROMS / f"{game}.bin"
     if not rom_path.exists():
         pytest.skip(f"ROM {rom_path} not present (untracked)")
@@ -94,10 +104,14 @@ def _load_case(game: str, n: int, cache_dir: Path):
     f = cache_dir / f"{game}_{key}_{_eager_hash()}_{n}.npz"
     if f.exists():
         z = np.load(f)
-        S0 = FastState(**{k: jnp.asarray(z["S0_" + k]) for k in FastState._fields})
-        ref = {k: z["ref_" + k] for k in TRACE_FIELDS}
+        # Caches written before stage 2 lack the mapper fields: a 2K/4K cart
+        # has none, so its power-on defaults are exact.
+        dflt = mapper_defaults(int(z["kind"]))
+        S0 = FastState(**{k: jnp.asarray(z["S0_" + k]) if "S0_" + k in z.files
+                          else dflt[k] for k in FastState._fields})
+        ref = {k: z["ref_" + k] for k in fields}
         return S0, ref, z["rom"], int(z["kind"])
-    S0, ref, rom, kind = _record_eager(game, n)
+    S0, ref, rom, kind = _record_eager(game, n, fields)
     np.savez(f, rom=rom, kind=kind,
              **{"S0_" + k: np.asarray(getattr(S0, k)) for k in FastState._fields},
              **{"ref_" + k: v for k, v in ref.items()})
@@ -109,9 +123,9 @@ def cache_dir(request) -> Path:
     return Path(request.config.cache.mkdir("fasthard_stage1"))
 
 
-def _first_divergence(trace, ref, n):
+def _first_divergence(trace, ref, n, fields=TRACE_FIELDS):
     first = None
-    for k in TRACE_FIELDS:
+    for k in fields:
         a = np.asarray(trace[k]).astype(np.int64).reshape(n, -1)
         b = np.asarray(ref[k]).astype(np.int64).reshape(n, -1)
         bad = np.nonzero((a != b).any(axis=1))[0]

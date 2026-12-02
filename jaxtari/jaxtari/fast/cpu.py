@@ -196,14 +196,16 @@ def _select_state(c, a, b):
     return jax.tree_util.tree_map(lambda x, y: jnp.where(c, x, y), a, b)
 
 
-def make_cpu(rom: np.ndarray, rom_mask: int):
-    """Return `exec_instruction(S) -> (S, delta_cycles)` for a static ROM.
+def make_cpu(mapper):
+    """Return `exec_instruction(S) -> (S, delta_cycles)` for a static cartridge
+    (`mapper` = `fast.cart.make_mapper(rom, kind)`).
     `delta_cycles` is base + extra (page-cross / branch); `S.PC`, registers,
     RAM and `S.cycles` are updated; the TIA/RIOT post-step is NOT applied."""
-    rom_j = jnp.asarray(np.asarray(rom, dtype=np.uint8))
-
     def pk(S, addr):
-        return peek(S, addr, rom_j, rom_mask)
+        return peek(S, addr, mapper)
+
+    def pke(S, addr, v):
+        return poke(S, addr, v, mapper)
 
     def pk16(S, addr):
         lo, S = pk(S, addr)
@@ -215,7 +217,7 @@ def make_cpu(rom: np.ndarray, rom_mask: int):
         return _select_state(cond, S2, S)
 
     def push8(S, sp, v):
-        S = poke(S, 0x0100 + (sp & 0xFF), v)
+        S = pke(S, 0x0100 + (sp & 0xFF), v)
         return S, (sp - 1) & 0xFF
 
     def pop8(S, sp):
@@ -320,19 +322,19 @@ def make_cpu(rom: np.ndarray, rom_mask: int):
         S = _wrong_page_always(S, addr, rk, crossed)
         A, X, Y, SP, P = _regs(S)
         v = jnp.select([sub == 0, sub == 1, sub == 2], [A, X, Y], A & X)
-        S = poke(S, addr, v)
+        S = pke(S, addr, v)
         return S, (pc + ln) & 0xFFFF, jnp.int32(0)
 
     def h_rmw(S, op, sub, rk, addr, crossed, pc, ln):
         S = _wrong_page_always(S, addr, rk, crossed)
         v, S = pk(S, addr)
-        S = poke(S, addr, v)                             # RMW dummy write
+        S = pke(S, addr, v)                             # RMW dummy write
         P = _i(S.P)
         sv, sp_ = shift_ops(P, v, sub)
         incdec = jnp.where(sub == 4, v + 1, v - 1) & 0xFF
         nv = jnp.where(sub <= 3, sv, incdec)
         nP = jnp.where(sub <= 3, sp_, set_zn(P, incdec))
-        S = poke(S, addr, nv)
+        S = pke(S, addr, nv)
         S = _set(S, P=nP)
         return S, (pc + ln) & 0xFFFF, jnp.int32(0)
 
