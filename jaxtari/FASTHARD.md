@@ -306,3 +306,123 @@ line ends by restructuring into per-line work, or a GPU).
 - The catch-up re-execution relies on "all reads of an instruction precede its
   writes" (true for every opcode the eager CPU implements, incl. JSR/BRK whose
   stack pushes come after their reads).
+
+## Stage 4 (2026-12-02): batching, the flip API, throughput
+
+### Profile of the stage-3 engine under `vmap` (seaquest, M3 Pro CPU, 2,000 instructions)
+
+`tools/fasthard/profile_batch.py` (ablations, instructions/s):
+
+| variant | batch 1 (`jit`) | `vmap` 64, total | ratio |
+|---|---|---|---|
+| full stage-3 step | 127,008 | 24,555 | 0.19x |
+| line renderer replaced by identity | — | 57,011 | |
+| CPU + bus only (`exec_instruction`) | 252,304 | 315,652 | 1.25x |
+
+All three parts cost under `vmap`: the CPU evaluates all 11 + 13 switch
+branches (each threading the whole state through ~50 bus ops and full-state
+selects), the post-step runs the line renderer on every instruction (the
+`lax.cond` becomes a select), and the catch-up loop / framebuffer selects add
+the rest.
+
+### Redesign (all bit-exact; tests below)
+
+1. **Micro-op CPU** (`fast/cpu.py make_cpu`; the stage 1-3 CPU is kept as
+   `make_cpu_switch`). Every opcode is 7 bus slots (fetch + up to 6) described
+   by per-opcode tables (slot kind none / tick / read / write / read-if-crossed /
+   read-if-branch-taken / read-if-taken-and-page-crossed, address source out of
+   21 candidates, read destination, write-value source), built from the same
+   classification as the switch CPU; then one element-wise ALU stage. One
+   instruction is a straight line of 7 fused bus ops (`bus.access`: both bus
+   paths computed, changed fields selected; slots 0-1 never write, so their
+   write path is dropped statically). Store / RMW in an indexed mode always
+   read the wrong-page address exactly once, so that slot is an unconditional
+   read for them. CPU-only seaquest `vmap` 64: 316k -> 502k instr/s total
+   (ratio over batch 1 now 20x), but batch 1 under `jit` is ~10x slower than
+   the switch CPU (25k vs 252k instr/s), so `make_step` keeps the switch CPU as
+   default (`make_step(rom, kind, cpu="micro")` selects the new one).
+2. **Explicitly batched engine** (`fast/batch.py make_batched_rollout`).
+   Not `vmap(env_step)`: one batch-level `lax.while_loop` over instruction steps;
+   every lane runs its own H frames and is frozen when done (per-lane frame
+   bookkeeping: instructions in the frame, TIA frame at the frame start, the
+   25,000-instruction budget, the next frame's action and buffer swap). The
+   rare/expensive parts are real conditionals at batch level:
+   - CPU: the micro-op CPU, `vmap`ped;
+   - collision catch-up: the re-execution with the prefix table only under
+     `lax.cond(any(lane missed))`, selected per lane;
+   - line render: only the lanes that complete a line, gathered with
+     `jnp.nonzero(need, size=chunk)` into chunks, rendered (`render_line_core`,
+     `vmap`), scattered back (a `while_loop` over chunks; zero iterations when
+     no lane ends a line); both post-step phases (instruction cycles, WSYNC);
+   - framebuffer out of the per-instruction state: rows are scattered into a
+     per-lane double buffer `px[B,2,312,160]` plus per-row hashes
+     `rh[B,2,312,2]`; a buffer swap flips a per-lane index;
+   - frame-end bookkeeping (RAM / screen hash / instruction count per frame,
+     next action, swap) under `lax.cond(any(lane ended a frame))`.
+   `mode="hash"` drops `px` (RAM + a 64-bit hash of the cropped screen per
+   frame, from two independent linear row hashes); `mode="fb"` keeps it, and
+   `record_fb=True` returns framebuffer + framebuffer_prev after every frame
+   (tests). `unroll=U` runs U instruction steps per outer iteration (exact,
+   the step is a no-op for finished lanes).
+3. **Flip API** (`fast/flip.py make_flip_rollouts(rom, kind, cfg, horizon)`):
+   `flip(S, kinds, values, at, start=None)` — from one FastState (broadcast)
+   or a batch of states, lane f executes its instruction number `at[f]` with the
+   decision codes of `flip_core.jl` (1 branch: P := value then restored; 2:
+   PC := value after; 3/4: X/Y := value then restored), runs NOOP frames to the
+   horizon, alongside one unflipped base lane per state. Returns RAM after every
+   frame (base and flips), the screen-changed flags per frame (flip_runs.jl
+   `vis`, via the screen hashes), screen hashes and instruction counts.
+
+### Tests (all serial, `-n 0`)
+
+- `tests/test_fast_stage4.py` (22 tests):
+  - micro CPU == switch CPU after every instruction (registers, cycles, RAM,
+    TIA timing, mapper state, TIA render state, data bus, queue contents),
+    10 games x 20,000 instructions, all mappers: 10/10;
+  - batched engine B=1 vs eager per env step (RAM, full framebuffer,
+    framebuffer_prev, 60 steps): pong, breakout, seaquest, pitfall, qbert,
+    montezuma_revenge, robotank, elevator_action: 8/8;
+  - batched B=8 (random actions per lane, RAM perturbations in 7 lanes, render
+    chunk 3 so the compaction loop runs several chunks; fb mode, hash mode with
+    unroll 3) == 8 single-lane stage-3 `env_step` scans (RAM, framebuffers,
+    screen hash recomputed from the stage-3 framebuffer, instruction counts):
+    seaquest, pong 2/2;
+  - flip API vs the stage-3 step driven with flip_core.jl semantics (branch,
+    PC, X, Y flips at real decision instances, in frames 0-2, H=3, chunk 4):
+    RAM per frame + screen-changed flags, seaquest, pong 2/2.
+- Against jutari's own flip runs (`tools/fasthard/flip_vs_jutari.py`: a
+  flip_runs.jl request written from FASTHARD, f*=30, H=4, 24 decisions of all
+  four kinds spread over the frames): flip_runs.jl's state assertion before
+  every decision passed; base RAM, flipped RAM after every frame and the `vis`
+  flags identical, seaquest 24/24, pong 24/24.
+- Stage 1 6/6, stage 2 25/25, stage 3 27/27 unchanged (re-run after the
+  stage-4 refactors).
+
+### Throughput, laptop CPU (Apple M3 Pro 6P+6E, JAX 0.10.1 CPU, one process)
+
+B lanes x 2 env steps, per-lane random actions (lanes diverge), best wall after
+compile (`tools/fasthard/bench.py`, raw: `tools/fasthard/results/laptop_m3pro_cpu.jsonl`):
+
+| engine | game | mode | B=1 | B=64 | B=256 |
+|---|---|---|---|---|---|
+| stage-3 `vmap(env_step)` | seaquest | fb | 0.76 f/s | 4.2 f/s | — |
+| stage-3 single lane `jit` | seaquest | fb | 23.8 f/s | — | — |
+| batched (stage 4) | seaquest | fb | 2.1 f/s | 34.0 f/s | 57.6 f/s (283k instr/s) |
+| batched | seaquest | hash | 2.5 | 34.4 | 55.5 (273k) |
+| batched | pong | fb | 2.2 | 21.6 | 34.9 (232k) |
+| batched | pong | hash | — | — | 33.4 (222k) |
+| **jutari** (Julia, HARD), 1 thread | seaquest | fb | **665 f/s (3.27M instr/s)** | | |
+| **jutari**, 12 threads | seaquest | fb | **1,929 f/s (9.48M instr/s)** | | |
+| jutari, 1 / 12 threads | pong | fb | 537 / 1,644 f/s | | |
+
+(jutari: `tools/fasthard/jutari_flip_bench.jl`, 96 lanes x 40 NOOP frames,
+deepcopied lanes with one RAM byte perturbed, the flip_runs.jl frame loop;
+julia 1.12.6. jutari's HARD path is ~9x the README's soft-mode 370k instr/s.)
+Seaquest ~4,900 instructions per frame, pong ~6,600.
+
+On CPU the batched engine is 8x the stage-3 `vmap` but still ~12x slower than
+ONE jutari thread at B=256: batching on the CPU does not pay. Batched ablation
+(`profile_batched.py`, B=64): replacing the line renderer by a no-op gains only
+25% — CPU/bus slots, timing and state selects dominate. The compiled loop body
+is ~616 XLA loop fusions per instruction step (CPU HLO), i.e. on a GPU it will
+be launch-bound unless the batch is very large.
