@@ -1,7 +1,9 @@
 #!/bin/bash
 # GPU go/no-go of the Pallas prototype (tools/fasthard/pallas_proto): bit-exactness of the
 # compiled Triton kernel vs the XLA fast engine, then throughput vs batch / block size.
-#   sbatch --gres=gpu:gtx1080ti:1 --export=ALL,GPUTYPE=gtx1080ti tools/cluster/fasthard_pallas.sbatch
+#   sbatch --gres=gpu:rtxa6000:1 --export=ALL,GPUTYPE=rtxa6000 tools/cluster/fasthard_pallas.sbatch
+# JAX Pallas/Triton needs an Ampere GPU or newer (compute capability >= 8.0): on the LME
+# cluster only the RTX A6000 nodes; GTX 1080 Ti (6.1), V100 (7.0), Quadro RTX (7.5) fail.
 # Needs tools/fasthard/states/{pong,space_invaders}.npz (not in git: ROM bytes).
 #SBATCH --job-name=fasthard_pallas
 #SBATCH --partition=main
