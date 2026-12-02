@@ -21,6 +21,13 @@ Decision codes (kind << 16 | value):
   3  moved address via X value = the X that addresses a' (store, RMW, region-changing read)
   4  moved address via Y value = the Y that addresses a'
   5  moved address that cannot be written as an index override (counted, not run)
+
+Joystick causes (`joy_steps`): extra causes after the 128 RAM cells whose input is
+the value of every SWCHA read ($0280, the P0/P1 direction bits, logged in the trace's
+I/O reads). Each enters with tangent 1 on those reads and its own step, e.g. -128 for
+holding RIGHT (bit 7 goes 1 -> 0 at every read). The interior term is then
+step * J and decisions are flipped by the advanced read value, as for RAM causes. Use
+them in the d = -1 pass (the steps are negative).
 """
 
 from __future__ import annotations
@@ -68,12 +75,20 @@ def _addresses(state: SoftCPUState, bus: SoftBus):
     return jnp.stack([_ss._ADDR_FN[m](state, bus).astype(jnp.int32) for m, _ in _INDEXED])
 
 
-def _decision(s, bctx, opcode, next_pc, wp, ts, tr, d):
-    """Advanced one-step evaluation for one cause. Returns (code, new would-be P)."""
+def _swcha_mask(x: SoftTrace) -> jnp.ndarray:
+    """1.0 for the logged I/O reads of SWCHA (RIOT port A, $0280 and mirrors)."""
+    a = x.io_addr.astype(jnp.int32)
+    return ((x.io_valid != 0) & ((a & 0x1287) == 0x280)).astype(jnp.float32)
+
+
+def _decision(s, bctx, opcode, next_pc, wp, ts, tr, tc, mask, d):
+    """Advanced one-step evaluation for one cause with step `d` (its tangents: ts on the
+    registers, tr on the RAM, tc on the SWCHA reads). Returns (code, new would-be P)."""
     adv = lambda v, t: jnp.mod(jnp.round(v + d * t), 256.0)
     sp = s._replace(A=adv(s.A, ts.A), X=adv(s.X, ts.X), Y=adv(s.Y, ts.Y), SP=adv(s.SP, ts.SP))
     sp = _ss._with_p(sp, wp)
-    bp = bctx._replace(ram=adv(bctx.ram, tr))
+    bp = bctx._replace(ram=adv(bctx.ram, tr),
+                       io_val=jnp.where(mask != 0, adv(bctx.io_val, tc * mask), bctx.io_val))
     sp, bp = jax.lax.stop_gradient((sp, bp))
     so, _ = jax.lax.switch(opcode, _ss._HANDLERS, sp, bp)
 
@@ -108,11 +123,13 @@ def _decision(s, bctx, opcode, next_pc, wp, ts, tr, d):
 
 
 def boundary_pass(state0: SoftCPUState, bus0: SoftBus, trace: SoftTrace,
-                  frame_end, d: int):
+                  frame_end, d: int, joy_steps=(), ram_causes: bool = True):
     """Replay `trace` from (state0, bus0) for sign `d`. `frame_end[h]` is the
     instruction count after frame h. Returns a dict of numpy arrays:
     J[h, o, u] (interior Jacobian), ram[h, o] (forward RAM after each frame),
-    code[i, u] (decision codes, see the module docstring) and opcode[i]."""
+    code[i, u] (decision codes, see the module docstring) and opcode[i]. With
+    `joy_steps`, the joystick causes (one per step, see the module docstring) follow
+    the 128 RAM causes, or are the only causes with `ram_causes=False`."""
     state0, bus0 = _normalize(state0, bus0)
     fe = np.asarray(frame_end, np.int64)
     n, H = int(fe[-1]), len(fe)
@@ -121,19 +138,28 @@ def boundary_pass(state0: SoftCPUState, bus0: SoftBus, trace: SoftTrace,
     is_end[fe - 1] = True
     xs = (jax.tree.map(lambda a: a[:n], trace), jnp.asarray(np.minimum(idx, H - 1), jnp.int32),
           jnp.asarray(is_end))
-    eye = jnp.eye(128, dtype=jnp.float32)
-    zero_s = jax.tree.map(lambda v: jnp.zeros((128,), jnp.float32), state0)
-    dfl = jnp.float32(d)
+    nj = len(joy_steps)
+    nr = 128 if ram_causes else 0
+    U = nr + nj
+    tr0 = jnp.concatenate([jnp.eye(128, dtype=jnp.float32)[:nr], jnp.zeros((nj, 128), jnp.float32)])
+    tc = jnp.concatenate([jnp.zeros(nr, jnp.float32), jnp.ones(nj, jnp.float32)])
+    dvec = jnp.concatenate([jnp.full(nr, d, jnp.float32), jnp.asarray(joy_steps, jnp.float32)])
+    zero_s = jax.tree.map(lambda v: jnp.zeros((U,), jnp.float32), state0)
 
     def body(carry, inp):
         s, b, ts, tr, wp, J, R = carry
         x, h, end = inp
         s1, b1 = _replay_step(s, b, x)
 
-        def tangent(ts_u, tr_u):
-            f = lambda st, ram: (lambda o: (o[0], o[1].ram))(_replay_step(st, b._replace(ram=ram), x))
-            return jax.jvp(f, (s, b.ram), (ts_u, tr_u))[1]
-        ts1, tr1 = jax.vmap(tangent)(ts, tr)
+        mask = _swcha_mask(x)
+
+        def tangent(ts_u, tr_u, tc_u):
+            def f(st, ram, c):
+                xc = x._replace(io_val=x.io_val + c * mask)
+                o = _replay_step(st, b._replace(ram=ram), xc)
+                return o[0], o[1].ram
+            return jax.jvp(f, (s, b.ram, jnp.float32(0.0)), (ts_u, tr_u, tc_u))[1]
+        ts1, tr1 = jax.vmap(tangent)(ts, tr, tc)
 
         ctx = dict(sys_on=jnp.float32(1.0), sys_kind=x.kind, sys_bank=x.bank,
                    sys_slices=x.slices, io_addr=x.io_addr, io_val=x.io_val,
@@ -141,14 +167,15 @@ def boundary_pass(state0: SoftCPUState, bus0: SoftBus, trace: SoftTrace,
         bctx = jax.lax.stop_gradient(b._replace(**ctx))
         sg = jax.lax.stop_gradient(s)
         opcode = _ss._sys_read(bctx, sg.PC, fetch=True).astype(jnp.int32)
-        code, wp1 = jax.vmap(lambda w, t_s, t_r: _decision(sg, bctx, opcode, x.PC, w, t_s, t_r, dfl))(
-            wp, ts, tr)
+        code, wp1 = jax.vmap(
+            lambda w, t_s, t_r, t_c, d_u: _decision(sg, bctx, opcode, x.PC, w, t_s, t_r, t_c, mask, d_u))(
+            wp, ts, tr, tc, dvec)
         J = jnp.where(end, J.at[h].set(tr1.T), J)
         R = jnp.where(end, R.at[h].set(b1.ram), R)
         return (s1, b1, ts1, tr1, wp1, J, R), (code, opcode)
 
-    carry0 = (state0, bus0, zero_s, eye, jnp.full((128,), state0.P, jnp.float32),
-              jnp.zeros((H, 128, 128), jnp.float32), jnp.zeros((H, 128), jnp.float32))
+    carry0 = (state0, bus0, zero_s, tr0, jnp.full((U,), state0.P, jnp.float32),
+              jnp.zeros((H, 128, U), jnp.float32), jnp.zeros((H, 128), jnp.float32))
     run = jax.jit(lambda c, xs: jax.lax.scan(body, c, xs))
     carry, (code, opcode) = run(carry0, xs)
     return dict(J=np.asarray(carry[5]), ram=np.asarray(carry[6]), code=np.asarray(code),

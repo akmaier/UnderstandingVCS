@@ -13,6 +13,7 @@ Delta_hat against the exact intervention RAM[u] += d:
                                        ($F200 -> $F300 / $F100; a target that re-runs
                                        the jump would be a repeated flip, not first order)
   6. LDX $80; STA $90,X                a store to a moved address is a decision (X override)
+  7. LDA SWCHA; BMI; INC $81           the joystick as a cause (hold RIGHT = -128 on SWCHA)
 """
 
 from __future__ import annotations
@@ -148,3 +149,26 @@ def test_interior_alone_misses_the_branch():
         ss.set_relaxation()
     assert out["J"][0][0x81 - 0x80, u - 0x80] == 0
     assert _exact(prog, ram_init, u, 1)[0x81 - 0x80] == -1
+
+
+def test_joystick_cause_flips_the_branch_on_swcha():
+    """LDA SWCHA; BMI; INC $81. NOOP reads $FF (BMI taken); holding RIGHT clears bit 7
+    (a step of -128 on every SWCHA read), the branch flips and $81 increments."""
+    from jaxtari.io.action import Action, apply_action
+    prog = {0xF000: _with_loop([0xAD, 0x80, 0x02, 0x30, 0x02, 0xE6, 0x81])}
+    c0 = _console(prog, {})
+    state, bus = soft_system_init(c0)
+    trace, _ = record_soft_trace(copy.deepcopy(c0), _N)
+    ss.set_relaxation(addr_onesided=-1)
+    try:
+        out = boundary_pass(state, bus, trace, [_N], -1, joy_steps=(-128,))
+    finally:
+        ss.set_relaxation()
+    assert out["J"].shape == (1, 128, 129)
+    flips = [(int(i), int(out["code"][i, 128])) for i in np.nonzero(out["code"][:, 128])[0]]
+    assert [(i, c >> 16) for i, c in flips] == [(1, K_BRANCH)]
+    base = _run(copy.deepcopy(c0), _N)
+    dh = _signed(_run(copy.deepcopy(c0), _N, (flips[0][0], K_BRANCH, flips[0][1] & 0xFFFF)) - base)
+    exact = _signed(_run(apply_action(copy.deepcopy(c0), int(Action.RIGHT)), _N) - base)
+    assert exact[0x81 - 0x80] == 1
+    np.testing.assert_array_equal(dh, exact)
