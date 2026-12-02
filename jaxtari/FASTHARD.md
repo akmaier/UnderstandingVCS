@@ -192,3 +192,117 @@ caches lack the mapper fields; the loader fills the 2K/4K power-on defaults).
 partial-scanline catch-up at `color_clock + pending*3`, skipped in VBLANK),
 HMOVE/RES*/RESMP and the xitari position hacks, `run_until_frame` with the
 budget and the buffer swap, and the env-step action → ports/paddle path.
+
+## Stage 3 results (2026-12-02)
+
+Code (all in `jaxtari/jaxtari/fast/`; the eager engine is unchanged):
+- `tia.py` — TIA register file + render state as arrays and the render model
+  *exactly as eager has it* (which is not "render as the beam goes"):
+  a TIA write either applies immediately (HBLANK writes, RESM/RESBL, HMOVE,
+  HMCLR, VSYNC, VBLANK, ...) or, for the render registers written in the
+  visible region (beam_cc >= 68: PF*, GRP*, ENA*, NUSIZ*, COLU*, CTRLPF,
+  REFP*, VDEL*, RESMP*; visible RESP0/1 as pseudo-registers 0x40/0x41 with the
+  reset-when +11; the visible VBLANK echo at +1), is queued as
+  `(activation_clock, reg, value)` in a fixed-capacity queue (`PW_CAP` = 48,
+  insertion order kept, `pw_overflow` flags a drop). A scanline is rendered
+  once, when an advance completes it, from the state at that moment
+  (immediate writes of the line therefore cover the WHOLE line) with the queued
+  writes applied at their clocks: a `lax.while_loop` over the n+1 segments
+  between the stably sorted activation clocks; each segment computes the six
+  object masks over 160 pixels (playfield via bit tables incl. the latched
+  reflect, ball, players with NUSIZ copies/scale/+1 wide offset/REFP/VDEL/
+  skip-first, missiles with RESMP hide and Cosmic Ark stretch/blank), composes
+  the two priority orders and score mode, blanks HMOVE-comb / per-pixel
+  VBLANK, and ORs the 15 collision pairs of the segment. Line end: row write
+  (if scanline >= YStart), deferred late-HMOVE motion, Cosmic Ark step,
+  skip-first reset, VBLANK carry, HMOVE-blank consumption exactly as eager.
+  Tables (`ourCompleteMotionTable`, HMOVE-blank cycles, poke delays, PF dynamic
+  delay, the 8x160x160 player reset-when table) are generated from the eager
+  module, so they cannot drift.
+- CXxx reads: eager ORs the collisions of the current line's pixels
+  [68, color_clock + pending*3) computed from the CURRENT state without the
+  queue (skipped while VBLANK D1). FASTHARD computes that as a per-pixel
+  prefix-OR table. Because in every 6502 instruction all reads precede all
+  writes, every read of an instruction sees the instruction-start render
+  state; the step therefore runs the instruction inside a `lax.while_loop`
+  that normally iterates once, and only if a collision read needed the table
+  computes it (`lax.cond`) and re-executes the instruction with it.
+- `step.py` keeps the two framebuffers out of the CPU's `lax.switch` branches;
+  `tia_post_step` is a 2-phase `fori_loop` (instruction cycles, WSYNC stall) so
+  the line renderer appears once in the graph (under `lax.cond`).
+- `inputs.py` — `apply_action` (joystick nibble + INPT4/5 trigger, or the
+  paddle fire bit on SWCHA with SwapPaddles), console switches, and paddles:
+  the eager threshold `int(1.6*r*0.01e-6*1.19e6)` is float64, so the left
+  paddle is stored as an index into the finite set of resistances reachable
+  from the centre (+-23,000, clamped), with the thresholds precomputed by the
+  eager expression.
+- `frame.py` — `make_frame` (= `run_until_frame`: buffer swap if the last frame
+  completed, then a `lax.while_loop` until the frame counter changes or 25,000
+  instructions), `make_env_step` (illegal action -> NOOP, paddle update,
+  `apply_action`, one frame; reward/terminal not modelled), `EnvConfig` (from
+  the RomSettings), `boot` (Python driver over jitted frames reproducing
+  `StellaEnvironment.reset` incl. the construction probe, keep-RAM resets with
+  the cart's SC RAM kept and bank reset).
+- `reference.py` — shared cache of eager boots (pickled `Console`) and eager
+  env steps (RAM, full framebuffer, framebuffer_prev, frame, PC) for the tests.
+
+**Tests** (`jaxtari/tests/test_fast_stage3.py`, 27 tests, all pass; serial run
+with warm caches ~8 min, dominated by the per-instruction eager recordings that
+are cached after the first run):
+
+| test | games | N | result |
+|---|---|---|---|
+| per instruction, regs + cycles + RAM + TIA timing + mapper state + TIA render state (collision latches, register file, queued-write count, positions, VDEL shadows, HMOVE blank, skip-first, Cosmic Ark line, PF reflect latch, VBLANK carry, INPT) | pong, breakout, freeway (2K), space_invaders, seaquest (4K), ms_pacman (F8), road_runner (F6), elevator_action (F8SC), montezuma_revenge (E0), robotank (FE) | 20,000 instructions each | 10/10 bit-exact every instruction |
+| per env step: RAM, full 312x160 framebuffer, framebuffer_prev, frame counter, PC, buffer_swap_pending (jitted `lax.scan` of `env_step` over the fixed action stream) | pong, breakout (paddles; pong SwapPaddles), seaquest, pitfall (starting action), space_invaders, qbert, battle_zone + ms_pacman (HMOVE blanks off), elevator_action, montezuma_revenge, robotank, road_runner | 60 env steps each | 12/12 bit-exact every step |
+| FASTHARD boot driver vs eager boot (every FastState field) | pong, pitfall, qbert, elevator_action | 60 NOOP + 4 RESET + starting actions | 4/4 identical |
+| vmap over 4 random action streams == 4 separate runs | pong | 6 env steps | pass |
+
+Stage 1/2 pins removed: seaquest (stage 1, was instruction 2180) and robotank
+(stage 2, was 5711) now run 20,000 instructions bit-exact; the stage-2
+collision-injection workaround test was deleted. Stage 1 6/6 and stage 2 25/25
+pass. The stage-1/2 tests now take the booted state from the shared eager boot
+cache (`fast/reference.py`); their cached eager traces are reused and
+cross-checked against it. qbert's grey (budget) frame does not occur inside the
+60-step window (frame counter +1 every step); it is exercised only if it occurs
+during the boot, which `test_fast_boot[qbert]` compares.
+
+**xitari sweep script** `tools/fasthard_sweep.py`: FASTHARD boot with the
+construction probe + jitted env steps vs `tools/trace_dump` (RAM 30 frames,
+screen 60 frames, as `tools/rom_sweep`); no eager stepping, ~20 s per ROM incl.
+compile. Run on this laptop for 3 games only: seaquest, pong, pitfall — RAM
+0 b/f over 30 frames and screen 0 px over 60 frames on all 3. The 64-ROM run is
+for the cluster / second MacBook
+(`JAX_PLATFORMS=cpu jaxtari/.venv/bin/python tools/fasthard_sweep.py --out results_fasthard.md`).
+
+**Throughput** (this laptop, Apple M3 Pro, CPU, `JAX_PLATFORMS=cpu`, jitted
+`lax.scan` of `env_step` from the eager boot, best of 2 after compile; eager
+`StellaEnvironment.step` measured at 5-6.7 s per frame while building the caches):
+
+| game | batch | frames per lane | wall | frames/s total | per lane | compile + first run |
+|---|---|---|---|---|---|---|
+| seaquest | 1 | 60 | 2.52 s | 23.8 | 23.8 | 7.2 s |
+| robotank | 1 | 60 | 2.78 s | 21.6 | 21.6 | 7.6 s |
+| seaquest | 64 (`vmap`) | 3 | 46.0 s | 4.2 | 0.07 | 67.8 s |
+
+Batch 1 is ~130x the eager env step. `vmap` on CPU is SLOWER than batch 1:
+under `vmap` every `lax.cond` / `lax.switch` becomes a select, so the line
+renderer (a while loop over up to n+1 segments of 160-pixel mask work) runs on
+every instruction in both post-step phases, the catch-up table and the
+re-execution loop run whenever any lane needs them, and the CPU evaluates all
+11 + 13 branches. Making the batch fast is stage 4 (render only on the lanes'
+line ends by restructuring into per-line work, or a GPU).
+
+**Open problems / limits**
+- `pw_overflow`: the queue holds 48 writes per scanline (a line can take at
+  most ~30 TIA writes); a drop sets `pw_overflow` (checked in the tests, never
+  set). `from_console` rejects a longer eager queue.
+- An advance never spans more than one scanline in the eager step
+  (instruction <= 8 cycles, WSYNC stall to the line end); FASTHARD renders at
+  most one line per advance and would mis-render a multi-line advance (eager
+  writes the same row to every completed line).
+- Reward / terminal are not modelled in `env_step`; the eager env turns
+  `step` into a no-op after a terminal (none in the tested windows; the sweep
+  windows were checked non-terminal in the eager sweep).
+- The catch-up re-execution relies on "all reads of an instruction precede its
+  writes" (true for every opcode the eager CPU implements, incl. JSR/BRK whose
+  stack pushes come after their reads).

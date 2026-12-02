@@ -14,6 +14,29 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### 🔧 FASTHARD stage 3 (jaxtari/fast/tia.py, inputs.py, frame.py): eager render model in the jit engine — 2026-12-02
+- **Result**: TIA register file, queued writes, rendering, collisions, inputs, frame loop and env step in the
+  jit/vmap engine. Bit-exact vs eager per instruction (incl. collision latches + all TIA render state) on 10 games
+  x 20,000 instructions (every mapper), per env step (RAM + full framebuffer + framebuffer_prev) on 12 games x 60
+  steps, boot driver identical on 4 games; vs xitari via `tools/fasthard_sweep.py` RAM 30 / screen 60 frames
+  exact on seaquest, pong, pitfall. The stage-1/2 collision pins (seaquest 2180, robotank 5711) are closed.
+  ~22-24 frames/s batch 1 on the laptop CPU (eager: 5-6.7 s/frame). Details: jaxtari/FASTHARD.md "Stage 3 results".
+- **Gotcha — eager does NOT render as the beam goes.** A scanline is rendered once, when an advance completes it,
+  from the state at that moment; only the visible-region writes to render registers (and visible RESP / the VBLANK
+  echo) are queued with activation clocks. Immediate writes (HBLANK writes, RESM/RESBL, HMOVE, HMCLR...) apply to
+  the WHOLE line they are made on, including pixels left of the write. Rendering spans at write time (the
+  "obvious" event-driven design) would not match eager; FASTHARD renders segments between the sorted activation
+  clocks at line end instead.
+- **Gotcha — the CXxx catch-up uses the current state WITHOUT the queued writes** and persists its bits even for
+  dummy reads; it is skipped while VBLANK D1 (`vblank_active`, not the carry) is set.
+- **Gotcha — `lax.switch` caches branch jaxprs by function identity**: branches that read per-trace tracers
+  through a closure (the catch-up table) leak tracers on the second trace (UnexpectedTracerError). Wrap the
+  branch functions in fresh lambdas per trace.
+- **Gotcha — paddle threshold is float64** (`int(1.6*r*0.01e-6*1.19e6)`): store the paddle as an index into the
+  finite set of reachable resistances and precompute the thresholds with the eager expression.
+- **Perf note**: `vmap` (64 lanes, CPU) is slower than batch 1 (4.2 vs 24 frames/s total): conds become selects,
+  so the line renderer runs every instruction. Stage 4 territory.
+
 ### 🔧 FASTHARD stage 2 (jaxtari/fast/cart.py): mapper quirks a traceable port must reproduce — 2026-12-02
 - **Result**: F8/F6/F4, F8SC/F6SC/F4SC, E0 and FE in the jit/vmap engine; bit-exact per instruction to eager on
   ms_pacman (F8), road_runner (F6), elevator_action (F8SC), montezuma_revenge (E0) for 20,000 instructions, and on
