@@ -23,7 +23,7 @@ from __future__ import annotations
 import jax.numpy as jnp
 
 from jaxtari.fast.riot import riot_read, riot_write_fields
-from jaxtari.fast.tia_timing import tia_read, tia_write_fields
+from jaxtari.fast.tia_timing import cx_catch_up, tia_read, tia_write_fields
 
 
 def _regions(a):
@@ -38,14 +38,19 @@ def _apply_cart(S, is_cart, upd):
     return {k: jnp.where(is_cart, v, getattr(S, k)) for k, v in upd.items()}
 
 
-def peek(S, addr, mapper):
-    """Returns `(value int32, S)`. `mapper` = `(read, write)` of `make_mapper`."""
+def peek(S, addr, mapper, cx=None):
+    """Returns `(value int32, S)`. `mapper` = `(read, write)` of `make_mapper`.
+    `cx` = `(table, ready)` for the collision catch-up of a CXxx read (stage 3,
+    see `tia_timing.cx_catch_up`); None = no catch-up (bus-only tests)."""
     raw = jnp.asarray(addr, jnp.int32)
     a = raw & 0x1FFF
     np_ = S.pending + 1
     is_cart, is_tia, is_riot, is_ram = _regions(a)
     cart_v, cart_upd = mapper[0](S, raw, a)
     ram_v = S.ram[a & 0x7F].astype(jnp.int32)
+    coll, miss = cx_catch_up(S, a, np_, cx)
+    coll = jnp.where(is_tia, coll, S.collisions)
+    S = S._replace(collisions=coll, cx_miss=S.cx_miss | (is_tia & miss))
     tia_v = tia_read(S, a)
     cur = S.total_cycles + np_.astype(jnp.uint32)
     riot_v, rai, cwir = riot_read(S, a, cur)
@@ -71,7 +76,8 @@ def poke(S, addr, value, mapper):
     ri = a & 0x7F
     ram = S.ram.at[ri].set(jnp.where(is_ram, v.astype(jnp.uint8), S.ram[ri]))
     beam_cc = S.color_clock + np_ * 3
-    tia_f = tia_write_fields(S, a, v, beam_cc, is_tia)
+    beam_sc = S.scanline_cycle + np_
+    tia_f = tia_write_fields(S, a, v, beam_cc, beam_sc, is_tia)
     cur = S.total_cycles + np_.astype(jnp.uint32)
     riot_f = riot_write_fields(S, a, v, cur, is_riot)
     return S._replace(ram=ram, data_bus=v.astype(jnp.uint8), pending=np_,

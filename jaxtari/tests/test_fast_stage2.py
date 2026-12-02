@@ -57,15 +57,9 @@ GAMES = {"F8": "ms_pacman", "F6": "road_runner", "F8SC": "elevator_action",
          "E0": "montezuma_revenge", "FE": "robotank"}
 N_INSTR = 20_000
 
-# Divergences caused by the stage-1 stubs (collisions / rendering), pinned as in
-# stage 1: game -> (instruction, field, fast, eager).
-#   robotank (FE, the only FE sweep ROM) @ instruction 5711: `LDA $04` (CXM0FB) at
-#   PC $F618, scanline 10: the eager renderer has latched an M0-playfield
-#   collision (D7), the stub latch is 0 -> A fast $04 vs eager $84. Everything
-#   before (incl. the A13 banking) is bit-exact; with the collision latch
-#   injected at each collision read, the run is bit-exact to 20,000
-#   (`test_robotank_clean_with_collision_reads_injected`).
-KNOWN_STUB_DIVERGENCE = {"robotank": (5711, "A", [0x04], [0x84])}
+# Stage 3 (rendering + collisions) closed the robotank collision-stub divergence
+# (instruction 5711, `LDA $04` CXM0FB): every game runs 20,000 bit-exact.
+KNOWN_STUB_DIVERGENCE: dict = {}
 
 
 def _eager_console(img: np.ndarray, kind: int):
@@ -251,47 +245,3 @@ def test_game_matches_eager(mapper, cache_dir):
     assert first is None, (
         f"{game}: first divergence at instruction {first[0]} field {first[1]} "
         f"cols {first[2]} fast {first[3]} eager {first[4]}")
-
-
-def _first_div_from(trace, ref, start, n):
-    return _first_divergence(trace, {k: v[start:start + n] for k, v in ref.items()},
-                             n, FIELDS)
-
-
-def test_robotank_clean_with_collision_reads_injected(cache_dir):
-    """The robotank divergence is ONLY the stubbed collision latches: run until
-    the first divergence, require it to be a zero-page collision read
-    (LDA/LDX/LDY/BIT/ORA/AND $00-$07), set that latch to the D7/D6 bits that
-    reproduce the eager A/X/Y/P, and continue. Must reach 20,000 with every
-    other divergence of the same kind (6 reads at PCs $F618 / $F641)."""
-    S, ref, rom, kind = _load_case("robotank", N_INSTR, cache_dir, FIELDS)
-    step = make_step(rom, kind)
-    run_n = jax.jit(lambda s, n: run(step, s, n, FIELDS), static_argnums=1)
-    done, injected = 0, []
-    while True:
-        n = N_INSTR - done
-        _, trace = run_n(S, n)
-        first = _first_div_from(trace, ref, done, n)
-        if first is None:
-            break
-        m, field = first[0], first[1]
-        i = done + m                                   # absolute 0-based index
-        pc = int(ref["PC"][i - 1])
-        off = (pc & 0x0FFF) + (0x1000 if (pc & 0x2000) == 0 else 0)
-        op, zp = int(rom[off]), int(rom[off + 1])
-        assert op in (0xA5, 0xA6, 0xA4, 0x24, 0x05, 0x25) and zp < 8 and \
-            field in ("A", "X", "Y", "P"), f"non-collision divergence at {i}: {first}"
-        S2, _ = run_n(S, m) if m else (S, None)
-        for bits in (0x80, 0x40, 0xC0, 0x00):
-            c = np.asarray(S2.collisions).copy()
-            c[zp] = bits
-            S3 = S2._replace(collisions=jnp.asarray(c))
-            S4 = step(S3)
-            if all(int(getattr(S4, r)) == int(ref[r][i]) for r in "AXYP"):
-                break
-        else:
-            pytest.fail(f"no collision latch reproduces eager at {i} (PC ${pc:04X})")
-        injected.append((i, pc, zp, bits))
-        S, done = S3, i
-        assert len(injected) <= 12, injected
-    assert [(i, pc) for i, pc, _, _ in injected][:2] == [(5711, 0xF618), (5715, 0xF641)]

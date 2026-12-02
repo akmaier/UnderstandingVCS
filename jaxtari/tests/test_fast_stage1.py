@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import hashlib
 import os
-import sys
 from pathlib import Path
 
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
@@ -34,19 +33,16 @@ ROMS = REPO / "tools" / "rom_sweep" / "roms"
 JAXTARI = REPO / "jaxtari" / "jaxtari"
 
 from jaxtari.fast import (  # noqa: E402
-    FastState, from_console, make_step, mapper_defaults, run, TRACE_FIELDS)
+    FastState, from_console, make_step, run, TRACE_FIELDS)
 
 # 2K / 4K games (cart/system.py _SIZE_TO_KIND): pong, breakout, freeway are 2K,
 # space_invaders and seaquest 4K.
 GAMES = ("pong", "breakout", "freeway", "space_invaders", "seaquest")
 N_INSTR = 20_000
 
-# Divergences caused by what stage 1 deliberately stubs (collision latches need
-# the renderer, stage 3). Pinned exactly so any change is noticed:
-#   seaquest @ instruction 2180: `BIT $03` (CXP1FB) at PC $F3A7, scanline 114 —
-#   the eager renderer has latched a P1-ball collision (D6 -> V flag), the stub
-#   latch is 0: P fast $35 vs eager $75. Everything before is bit-exact.
-KNOWN_STUB_DIVERGENCE = {"seaquest": (2180, "P", [0x35], [0x75])}
+# Stage 3 (rendering + collisions) closed the seaquest collision-stub divergence
+# (instruction 2180, `BIT $03` CXP1FB): every game runs 20,000 bit-exact.
+KNOWN_STUB_DIVERGENCE: dict = {}
 
 
 def _eager_hash() -> str:
@@ -59,21 +55,10 @@ def _eager_hash() -> str:
     return h.hexdigest()[:16]
 
 
-def _record_eager(game: str, n: int, fields=TRACE_FIELDS):
-    """Boot as record_scene.py, then step the eager console n instructions.
-    `fields` may add the stage-2 mapper fields (`bank`, `slices`, `sc_ram`)."""
-    sys.path.insert(0, str(REPO / "tools"))
-    import jaxtari_dump  # noqa: PLC0415
+def _record_from(con, n: int, fields=TRACE_FIELDS):
+    """Step the eager console `con` n instructions, recording `fields`
+    (`TRACE_FIELDS` + optionally the stage-2 mapper fields)."""
     from jaxtari.console import console_step  # noqa: PLC0415
-    from jaxtari.env.stella_environment import StellaEnvironment  # noqa: PLC0415
-
-    rom_path = ROMS / f"{game}.bin"
-    rom = np.frombuffer(rom_path.read_bytes(), dtype=np.uint8)
-    env = StellaEnvironment(rom, jaxtari_dump._settings_for_rom(rom_path))
-    env.reset(boot_noop_steps=60, boot_reset_steps=4)
-    con = env._console
-    S0 = from_console(con)
-    kind = int(con.bus.cart.kind)
     rec = {k: [] for k in fields}
     cart = con.bus.cart                 # mutable, shared by every Console
     c = con
@@ -92,26 +77,34 @@ def _record_eager(game: str, n: int, fields=TRACE_FIELDS):
         if "sc_ram" in rec:
             rec["sc_ram"].append(np.frombuffer(bytes(cart.ram), np.uint8).copy()
                                  if len(cart.ram) else np.zeros(128, np.uint8))
-    ref = {k: np.asarray(v) for k, v in rec.items()}
-    return S0, ref, np.asarray(rom), kind
+    return {k: np.asarray(v) for k, v in rec.items()}
 
 
 def _load_case(game: str, n: int, cache_dir: Path, fields=TRACE_FIELDS):
+    """Booted FastState (from the shared eager boot cache of
+    `jaxtari.fast.reference`, boot as record_scene.py) + the eager trace of
+    the next n instructions (cached here as npz). Trace caches written before
+    stage 3 stay valid; their stored S0 is cross-checked against the boot."""
+    from jaxtari.fast import reference  # noqa: PLC0415
     rom_path = ROMS / f"{game}.bin"
     if not rom_path.exists():
         pytest.skip(f"ROM {rom_path} not present (untracked)")
+    boot = reference.load(game)
+    con = boot["console"]
+    S0 = from_console(con, boot["left_paddle"])
+    kind = int(con.bus.cart.kind)
+    rom = np.asarray(con.bus.cart.rom, dtype=np.uint8)
     key = hashlib.sha256(rom_path.read_bytes()).hexdigest()[:12]
     f = cache_dir / f"{game}_{key}_{_eager_hash()}_{n}.npz"
     if f.exists():
         z = np.load(f)
-        # Caches written before stage 2 lack the mapper fields: a 2K/4K cart
-        # has none, so its power-on defaults are exact.
-        dflt = mapper_defaults(int(z["kind"]))
-        S0 = FastState(**{k: jnp.asarray(z["S0_" + k]) if "S0_" + k in z.files
-                          else dflt[k] for k in FastState._fields})
-        ref = {k: z["ref_" + k] for k in fields}
-        return S0, ref, z["rom"], int(z["kind"])
-    S0, ref, rom, kind = _record_eager(game, n, fields)
+        if all("ref_" + k in z.files for k in fields):
+            for k in FastState._fields:
+                if "S0_" + k in z.files:
+                    assert np.array_equal(z["S0_" + k], np.asarray(getattr(S0, k))), \
+                        f"{game}: cached boot field {k} != shared boot cache"
+            return S0, {k: z["ref_" + k] for k in fields}, rom, kind
+    ref = _record_from(con, n, fields)
     np.savez(f, rom=rom, kind=kind,
              **{"S0_" + k: np.asarray(getattr(S0, k)) for k in FastState._fields},
              **{"ref_" + k: v for k, v in ref.items()})

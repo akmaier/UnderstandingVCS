@@ -200,9 +200,13 @@ def make_cpu(mapper):
     """Return `exec_instruction(S) -> (S, delta_cycles)` for a static cartridge
     (`mapper` = `fast.cart.make_mapper(rom, kind)`).
     `delta_cycles` is base + extra (page-cross / branch); `S.PC`, registers,
-    RAM and `S.cycles` are updated; the TIA/RIOT post-step is NOT applied."""
+    RAM and `S.cycles` are updated; the TIA/RIOT post-step is NOT applied.
+    `exec_instruction(S, cx)` also takes the collision catch-up context
+    `cx = (table, ready)` used by every read (stage 3; None = no catch-up)."""
+    ctx = {"cx": None}          # set per trace by exec_instruction
+
     def pk(S, addr):
-        return peek(S, addr, mapper)
+        return peek(S, addr, mapper, ctx["cx"])
 
     def pke(S, addr, v):
         return poke(S, addr, v, mapper)
@@ -442,14 +446,19 @@ def make_cpu(mapper):
     handlers = [h_stub, h_read, h_store, h_rmw, h_implied, h_branch, h_jmp,
                 h_jsr, h_rts, h_push, h_pull, h_brk, h_rti]
 
-    def exec_instruction(S):
+    def exec_instruction(S, cx=None):
+        ctx["cx"] = cx
         pc = _i(S.PC)
         op, S = pk(S, pc)
         cls, sub, rk = CLS_T[op], SUB_T[op], RK_T[op]
         ln, base = LEN_T[op], CYC_T[op]
-        S, addr, crossed = jax.lax.switch(rk, resolvers, S, pc)
+        # fresh closures per trace: lax.switch caches branch jaxprs by function
+        # identity, and the branches read the per-trace `ctx["cx"]` tracers.
+        res = [(lambda *a, f=f: f(*a)) for f in resolvers]
+        hds = [(lambda *a, f=f: f(*a)) for f in handlers]
+        S, addr, crossed = jax.lax.switch(rk, res, S, pc)
         S, npc, extra = jax.lax.switch(
-            cls, handlers, S, op, sub, rk, addr, crossed, pc, ln)
+            cls, hds, S, op, sub, rk, addr, crossed, pc, ln)
         delta = base + extra
         S = S._replace(PC=(npc & 0xFFFF).astype(jnp.uint16),
                        cycles=S.cycles + delta.astype(jnp.uint32))

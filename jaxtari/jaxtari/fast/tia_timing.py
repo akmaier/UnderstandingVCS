@@ -1,5 +1,5 @@
-"""FASTHARD TIA, timing only (stage 1) — traceable port of the timing parts of
-`jaxtari/tia/system.py`:
+"""FASTHARD TIA timing + register writes (stage 1, render side since stage 3) —
+traceable port of the timing parts of `jaxtari/tia/system.py`:
 
 * `tia_advance` (scanline_cycle / color_clock / scanline / lines_since_frame /
   total_cycles, and the end-of-advance drain of a deferred frame end:
@@ -10,11 +10,11 @@
   dump-pot edges, CXCLR,
 * `tia_peek` + the bus noise OR of `bus/system.py::_bus_peek`.
 
-NOT modelled (stage 3): the register file, deferred `pending_writes`, object
-positions, HMOVE, rendering and therefore collision detection. Collision
-latches are STUBBED: they hold the value `from_console` copied and are only
-cleared by CXCLR; the eager machine additionally ORs in the collisions its
-renderer finds (incl. the partial-scanline catch-up on a CXxx read).
+Stage 3: `tia_advance` renders the completed scanline (`fast/tia.py
+render_line`, under `lax.cond`), `tia_write_fields` adds the render-side
+register effects (`fast/tia.py tia_write_render_fields`), and `tia_read` ORs in
+the collision catch-up of the current line prefix (table from
+`fast/tia.py catch_up_table`, see `fast/step.py`).
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ import jax
 import jax.numpy as jnp
 
 from jaxtari.fast.state import VSYNC_FINISH_NEVER
+from jaxtari.fast.tia import render_line, tia_write_render_fields
 
 CYCLES_PER_LINE = 76
 CLOCKS_PER_LINE = 228
@@ -35,7 +36,11 @@ _DRIVEN_MASK = jnp.array([0xC0, 0xC0, 0xC0, 0xC0, 0xC0, 0xC0, 0x80, 0xC0,
 
 
 def tia_advance(S, n):
-    """`tia_advance(tia, n)` restricted to the timing fields. `n` int32 >= 0."""
+    """`tia_advance(tia, n)`. `n` int32 >= 0; the eager step never advances
+    more than one scanline per call (instruction <= 8 cycles, WSYNC stall to
+    the line end), so at most one line is rendered."""
+    la0 = (S.scanline_cycle + n) // CYCLES_PER_LINE
+    S = jax.lax.cond(la0 > 0, lambda s: s._replace(**render_line(s)), lambda s: s, S)
     total = S.scanline_cycle + n
     new_sc = total % CYCLES_PER_LINE
     la = total // CYCLES_PER_LINE
@@ -64,12 +69,33 @@ def tia_advance(S, n):
 def tia_post_step(S, delta):
     """`_tia_post_step`: advance by the instruction's cycles, then resolve a
     pending WSYNC (stall to the next line). Returns `(S, stall)`."""
-    S = tia_advance(S, delta)
-    stall = jnp.where(S.wsync_pending,
-                      (CYCLES_PER_LINE - S.scanline_cycle) % CYCLES_PER_LINE, 0)
-    S = tia_advance(S, stall)          # stall == 0 is a no-op (drain already done)
+    def phase(k, c):
+        S, stall = c
+        st = jnp.where(S.wsync_pending,
+                       (CYCLES_PER_LINE - S.scanline_cycle) % CYCLES_PER_LINE, 0)
+        n = jnp.where(k == 0, delta, st)
+        S = tia_advance(S, n)          # stall == 0 is a no-op (drain already done)
+        return S, jnp.where(k == 0, stall, st)
+
+    S, stall = jax.lax.fori_loop(0, 2, phase, (S, jnp.int32(0)))
     S = S._replace(wsync_pending=jnp.zeros_like(S.wsync_pending))
     return S, stall
+
+
+def cx_catch_up(S, a, np_, cx):
+    """`_tia_catch_up_collisions` before a collision-register read at bus op
+    `np_` (beam `color_clock + np_*3`). `cx = (table, ready)`: the prefix table
+    of `fast/tia.py catch_up_table` for the instruction-start state. Returns
+    `(collisions, miss)`; `miss` = the read needs the table but it is not
+    ready (the step then recomputes it and re-executes the instruction)."""
+    end = S.color_clock + np_ * 3
+    need = ((a & 0x0F) < 8) & (end > 68) & (~S.vblank_active)
+    if cx is None:
+        return S.collisions, need & False
+    tab, ready = cx
+    row = tab[jnp.clip(jnp.minimum(end, 228) - 69, 0, 159)]
+    coll = jnp.where(need & ready, S.collisions | row.astype(jnp.uint8), S.collisions)
+    return coll, need & ~ready
 
 
 def tia_read(S, a):
@@ -92,10 +118,13 @@ def tia_read(S, a):
     return ((raw & _DRIVEN_MASK[reg]) | noise) & 0xFF
 
 
-def tia_write_fields(S, a, v, beam_cc, enable):
-    """Timing side effects of `tia_poke(tia, a, v, beam_cc, ...)`; returns the
-    dict of changed fields, applied only where `enable` holds."""
+def tia_write_fields(S, a, v, beam_cc, beam_sc, enable):
+    """`tia_poke(tia, a, v, beam_cc, beam_sc)`; returns the dict of changed
+    fields, applied only where `enable` holds."""
     reg = a & 0x3F
+    is_colu = (reg >= 0x06) & (reg <= 0x09)
+    v8 = jnp.where(is_colu, v & 0xFE, v) & 0xFF
+    render = tia_write_render_fields(S, reg, v8, beam_cc, beam_sc, enable)
     fc = S.lines_since_frame * CLOCKS_PER_LINE + beam_cc
     # poke-time max-scanlines cutoff (every TIA register)
     cut = enable & (fc // CLOCKS_PER_LINE > S.max_scanlines) & (~S.vsync_reset_pending)
@@ -116,6 +145,7 @@ def tia_write_fields(S, a, v, beam_cc, enable):
     fall = is_vb & S.dump_enabled & (~new_dump)
     rise = is_vb & new_dump & (~S.dump_enabled)
     return dict(
+        **render,
         vsync_reset_pending=vrp,
         vsync_finish_clock=vfc,
         vsync_active=vsa,

@@ -76,6 +76,39 @@ class FastState(NamedTuple):
     bank: jnp.ndarray               # int32     Cart.current_bank (F8/F6/F4[SC])
     slices: jnp.ndarray             # int32[3]  Cart.slice_slots (E0; zeros otherwise)
     sc_ram: jnp.ndarray             # uint8[128] Cart.ram (SC kinds; zeros otherwise)
+    # --- TIA render state (stage 3; tia/system.py TIAState, see fast/tia.py) ---
+    regs: jnp.ndarray               # uint8[64]  TIAState.registers
+    pw_act: jnp.ndarray             # int32[PW_CAP] pending_writes activation clocks
+    pw_reg: jnp.ndarray             # int32[PW_CAP] register (0x40/0x41 = RESP0/1 pseudo)
+    pw_val: jnp.ndarray             # int32[PW_CAP] value (new x for the pseudo regs)
+    pw_n: jnp.ndarray               # int32  number of queued writes (insertion order)
+    pw_overflow: jnp.ndarray        # bool   a write was dropped (queue full) -> invalid
+    p0_x: jnp.ndarray               # int32 object positions 0..159
+    p1_x: jnp.ndarray
+    m0_x: jnp.ndarray
+    m1_x: jnp.ndarray
+    bl_x: jnp.ndarray
+    grp0_old: jnp.ndarray           # int32 VDEL shadows
+    grp1_old: jnp.ndarray
+    enabl_old: jnp.ndarray
+    hmove_blank: jnp.ndarray        # bool  hmove_blank_pending
+    hmove_blank_next: jnp.ndarray   # bool  hmove_blank_pending_next
+    hmove_motion_next: jnp.ndarray  # int32[5]
+    p0_skip: jnp.ndarray            # bool  p0_skip_first
+    p1_skip: jnp.ndarray            # bool  p1_skip_first
+    last_hmove_clock: jnp.ndarray   # int32
+    cosmic_ark: jnp.ndarray         # bool  m0_cosmic_ark
+    cosmic_counter: jnp.ndarray     # int32 m0_cosmic_counter
+    cosmic_line: jnp.ndarray        # int32 m0_cosmic_line
+    pf_reflect: jnp.ndarray         # bool
+    vblank_d1_carry: jnp.ndarray    # bool
+    allow_hmove_blanks: jnp.ndarray  # bool (per ROM)
+    y_start_row: jnp.ndarray        # int32 (per ROM)
+    screen_height_rows: jnp.ndarray  # int32 (per ROM)
+    framebuffer: jnp.ndarray        # uint8[312, 160]
+    framebuffer_prev: jnp.ndarray   # uint8[312, 160]
+    cx_miss: jnp.ndarray            # bool  internal: a CXxx read needs the catch-up table
+    paddle_pos: jnp.ndarray         # int32 env: left paddle = PADDLE_VALUES[paddle_pos]
 
 
 def _u8(x):
@@ -99,7 +132,7 @@ def paddle_needed_cycles(resistance: int) -> int:
     return int(1.6 * int(resistance) * 0.01e-6 * 1.19e6)
 
 
-def from_console(console) -> FastState:
+def from_console(console, left_paddle: int | None = None) -> FastState:
     """Convert an eager `jaxtari.console.Console` (between instructions) to a
     `FastState`, including the live cart mapper state (`current_bank`, the
     E0 `slice_slots`, the SC `ram` bytes). The eager `Cart` is mutable and
@@ -117,10 +150,16 @@ def from_console(console) -> FastState:
     # `console_reset` leaves the two reset-vector reads counted (2): the eager
     # first instruction after a reset then sees its TIA writes 2 cycles late.
     # Carry it over as-is so that quirk is reproduced.
-    if tia.pending_writes:
-        # Render-only state; harmless for stage 1 timing, noted for stage 3.
-        pass
     pres = np.asarray(tia.paddle_resistance)
+    from jaxtari.fast.tia import PW_CAP  # noqa: PLC0415
+    from jaxtari.fast.inputs import paddle_index  # noqa: PLC0415
+    pw = list(tia.pending_writes)
+    if len(pw) > PW_CAP:
+        raise ValueError(f"{len(pw)} pending TIA writes > PW_CAP={PW_CAP}")
+    pw_arr = np.zeros((3, PW_CAP), np.int32)
+    for j, (act, reg, val) in enumerate(pw):
+        pw_arr[:, j] = (int(act), int(reg), int(val))
+    fbp = tia.framebuffer_prev if tia.framebuffer_prev is not None else tia.framebuffer
     return FastState(
         A=_u8(cpu.A), X=_u8(cpu.X), Y=_u8(cpu.Y), SP=_u8(cpu.SP),
         PC=jnp.uint16(int(cpu.PC) & 0xFFFF), P=_u8(cpu.P),
@@ -162,12 +201,39 @@ def from_console(console) -> FastState:
         bank=_i32(cart.current_bank),
         slices=jnp.asarray(np.array(slices, dtype=np.int32)),
         sc_ram=jnp.asarray(sc_ram),
+        regs=jnp.asarray(np.asarray(tia.registers, dtype=np.uint8)),
+        pw_act=jnp.asarray(pw_arr[0]), pw_reg=jnp.asarray(pw_arr[1]),
+        pw_val=jnp.asarray(pw_arr[2]), pw_n=_i32(len(pw)), pw_overflow=_b(False),
+        p0_x=_i32(tia.p0_x), p1_x=_i32(tia.p1_x), m0_x=_i32(tia.m0_x),
+        m1_x=_i32(tia.m1_x), bl_x=_i32(tia.bl_x),
+        grp0_old=_i32(tia.grp0_old), grp1_old=_i32(tia.grp1_old),
+        enabl_old=_i32(tia.enabl_old),
+        hmove_blank=_b(tia.hmove_blank_pending),
+        hmove_blank_next=_b(tia.hmove_blank_pending_next),
+        hmove_motion_next=jnp.asarray(np.array([int(v) for v in tia.hmove_motion_next],
+                                               np.int32)),
+        p0_skip=_b(tia.p0_skip_first), p1_skip=_b(tia.p1_skip_first),
+        last_hmove_clock=_i32(tia.last_hmove_clock),
+        cosmic_ark=_b(tia.m0_cosmic_ark), cosmic_counter=_i32(tia.m0_cosmic_counter),
+        cosmic_line=_i32(tia.m0_cosmic_line),
+        pf_reflect=_b(tia.pf_reflect), vblank_d1_carry=_b(tia.vblank_d1_carry),
+        allow_hmove_blanks=_b(tia.allow_hmove_blanks),
+        y_start_row=_i32(tia.y_start_row),
+        screen_height_rows=_i32(tia.screen_height_rows),
+        framebuffer=jnp.asarray(np.asarray(tia.framebuffer, dtype=np.uint8)),
+        framebuffer_prev=jnp.asarray(np.asarray(fbp, dtype=np.uint8)),
+        cx_miss=_b(False),
+        paddle_pos=_i32(paddle_index(left_paddle)),
     )
 
 
 REG_FIELDS = ("A", "X", "Y", "SP", "PC", "P", "cycles")
 TIMING_FIELDS = ("scanline_cycle", "color_clock", "scanline", "frame")
 MAPPER_FIELDS = ("bank", "slices", "sc_ram")
+# stage 3: TIA render state compared per instruction (not the framebuffers)
+TIA_FIELDS = ("collisions", "regs", "pw_n", "p0_x", "p1_x", "m0_x", "m1_x", "bl_x",
+              "grp0_old", "grp1_old", "enabl_old", "hmove_blank", "p0_skip", "p1_skip",
+              "cosmic_line", "pf_reflect", "vblank_d1_carry", "inpt")
 
 
 def to_ram(state: FastState) -> jnp.ndarray:
