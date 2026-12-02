@@ -648,8 +648,9 @@ instruction buffer"), then a TIA kernel that replays that buffer and renders the
 median ~64K at 4,096 environments; Riverraid 155K, UpNDown 41K (raw frames, not
 frame-skipped). Divergence (their Fig. 3, 512 environments starting from one state):
 FPS drops as the environments decorrelate, **"divergence can reduce FPS by 30% in the
-worst case"**, against the 1/32 (~3 %) of complete per-warp divergence. CuLE is not
-bit-exact to Stella/ALE (as cited in the paper); it does not report instructions/s.
+worst case"**, against the 1/32 (~3 %) of complete per-warp divergence. Our paper cites CuLE as
+not bit-exact; the pages read (1-6) make no exactness claim either way. CuLE does not
+report instructions/s.
 At ~3-6k instructions per frame (FASTHARD: seaquest 4,900, pong 6,600) CuLE's frame
 rates correspond to roughly 0.2-0.9 G instr/s on a Titan V (my conversion, an
 estimate), i.e. **two orders of magnitude above** the stage-4 XLA engine on a 1080 Ti.
@@ -664,3 +665,92 @@ Expected: CuLE-class, ~0.1-1 G instr/s (estimate from CuLE). Effort: largest —
 second implementation of CPU + RIOT + TIA (incl. the eager render model with queued
 writes, collisions and the xitari hacks) in C++/CUDA, a build on the cluster (nvcc +
 the XLA FFI headers), and the per-instruction bit-exactness gates rewired to it.
+
+### 3. Feasibility prototype for (d): `tools/fasthard/pallas_proto/` (measured, CPU only)
+
+`cpu_kernel.py`: one `pallas_call`, grid over blocks of L lanes; each program
+instance loads its lanes' packed state (int32[L, 64] scalar fields with the uint32
+counters bit-cast, RAM int32[L,128], TIA read-side arrays int32[L,32]) and runs N
+instructions in a `lax.fori_loop`, then stores the state. Scope = stage-1 semantics:
+the stage-4 table-driven micro-op CPU (same decode tables as `fast/cpu.py make_cpu`)
++ 2K/4K ROM + RIOT timer/ports + TIA timing (cycle/colour-clock/scanline/frame
+counters, WSYNC stall, VSYNC hold gate, max-scanline cutoff, VBLANK and dump-pot
+edges, CXCLR) and TIA reads with held collision latches; no rendering and no
+render-side write effects. Per-lane RAM reads/writes are one-hot selects/reductions
+over the 128 bytes; ROM and decode-table accesses are indexed loads from input refs.
+
+`check.py` (interpret=True on the CPU) vs the FASTHARD engine
+(`make_step(rom, kind, cpu="micro")`, vmapped `lax.scan`), comparing PC, A, X, Y,
+SP, P, cycles, scanline, frame and a RAM hash after **every** instruction, plus all
+RAM bytes at the end; 8 lanes, lanes 1-7 with one RAM byte perturbed (different code
+paths per lane):
+
+| game | cart | instructions x lanes | result |
+|---|---|---|---|
+| pong | 2K | 20,000 x 8 | bit-exact, all lanes, every instruction |
+| space_invaders | 4K | 20,000 x 8 | bit-exact, all lanes, every instruction |
+
+(`check_pong.json`, `check_space_invaders.json`.) Stage-1 semantics suffice here
+because these windows read no render-dependent collision bit (as in the stage-1 test).
+
+`lower_for_gpu.py`: lowering for a GPU **without a device** (`jax.export(...,
+platforms=["cuda"])`, Triton backend): the kernel lowers to Triton IR as ONE
+`__gpu$xla.gpu.triton` custom call whose size does not depend on N (TTIR ~334k
+chars of bytecode, same for N = 4 and N = 64). It was not compiled to PTX or run
+(no GPU, no cluster submission). What had to change for Triton (what blocks a
+straight port of the engine code):
+- every array shape must be a power of 2 (field count 38 → 64, table width 33 → 64,
+  trace width 10 → 16);
+- no `jnp.select` (it lowers to a many-way `stack` + `argmax`; Triton supports only
+  2-way stack) — nested `jnp.where` instead; the engine's `shift_ops` was copied with
+  that change; no `jnp.stack` of more than 2 arrays (state written column by column);
+- no array constants captured by the kernel (`_BR_FLAG_M`, `_FLAG_OF_M`, `_SHIFT`,
+  `_DRIVEN_MASK`, the decode tables): tables are kernel inputs, small ones become
+  `where` chains;
+- uint8 avoided entirely (everything int32; uint32 counters as bit-cast int32 with
+  uint32 arithmetic where the RIOT model needs the wrap) — so uint8 support was not
+  tested;
+- loops (`fori_loop`), dynamic per-lane loads (`rom_ref[idx]`, `tab_ref[op, col]`),
+  bit-casts, integer division/modulo all lowered.
+Mosaic GPU was not tried (its Python package needs `absl`, not installed). The
+render side (queued writes, `argsort` of the write queue, the 160-pixel masks) is
+not in the prototype; `argsort` would have to become a fixed insertion order or a
+sorting network in Triton.
+
+`bench_gpu.py` (written, not run) is the first GPU measurement: B lanes x N
+instructions, `trace=False`, instructions/s for L lanes per block and num_warps.
+
+### 4. Recommendation
+
+**Take option (d), the Pallas/Triton block-of-lanes kernel, staged, and do not
+invest further in the XLA-graph restructuring (a)-(c).**
+
+Reasons (facts first): the stage-4 engine is bound by ~824 launches + ~6 host syncs
+per step (fixed 0.47 ms) and by ~100 KB of state traffic per lane per step
+(measured HLO + the model that reproduces the 1080 Ti times); (a)+(b) attack both
+but leave a launch-bound floor, estimated ceiling ~3x (≈ jutari on 12 laptop
+threads) for a large refactor of the bit-exact bus. (d) removes both terms (1/N
+launches, state stays on chip), needs no new language or build, reuses the
+decode tables and ALU code, and the prototype shows it is expressible and bit-exact
+for the CPU/RIOT/timing core (pong, space_invaders 20k x 8). CuLE shows the class of
+throughput a fused kernel reaches on a GPU (41K-155K frames/s on a Titan V,
+measured by its authors). (e) has the best per-lane efficiency (no select-all-slots
+overhead) but is a second full implementation in CUDA; keep it as the fallback if
+(d)'s branch-free per-lane cost or register spilling of the RAM block turns out to
+dominate.
+
+Plan and expected outcome (estimates):
+1. *Now, minutes:* fix the initial row-hash allocation in `batch.py roll` (unblocks
+   B ≥ 16k for the current engine; not a speedup per lane).
+2. *GPU run of `bench_gpu.py`* (CPU core only, pong): instructions/s vs B, L, num_warps,
+   one-hot RAM vs pointer-load RAM. Go/no-go: ≥ 30M instr/s (3x jutari on 12 threads)
+   on the 1080 Ti. Effort: hours.
+3. *Port the TIA write effects and the collision catch-up into the kernel* (selects,
+   as in `tia_write_render_fields`; the queue as fixed arrays), gate with the stage-1/3
+   per-instruction tests in interpret mode. Effort: days.
+4. *Port the line renderer* (an [L,160] block op at line ends, writes in queue order
+   without `argsort`) and the frame/flip bookkeeping; gate with the stage-4 batched
+   and flip tests. Effort: days to a week.
+Expected speedup of the finished (d) over the stage-4 GPU engine: **10-100x**
+(30-300M instr/s on a 1080 Ti; ~5k-60k seaquest frames/s), i.e. 3-30x jutari on 12
+threads — wide because nothing of (d) has run on a GPU yet; step 2 narrows it.
