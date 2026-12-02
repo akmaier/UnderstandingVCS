@@ -22,7 +22,7 @@ import numpy as np
 from common import hw, load_state, setup_cache
 
 
-def build(engine, mode, rom, kind, cfg):
+def build(engine, mode, rom, kind, cfg, unroll=1, chunk=256):
     import jax  # noqa: PLC0415
     import jax.numpy as jnp  # noqa: PLC0415
     if engine == "vmap":
@@ -53,7 +53,7 @@ def build(engine, mode, rom, kind, cfg):
 
         return jax.jit(jax.vmap(lane))
     from jaxtari.fast.batch import make_batched_rollout  # noqa: PLC0415
-    roll = make_batched_rollout(rom, kind, cfg, mode=mode)
+    roll = make_batched_rollout(rom, kind, cfg, mode=mode, unroll=unroll, chunk=chunk)
 
     def f(SB, acts):
         out = roll(SB, acts)
@@ -71,6 +71,8 @@ def main():
     ap.add_argument("--mode", default="fb")
     ap.add_argument("--max-seconds", type=float, default=300.0,
                     help="stop the batch sweep once one timed call exceeds this")
+    ap.add_argument("--unroll", type=int, default=1)
+    ap.add_argument("--chunk", type=int, default=256)
     ap.add_argument("--cache-dir", default=None)
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
@@ -78,7 +80,7 @@ def main():
     import jax  # noqa: PLC0415
     import jax.numpy as jnp  # noqa: PLC0415
     S0, rom, kind, cfg = load_state(args.game)
-    f = build(args.engine, args.mode, rom, kind, cfg)
+    f = build(args.engine, args.mode, rom, kind, cfg, args.unroll, args.chunk)
     info = hw()
     print(info, flush=True)
     rows = []
@@ -99,6 +101,7 @@ def main():
             break
         n = int(np.asarray(ninstr).sum())
         row = dict(game=args.game, engine=args.engine, mode=args.mode, batch=B,
+                   unroll=args.unroll, chunk=args.chunk,
                    frames_per_lane=args.frames, first_call_s=round(first, 2),
                    wall_s=round(best, 4), frames_per_s=round(B * args.frames / best, 2),
                    instr_per_s=round(n / best, 1), instr_total=n, hw=info)

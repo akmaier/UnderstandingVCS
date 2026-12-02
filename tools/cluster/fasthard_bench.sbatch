@@ -24,6 +24,13 @@ GAMES="${GAMES:-seaquest}"; GAMES="${GAMES//:/ }"
 BATCHES="${BATCHES:-1:16:64:256:1024:4096}"; BATCHES="${BATCHES//:/,}"
 FRAMES="${FRAMES:-4}"
 MAXS="${MAXS:-240}"
+REPEATS="${REPEATS:-2}"
+UNROLL="${UNROLL:-1}"
+CHUNK="${CHUNK:-256}"
+TAG="${TAG:-}"
+# XLA_EXTRA e.g. "--xla_gpu_enable_command_buffer=+WHILE,+CONDITIONAL" (pass ';' for ',')
+if [ -n "${XLA_EXTRA:-}" ]; then export XLA_FLAGS="${XLA_FLAGS:-} ${XLA_EXTRA//;/,}"; fi
+echo "XLA_FLAGS=${XLA_FLAGS:-}"
 
 echo "=== node=$(hostname) gpu=${GPUTYPE} commit=$(git rev-parse --short HEAD) $(date -u +%FT%TZ) ==="
 nvidia-smi || echo "WARN: nvidia-smi returned non-zero — continuing"
@@ -39,8 +46,9 @@ print("jaxtari", src, "| jax", jax.__version__, jax.devices())
 PY
 for g in $GAMES; do for m in $MODES; do
   python tools/fasthard/bench.py --game "$g" --engine "$ENGINE" --mode "$m" \
-    --batches "$BATCHES" --frames "$FRAMES" --max-seconds "$MAXS" \
+    --batches "$BATCHES" --frames "$FRAMES" --max-seconds "$MAXS" --repeats "$REPEATS" \
+    --unroll "$UNROLL" --chunk "$CHUNK" \
     --cache-dir /cluster/maier/.jax_cache \
-    --out "results/fasthard/bench_${GPUTYPE}_${ENGINE}.jsonl"
+    --out "results/fasthard/bench_${GPUTYPE}_${ENGINE}${TAG}.jsonl"
 done; done
 echo "=== DONE $(date -u +%FT%TZ) ==="

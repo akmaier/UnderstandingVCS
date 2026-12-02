@@ -96,7 +96,7 @@ class Carry(NamedTuple):
 
 
 def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int = 256,
-                         record_fb: bool = False, budget: int = BUDGET):
+                         record_fb: bool = False, budget: int = BUDGET, unroll: int = 1):
     """Build `roll(SB, actions, horizon=None, flips=None, start=None) -> dict`.
 
     SB       FastState with a leading batch axis B (incl. its framebuffers).
@@ -112,6 +112,9 @@ def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int = 256
     uint32[B,H,2], instructions int32[B,H], state (final FastState; its
     framebuffers are rebuilt in mode fb, None in mode hash) and, with
     record_fb, fb / fb_prev uint8[B,H,312,160].
+
+    `unroll`: instruction steps per iteration of the outer while loop (exact
+    for any value: the step is a no-op for lanes past their horizon).
     """
     if mode not in ("fb", "hash"):
         raise ValueError(mode)
@@ -259,7 +262,12 @@ def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int = 256
             out_n=jnp.zeros((B, H), jnp.int32),
             out_fb=jnp.zeros((B, H, SCREEN_HEIGHT, 160), jnp.uint8) if record_fb else None,
             out_fbp=jnp.zeros((B, H, SCREEN_HEIGHT, 160), jnp.uint8) if record_fb else None)
-        body = make_body(horizon, actions)
+        body1 = make_body(horizon, actions)
+
+        def body(C):
+            for _ in range(unroll):
+                C = body1(C)
+            return C
         C = jax.lax.while_loop(lambda C: jnp.any(C.h < horizon), body, C)
         if keep_px:
             Sf = C.S._replace(framebuffer=C.px[jnp.arange(B), C.cur],
