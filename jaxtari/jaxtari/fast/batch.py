@@ -96,7 +96,8 @@ class Carry(NamedTuple):
 
 
 def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int = 256,
-                         record_fb: bool = False, budget: int = BUDGET, unroll: int = 1):
+                         record_fb: bool = False, budget: int = BUDGET, unroll: int = 1,
+                         conds: bool = True):
     """Build `roll(SB, actions, horizon=None, flips=None, start=None) -> dict`.
 
     SB       FastState with a leading batch axis B (incl. its framebuffers).
@@ -115,6 +116,11 @@ def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int = 256
 
     `unroll`: instruction steps per iteration of the outer while loop (exact
     for any value: the step is a no-op for lanes past their horizon).
+    `conds=False`: no device-side `lax.cond` in the step (each is a host sync
+    on a GPU without command buffers): the collision catch-up table is
+    computed for every lane every step and the instruction runs once with it
+    (exact: the same instruction-start table the re-execution would use), and
+    the frame-end bookkeeping is done with selects.
     """
     if mode not in ("fb", "hash"):
         raise ValueError(mode)
@@ -175,15 +181,21 @@ def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int = 256
                 Y=jnp.where(doflip & (C.fk == FLIP_Y), fv8, S.Y),
                 cx_miss=jnp.zeros_like(S.cx_miss))
             # --- CPU (+ the rare collision catch-up re-execution)
-            S1, delta = jax.vmap(lambda s: exec_instruction(s, (tab0, jnp.bool_(False))))(Sin)
-            miss = S1.cx_miss & active
+            if conds:
+                S1, delta = jax.vmap(lambda s: exec_instruction(s, (tab0, jnp.bool_(False))))(Sin)
+                miss = S1.cx_miss & active
 
-            def redo(args):
-                S1, delta = args
+                def redo(args):
+                    S1, delta = args
+                    tab = jax.vmap(catch_up_table)(Sin)
+                    S2, d2 = jax.vmap(lambda s, t: exec_instruction(s, (t, jnp.bool_(True))))(
+                        Sin, tab)
+                    return _tree_where(miss, S2, S1), jnp.where(miss, d2, delta)
+                S1, delta = jax.lax.cond(jnp.any(miss), redo, lambda a: a, (S1, delta))
+            else:
                 tab = jax.vmap(catch_up_table)(Sin)
-                S2, d2 = jax.vmap(lambda s, t: exec_instruction(s, (t, jnp.bool_(True))))(Sin, tab)
-                return _tree_where(miss, S2, S1), jnp.where(miss, d2, delta)
-            S1, delta = jax.lax.cond(jnp.any(miss), redo, lambda a: a, (S1, delta))
+                S1, delta = jax.vmap(lambda s, t: exec_instruction(s, (t, jnp.bool_(True))))(
+                    Sin, tab)
             S1 = S1._replace(cx_miss=jnp.zeros_like(S1.cx_miss))
             # --- TIA post-step: advance by the instruction, then the WSYNC stall
             px, rh = C.px, C.rh
@@ -231,7 +243,9 @@ def make_batched_rollout(rom, kind: int, cfg, mode: str = "fb", chunk: int = 256
                     cur=jnp.where(st & swap, 1 - C.cur, C.cur),
                     fstart=jnp.where(st, S.frame, C.fstart), **upd)
 
-            return jax.lax.cond(jnp.any(fe), on_frame_end, lambda C: C, C)
+            if conds:
+                return jax.lax.cond(jnp.any(fe), on_frame_end, lambda C: C, C)
+            return on_frame_end(C)
 
         return body
 

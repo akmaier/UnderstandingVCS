@@ -9,7 +9,8 @@
    312x160 framebuffer and framebuffer_prev after every one of 60 env steps.
 2. `test_batched_equals_single` — B=8 lanes with different action streams and
    RAM perturbations, render chunk 3 (so the line-render compaction loop runs
-   several chunks), mode fb and mode hash (3 steps per loop iteration), vs 8 separate runs of the stage-3
+   several chunks), mode fb and mode hash (3 steps per loop iteration, no
+   device conds), vs 8 separate runs of the stage-3
    `env_step` (`lax.scan`, one lane each): RAM per frame, framebuffers, the
    per-frame screen hash recomputed from the stage-3 framebuffer, and the
    instruction count per frame.
@@ -130,7 +131,8 @@ def test_batched_equals_single(game):
         singles.append((np.asarray(r), np.asarray(f), np.asarray(fp)))
     out_fb = jax.jit(make_batched_rollout(rom, kind, cfg, mode="fb", chunk=3,
                                           record_fb=True))(SB, jnp.asarray(acts))
-    out_h = jax.jit(make_batched_rollout(rom, kind, cfg, mode="hash", chunk=3, unroll=3))(
+    out_h = jax.jit(make_batched_rollout(rom, kind, cfg, mode="hash", chunk=3, unroll=3,
+                                         conds=False))(
         SB, jnp.asarray(acts))
     hfun = jax.jit(lambda fb: screen_hash(jax.vmap(row_hash)(fb), cfg.y_start,
                                           cfg.screen_height))
