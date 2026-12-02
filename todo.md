@@ -133,7 +133,7 @@ contexts.py), `jaxtari/jaxtari/diff/soft_step.py` (handlers, `_bus_read_mode`,
 jutari `src/diff/SoftStep.jl`, `SoftBranch.jl`, `src/env/`. This runs mostly on one
 process; the flip rollouts may use up to 3 parallel jobs (load rules above).
 
-- [ ] **3.1 Definition (write it into `tools/p1_gradient_calibration/BOUNDARY.md` first).**
+- [x] **3.1 Definition** (Andreas-iMac-8, d2374b16) **(write it into `tools/p1_gradient_calibration/BOUNDARY.md` first).**
   Decisions and when a unit step d of cause u flips them (first order: evaluate the
   *hard* rule on operands advanced by their tangent, one decision at a time):
   - *Branches* (BPL/BMI, BVC/BVS, BCC/BCS, BNE/BEQ): the flag comes from the last
@@ -150,7 +150,7 @@ process; the flip rollouts may use up to 3 parallel jobs (load rules above).
   - *Bank switches* triggered by a moved address: decision (flip run).
   Nested flips are not followed (first order). State this and the cost model.
 
-- [ ] **3.2 Implementation** (hybrid of both ports; they are bit-exact, so the hard state
+- [x] **3.2 Implementation** (Andreas-iMac-8, d2374b16 + 7b1a2e45) (hybrid of both ports; they are bit-exact, so the hard state
   at any instruction is the same):
   - *jaxtari, per-sign interior pass:* a variant of `jacobian.py` that runs the
     replay once for d=+1 and once for d=-1 (one-sided address differences) with the
@@ -199,6 +199,11 @@ process; the flip rollouts may use up to 3 parallel jobs (load rules above).
     joystick -> player position in every live scene (compare si_scenes.tsv).
   Commit code, the small result files (`results/p1_gradcal/boundary/*.npz`, scores),
   BOUNDARY.md and this checkbox; report the headline table in the commit message.
+  - [x] section-1 scenes scored (30/30, H_max 64; `results/p1_gradcal/boundary_report.txt`,
+    `scores_boundary.json`); 3 decisions spot-checked (bug_fix_log). Cost is 5.4x the
+    oracle, not below it: 168,067 flip runs vs 15,360 oracle runs.
+  - [ ] joystick as a cause (running), rep30 scoring with the visible / internal split
+    (after section 2).
 
 Section 4 (a jit/vmap-able full-system hard step in jaxtari, so flip runs can be
 batched on a GPU) is being done on the first laptop; do not start it here.

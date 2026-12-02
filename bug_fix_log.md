@@ -56,6 +56,34 @@ measured before/after, and any conformance (PXC) numbers that moved.
   hardware; irrelevant for the cart (zero page) but the fast CPU must not turn it into a peek.
 - **No sweep ROM uses F4, F6SC or F4SC**; those are tested only by the synthetic tests in
   jaxtari/tests/test_fast_stage2.py.
+### 📊 P1 boundary-term gradients (todo.md 3): section-1 scores, spot checks, tooling gotchas — 2026-12-02
+- **Result** (30 scenes, 10 games, `results/p1_gradcal/boundary_report.txt`): recall of the +-1
+  interventions at H=1 / 64 is 3.0% / 1.9% for SOFT-STE T=0 and 45.5% / 43.4% for interior + boundary.
+  Precision 92% / 84%. Unit-exact 3.8% / 1.6% -> 38.9% / 16.1%. Sign agreement 99% / 98% -> 95% / 77%.
+  The interior with one-sided address differences alone is about the T=1 relaxation in recall
+  (6.1% vs 6.3%) but keeps the sign (94.7% vs 75.5%). The jutari state matched the jaxtari recording
+  before every one of the 168,067 flips.
+- **Cost, against the plan**: the boundary term was expected to be cheaper than the oracle. It is not
+  at H=64: 5.4% of 3.1M decision instances flip, which means 168,067 flip runs (median 4,790 per scene)
+  vs 15,360 oracle runs, 2.76e10 vs 5.15e9 instructions (5.4x). The flipped decisions are mostly loop
+  branches executed once per object or cell, each a separate instance.
+- **Spot checks against a disassembly** (`_disasm` from `tools/jaxtari_ram_writer_trace.py`; its table
+  lacks $49 EOR #, $4A LSR A, $29 AND #, $E0 CPX #):
+  - pong $F19B: `TAY; JMP ($00A1)`, a jump table through RAM $A1/$A2. The flip sets the PC to $F387
+    instead of $F386, i.e. +1 on the pointer's low byte. Correct.
+  - freeway $F441: `LDA $E6; BNE $F451`, A=0, so not taken. The flip sets P=$35 (Z=0), so it is
+    taken. Correct for any change of $E6.
+  - space_invaders $F524: `LDA $CA; LSR A; BCC $F549`, A=$09, so C=1 and not taken. The flip sets
+    P=$34 (C=0), so it is taken. Correct for +-1 on $CA.
+- **Gotchas**:
+  - `from jaxtari.diff import soft_step` gives the function (the package re-exports it), not the
+    module. Use `importlib.import_module("jaxtari.diff.soft_step")` to reach `set_relaxation`.
+  - Including `tools/jutari_trace_dump.jl` defines `main(argv)`, so a script's own `main` clashes.
+    Name it differently (`flip_main`, `joystick_main`).
+  - macOS: `xargs -I` caps the line at 255 bytes, so use `-L 1` with `sh -c '... $0'`. `seq -s,`
+    leaves a trailing comma, so use `seq ... | paste -sd, -`. zsh does not word-split `$G`.
+  - A JMP (ind) unit test whose d=-1 target re-enters the same JMP measures a repeated flip, not
+    first order. Keep the pointer base away from the jump itself.
 
 ### 🔧 FASTHARD stage 1 (jaxtari/fast): eager quirks that a traceable port must reproduce — 2026-12-02
 - **Result**: new jit/vmap/scan engine (CPU + RAM + 2K/4K ROM + RIOT + TIA timing) is bit-exact against
