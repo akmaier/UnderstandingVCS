@@ -37,13 +37,13 @@ print("jaxtari", src, "| jax", jax.__version__, jax.devices())
 PY
 B="python tools/fasthard/bench.py --cache-dir /cluster/maier/.jax_cache --out $OUT --frames 2 --repeats 1 --max-seconds 120"
 if [ "$PART" = a ]; then
-  $B --game seaquest --engine batched --mode hash --batches 1,64,256,1024,4096,16384
+  $B --game seaquest --engine batched --mode hash --batches 1,64,256,1024,4096,16384,65536
   XLA_FLAGS="--xla_gpu_enable_command_buffer=+WHILE,+CONDITIONAL" \
     $B --game seaquest --engine batched --mode hash --batches 1,256,4096,16384 --tag cmdbuf
   $B --game seaquest --engine batched --mode fb --batches 1,256,4096
   $B --game seaquest --engine vmap --batches 1,64 --max-seconds 60
 else
-  $B --game pong --engine batched --mode hash --batches 1,64,256,1024,4096,16384
+  $B --game pong --engine batched --mode hash --batches 1,64,256,1024,4096,16384,65536
   $B --game pong --engine batched --mode fb --batches 1,256,4096
   $B --game seaquest --engine batched --mode hash --unroll 4 --batches 1,256,4096
   $B --game seaquest --engine batched --mode hash --no-conds --batches 1,256,4096,16384
