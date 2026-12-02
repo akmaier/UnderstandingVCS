@@ -396,7 +396,8 @@ def _instruction(st, ram, aux, rom_ref, tab_ref, rom_mask):
     return st, ram, aux
 
 
-def make_kernel_run(rom, n_instr: int, lanes_per_block: int = 8, interpret=True):
+def make_kernel_run(rom, n_instr: int, lanes_per_block: int = 8, interpret=True,
+                    trace: bool = True):
     """Return run(fields, ram, aux) -> (fields, ram, aux, trace int32[N, B, len(TRACE)])."""
     rom = np.asarray(rom, np.uint8)
     rom_mask = {2048: 0x07FF, 4096: 0x0FFF}[rom.shape[0]]
@@ -404,6 +405,7 @@ def make_kernel_run(rom, n_instr: int, lanes_per_block: int = 8, interpret=True)
     tab = tables()
     L = lanes_per_block
     T = TW
+    NT = n_instr if trace else 1          # trace=False: a dummy [1, B, TW] output
 
     def kernel(f_ref, ram_ref, aux_ref, rom_ref, tab_ref, fo_ref, ramo_ref, auxo_ref, tr_ref):
         st = {k: f_ref[:, i] for k, i in FI.items()}
@@ -413,10 +415,11 @@ def make_kernel_run(rom, n_instr: int, lanes_per_block: int = 8, interpret=True)
         def body(i, carry):
             st, ram, aux = carry
             st, ram, aux = _instruction(st, ram, aux, rom_ref, tab_ref, rom_mask)
-            rh = jnp.sum(ram * w, axis=1)
-            for j, k in enumerate(TRACE[:-1]):
-                tr_ref[i, :, j] = st[k]
-            tr_ref[i, :, len(TRACE) - 1] = rh
+            if trace:
+                rh = jnp.sum(ram * w, axis=1)
+                for j, k in enumerate(TRACE[:-1]):
+                    tr_ref[i, :, j] = st[k]
+                tr_ref[i, :, len(TRACE) - 1] = rh
             return st, ram, aux
 
         st, ram, aux = jax.lax.fori_loop(0, n_instr, body, (st, ram, aux))
@@ -440,11 +443,11 @@ def make_kernel_run(rom, n_instr: int, lanes_per_block: int = 8, interpret=True)
             out_specs=[pl.BlockSpec((L, NF), lambda b: (b, 0)),
                        pl.BlockSpec((L, 128), lambda b: (b, 0)),
                        pl.BlockSpec((L, 32), lambda b: (b, 0)),
-                       pl.BlockSpec((n_instr, L, T), lambda b: (0, b, 0))],
+                       pl.BlockSpec((NT, L, T), lambda b: (0, b, 0))],
             out_shape=[jax.ShapeDtypeStruct((B, NF), jnp.int32),
                        jax.ShapeDtypeStruct((B, 128), jnp.int32),
                        jax.ShapeDtypeStruct((B, 32), jnp.int32),
-                       jax.ShapeDtypeStruct((n_instr, B, T), jnp.int32)],
+                       jax.ShapeDtypeStruct((NT, B, T), jnp.int32)],
             interpret=interpret,
         )(fields, ram, aux, rom_j, tab)
 

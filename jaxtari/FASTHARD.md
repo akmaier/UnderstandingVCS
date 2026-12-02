@@ -561,3 +561,106 @@ exactly, i.e. the same row-hash computation in the GPU's fusion layout. Without 
 the step's temporaries are ~27 KB per lane (~0.45 GB at B=16,384), so B=16k-64k fits
 on 11 GB once the initial hashes are computed without the broadcast product (e.g.
 `lax.map` over rows or an integer matmul). (Engine issue; logged in bug_fix_log.md.)
+
+### 2. Options (estimates unless marked measured)
+
+Baseline (measured, GTX 1080 Ti, seaquest hash, B=4,096): 1.27 ms per step = 0.47 ms
+fixed + ~0.8 ms state traffic; 3.2M instr/s. The bar: jutari HARD 3.3M instr/s per
+laptop thread, 9.5M on 12 threads. Kernel counts are per instruction step (body +
+dynamic share of render/conds, ~824 today).
+
+**(a) State packing** — all ~64 scalar fields in one int32[B, K] (K = 64), plus RAM,
+TIA registers and the write queue as a few int32 arrays. Removes the per-field
+selects: `bus.access` (83 → ~7, one select per slot on the packed array),
+`_tree_where` (76 → ~5), most loop-carry copies (55 → ~5). The 206 write-effect and
+162 CPU kernels stay. Estimate: **~824 → ~600 kernels**; traffic falls less than
+the count suggests, because every remaining fusion that touches any scalar field now
+streams the whole 256-byte row: ~2x less traffic (estimate). Expected: fixed term
+-25 %, bandwidth term ~/2 → **~1.5-1.8x** at B=4,096. Effort: medium (the state
+NamedTuple is used everywhere; `pack`/`unpack` at the CPU boundary is the low-risk
+form, which `tools/fasthard/pallas_proto/cpu_kernel.py pack` already does).
+
+**(b) Restructure the bus slots** — keep the 7 slot *reads* (they form the inherent
+dependence chain: opcode → operand bytes → pointer bytes → data), but take every
+*write* out of the slot loop: a slot only records (address, value, bus-cycle index)
+in at most 3 write records (the most an opcode does: BRK/JSR push 2-3 bytes, RMW
+writes twice; page-1 stack writes can hit the TIA mirror, so they must go through
+the same epilogue), then ONE fused epilogue applies RAM scatter + TIA write effects
+(at the recorded beam clock) + RIOT writes. TIA/RIOT/collision reads likewise only
+in the slots that can read those regions (statically: slot 0 never reads TIA/RIOT
+in real code but must stay general; a per-slot "can read I/O" table from the opcode
+classes cuts reads in pointer slots). Estimate: write effects 206 → ~60-80 (3
+records instead of 5 slots), CPU decode/selects 162 → ~100 (address candidates
+selected once per slot from a packed array), I/O reads 35+22+14 → ~40. With (a):
+**~824 → ~300 kernels per step**, traffic ~4-5x lower (≈20-25 KB/lane/step).
+Expected: fixed ~0.2 ms + B=4,096 traffic ~0.2 ms → ~0.4 ms/step → **~3x**
+(~2,000 seaquest frames/s at B=4,096, ~10M instr/s); after the OOM fix B=16,384
+→ ~1 ms/step, ~16M instr/s (all estimates). Effort: large (the write-effect
+ordering inside an instruction is exactly what the eager per-instruction tests
+gate; RMW double writes to TIA and WSYNC timing must keep their cycle).
+
+**(c) Renderer / host conditionals** — the renderer is already a once-per-line,
+lanes-compacted pass (measured: 0.29 chunks per step, ~91 kernels per step = 11 %
+of the launches). Removing the per-step `jnp.any` conds was measured *worse*
+(`--no-conds`, 2.46 vs 1.27 ms at B=4,096) because it trades ~6 host syncs for the
+catch-up table on every lane (287 vs 100 KB/lane/step); command buffers (which
+remove the host syncs of while/cond) measured no gain. Remaining upside: a render
+loop with a fixed iteration count per chunk (no segment while: ~3 syncs fewer) and
+fewer, larger chunks. Estimate: **≤ 10-15 %**. Not worth doing alone.
+
+**Ceiling of the XLA path (a)+(b)+(c)**: ~3x today, i.e. ~1x jutari on 12 laptop
+threads at B=4-16k on the 1080 Ti (estimate). The fixed per-step cost (one launch
+per kernel, ≥ 1 host sync per while iteration) does not go below ~0.1-0.2 ms with
+~300 kernels, so a step of B lanes is bounded by ~5-10k steps/s whatever B is.
+
+**(d) One Pallas kernel per block of lanes** (Triton backend). Each program instance
+holds L lanes (a vector per state field, RAM as an [L,128] block) and runs N
+instructions (or a whole frame) in a `fori_loop`; nothing leaves the kernel between
+instructions. Kernels per instruction: **1/N** (one launch per call). Memory traffic
+per instruction: only ROM / table loads (cache-resident) — the state stays in
+registers / spilled local memory. The work per lane-instruction is the same
+branch-free micro-op step as today (~7 slots, all paths evaluated as selects), so
+**there is no warp divergence in this design**: lanes are vector elements, every
+lane pays for all slots (the cost the XLA engine already pays), and different
+opcodes per lane cost nothing extra. The cost model becomes compute: ~7 slots x
+(RAM one-hot read + write over 128 bytes ≈ 256 int ops + ~150 ops of decode/I/O)
++ ~300 ALU ops ≈ 3,000 int32 ops per lane-instruction (estimate); the 1080 Ti does
+~11 T int32 ops/s peak (3,584 cores x 1.58 GHz x 2), so the compute ceiling is
+~1-3 G instr/s and realistically (register spills of the [L,128] RAM block,
+occupancy) one to two orders of magnitude lower: **~30-300M instr/s, i.e. 10-100x
+today and 3-30x jutari on 12 threads** (estimate; the first GPU run decides). A
+cheaper RAM access than one-hot (per-lane pointer loads/stores into a global or
+scratch RAM array, which Triton supports) is the first thing to benchmark. The TIA
+render effects and the line renderer would go into the same kernel (write effects
+as selects; the line render as an [L,160] tensor op at each lane's line end, i.e.
+evaluated for all L lanes whenever any lane in the block ends a line — the same
+select cost the XLA engine pays under `vmap`, ~1 in 20 instructions).
+
+**CuLE (Dalton, Frosio, Garland, NeurIPS 2020; arXiv:1907.08467, read for this
+section)**: CUDA port of ALE, *one thread per emulator* ("a 1-to-1 mapping between
+threads and emulators is not the most computationally efficient way ... but it makes
+the implementation relatively straightforward"). Two kernels per step: a CPU kernel
+(loads the 128 B RAM and CPU state from global memory, ROM in constant memory,
+executes instructions, stores state back, and appends the TIA writes to a "TIA
+instruction buffer"), then a TIA kernel that replays that buffer and renders the
+160x210 frame (only for the frames the RL wrapper uses). Reported throughput
+(System I: Titan V, Table 1 / Section 4): emulation only **41K-155K frames/s**,
+median ~64K at 4,096 environments; Riverraid 155K, UpNDown 41K (raw frames, not
+frame-skipped). Divergence (their Fig. 3, 512 environments starting from one state):
+FPS drops as the environments decorrelate, **"divergence can reduce FPS by 30% in the
+worst case"**, against the 1/32 (~3 %) of complete per-warp divergence. CuLE is not
+bit-exact to Stella/ALE (as cited in the paper); it does not report instructions/s.
+At ~3-6k instructions per frame (FASTHARD: seaquest 4,900, pong 6,600) CuLE's frame
+rates correspond to roughly 0.2-0.9 G instr/s on a Titan V (my conversion, an
+estimate), i.e. **two orders of magnitude above** the stage-4 XLA engine on a 1080 Ti.
+
+**(e) Custom CUDA kernel via the JAX FFI** — CuLE's design: one thread per lane, a
+real `switch` on the opcode, RAM in shared memory (128 B x 128 lanes = 16 KB per
+block), state in registers. Per-lane work is ~5-10x smaller than the branch-free
+micro-op step (only the opcode's own bus ops run), at the cost of warp divergence
+(CuLE: ≤ 30 % loss; flip rollouts start from one state and differ by one decision,
+so they are close to CuLE's correlated start). Kernels per instruction: 1/N, like (d).
+Expected: CuLE-class, ~0.1-1 G instr/s (estimate from CuLE). Effort: largest — a
+second implementation of CPU + RIOT + TIA (incl. the eager render model with queued
+writes, collisions and the xitari hacks) in C++/CUDA, a build on the cluster (nvcc +
+the XLA FFI headers), and the per-instruction bit-exactness gates rewired to it.
