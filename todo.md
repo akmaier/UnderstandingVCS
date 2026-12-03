@@ -222,3 +222,45 @@ for seaquest, pong and pitfall. ~20 s per ROM incl. compile; one process.
   Commit `results_fasthard.md` (where the script writes it) and this checkbox; put the
   RAM-exact and pixel-exact counts in the commit message. Any divergence: record game,
   first frame, field in bug_fix_log.md; do not fix the eager engine.
+
+## 5. Exact difference propagation along the executed path (replaces the interior derivative)
+
+**Why.** Section 3.3 showed that the interior term misses dependencies through bit
+operations: the soft handlers have no value gradient through LSR/ASL/ROL/ROR and
+AND/ORA/EOR (`soft_step.py` l.1151, by design since P7c-c). Games decode the joystick with
+shifts and masks (seaquest: `$84 = (SWCHA >> 4) & $0F`), so ms_pacman, road_runner,
+robotank and seaquest get 0% joystick recall, and the would-be operands of the boundary
+pass (built from the same tangents) miss the branches behind the decode. Part of SOFT-STE's
+2-3% RAM recall has the same cause, not only branches and addresses.
+
+**Method.** For a unit step d in {+1, -1} of cause u, carry the exact integer change along
+the recorded path instead of a tangent: for every operation, Delta_out = op(x + Delta_x) -
+op(x) (mod 256, flags included; carries/borrows, BCD, shifts, masks, addresses exact),
+with the control path held to the recording (path-locked). Concretely a "shadow" replay
+per (u, d): 128 causes x 2 signs = 256 lanes of the recorded trace, the same cost as the
+current 128-tangent pass run per sign. Then:
+- interior: Delta_hat_d[o,u] = Delta along the locked path at the horizon frame;
+- decisions: a branch flips iff the hard flag on the shadow operands differs from the
+  recording; a computed address moves iff the shadow index/pointer differs (reads use the
+  shadow address exactly; stores to a moved address and JMP (ind) are decisions as now);
+- boundary: as in section 3, sum of (y_flip - y) over the decisions the step flips.
+This replaces the one-sided address differences and the tangent-based would-be operands.
+
+- [ ] **5.1 Implement** the shadow replay (jaxtari, `vmap` over 256 lanes of
+  `soft_system_replay`-style scan in which every handler computes hard integer results
+  from the shadow inputs while kind/bank/slices/io follow the recording; the recording
+  itself stays the hard path), emitting Delta_hat_{+1}, Delta_hat_{-1} at each horizon and
+  the per-decision flip masks for `flip_runs.jl`. Unit tests: `LDA $80; LSR; LSR; STA $81`
+  (Delta = floor change, not 0), `LDA $80; AND #$0F; STA $81`, `ADC` with carry-out,
+  `LDA $90,X` with X from a cause, and the section-3 branch tests; all must equal the
+  exact interventions.
+- [ ] **5.2 Score** on the 30 section-1 scenes (H = 1..64) and the 24 joystick scenes with
+  the existing interventions: report side by side SOFT-STE, interior (one-sided) +
+  boundary (section 3), shadow interior alone, shadow interior + boundary; per game; the
+  joystick per-game table (expect seaquest/ms_pacman/road_runner/robotank > 0); cost
+  (decision instances, flips, flip-run instructions vs oracle).
+- [ ] **5.3 Remaining misses:** classify the pairs that are still missed at H = 1 and 64
+  (nested flips, i.e. a second decision changes only after the first is flipped; +-16
+  causes; unsupported decision kinds) on a sample, with counts. This is the paper's
+  statement of what first order cannot see.
+  Commit code, small result files, the report, BOUNDARY.md update and the checkboxes.
