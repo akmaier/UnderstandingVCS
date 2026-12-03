@@ -768,12 +768,56 @@ For the eight joystick games, we also hold each direction throughout the horizon
 \subsection{Results}
 \label{sec:gradcal-results}
 
-\todo{Results of the RAM-horizon study (SOFT-STE, address relaxation, interior + boundary), the joystick causes, repeated contexts, remaining misses; written once todo.md section 5 is scored.}
+All $30$ scenes from $10$ games pass the validity gate of Section~\ref{sec:gradcal-setup}. True dependencies number $4{,}688$, $5{,}056$, $5{,}811$, and $7{,}190$ at $H=1,4,16,64$, respectively. Table~\ref{tab:gradcal} reports the endpoint horizons; Figure~\ref{fig:gradcal} shows the horizon dependence. SOFT-STE is the surrogate gradient. Address relaxation uses a softmax window over neighbouring cells for indexed reads, with $T=1$. One-sided interior + boundary combines a tangent-based interior with one-sided address differences and the boundary term. Exact differences + boundary is the full method of Section~\ref{sec:boundary}; exact differences alone omits the boundary term. SOFT-STE scores are identical for $\alpha\in\{3,10,30\}$, as predicted there.
+
+SOFT-STE has high precision but low recall. Exact differences + boundary raises recall from $3.0\%$ to $64.7\%$ at $H=1$, and from $1.9\%$ to $59.5\%$ at $H=64$. For intermediate horizons, score tuples give recall, precision, unit-exact, and sign agreement, in percent. At $H=4$, SOFT-STE gives $2.7/94.5/2.9/100.0$, address relaxation $5.2/91.9/2.9/75.5$, and exact differences alone $13.0/92.4/14.1/98.1$. The one-sided and full boundary methods give $45.4/84.7/22.4/88.7$ and $63.4/85.7/36.9/85.3$. At $H=16$, SOFT-STE gives $2.4/94.5/2.2/98.4$, address relaxation $4.6/93.7/2.2/73.8$, and exact differences alone $11.3/92.3/11.5/98.1$. The one-sided and full boundary methods give $45.6/83.7/20.5/85.7$ and $63.2/84.9/32.7/84.7$.
+
+Address relaxation increases recall but leaves unit-exact unchanged at every horizon. Its sign agreement is lower than SOFT-STE's. Exact differences alone improve recall and unit-exact. Boundary terms increase recall further, and exact differences improve unit-exact over the one-sided interior. SOFT-STE's high sign agreement applies only where both predicted and exact effects are nonzero.
+
+At $H=64$, recall increases from SOFT-STE to exact differences + boundary in every game. The changes are $3.9\%\to31.8\%$ in Breakout and $4.9\%\to76.2\%$ in Elevator Action. Freeway changes from $1.0\%$ to $56.6\%$, and Montezuma's Revenge from $0.3\%$ to $39.8\%$. Ms.~Pac-Man changes from $1.3\%$ to $69.3\%$, and Pong from $2.9\%$ to $61.7\%$. Road Runner changes from $2.2\%$ to $70.7\%$, and Robotank from $0.9\%$ to $53.5\%$. Seaquest changes from $0.4\%$ to $57.8\%$, and Space Invaders from $4.5\%$ to $53.3\%$. For exact differences + boundary, unit-exact ranges from $9.7\%$ in Ms.~Pac-Man to $67.7\%$ in Pong.
+
+For exact differences + boundary, we trace every missed pair exactly on the hard machine for $8$ sampled causes per scene. At $H=1$, the $862$ misses comprise $64.8\%$ responding only to $\pm16$, $23.4\%$ requiring nested flips, and $11.7\%$ with an I/O read deciding first. At $H=64$, the $1{,}582$ misses comprise $52.5\%$, $35.0\%$, and $11.2\%$ in these categories, plus $1.3\%$ from unsupported decision kinds. None remain unexplained. The $\pm16$-only misses lie outside unit-step sensitivity. Nested flips require a second decision that changes only after the first flip. Precision falls from about $92\%$ at $H=1$ to about $83$--$85\%$ at longer horizons. First-order flips combine with propagated value changes that later interact.
+
+Disassembly checks identify flipped decisions carrying exactly predicted dependencies. Pong's \texttt{\$F19B: TAY; JMP (\$00A1)} jumps through a RAM pointer and carries $174$ pairs. Freeway's branch at \texttt{\$F441}, \texttt{LDA \$E6; BNE}, carries $131$. Space Invaders' branch at \texttt{\$F524}, \texttt{LDA \$CA; LSR A; BCC}, carries $85$. Elevator Action's branch at \texttt{\$D10D} carries $192$.
+
+The joystick test covers $8$ games and $24$ scenes. A pair is a true effect when holding its direction instead of NOOP changes its RAM cell. There are $278$ changed pairs at $H=1$ and $689$ at $H=64$. Recall/precision scores, in percent, for SOFT-STE-style interior are $12.9/100$ and $3.5/100$, respectively. The one-sided variant gives $20.1/100$ and $10.4/97.3$. Exact differences + boundary gives $88.5/80.4$ and $55.7/67.8$. In Ms.~Pac-Man, Road Runner, Robotank, and Seaquest, earlier methods have $0\%$ recall at $H=64$ because shifts and masks decode the joystick port. The recalls for exact differences + boundary are $43.9\%$, $44.1\%$, $71.8\%$, and $72.2\%$, respectively. The Space Invaders cannon $x$ position is predicted exactly at $H\le16$ in all three scenes, including $+4$ after $16$ frames of RIGHT. At $H=64$, LEFT is predicted as $-32$ against an exact $-17$. The cannon stops at the left wall, a nested decision.
+
+A separate Space Invaders probe uses $71$ scenes, at frames $100$ to $3600$ every $50$, with ALE-style resets on game over. Each direction is held for $8$ frames against NOOP. The bilinear sampler of Figure~\ref{fig:xai} predicts RIGHT positive, LEFT negative, and UP/DOWN zero in every scene. Hard execution agrees in $36$ scenes, with $0.5$ px per frame and only cannon pixels changing. In $31$ scenes, respawn or wave changes temporarily disable control; RIGHT moves the cannon after $10$ to $189$ frames. In $4$ scenes, the left wall blocks LEFT. UP and DOWN never change anything. The sampler's sign is never wrong when the cannon moves, but its support is wrong in $35$ of $71$ scenes. It differentiates the position map, while game code determines whether the joystick is read.
+
+\todo{repeated contexts: results being updated}
+
+The cost study records $10{,}052{,}926$ instructions and $3{,}136{,}308$ decision instances over $30$ scenes. Exact differences + boundary flips $255{,}636$ instances. Their hard rollouts execute $4.42\times10^{10}$ instructions, $8.6$ times the oracle's $5.15\times10^9$ instructions for $4$ interventions on each of $128$ cells per scene. The one-sided variant flips $168{,}067$ instances. Its hard rollouts require $5.4$ times the oracle's instruction count. The exact-difference pass uses $256$ lanes per scene and took $843$ s in total. The one-sided variant's $128$-tangent forward-mode pass took $14{,}151$ s. These times cover the interior passes. The boundary term is not cheaper than interventions at these horizons. Its value is decomposing each predicted effect into an interior part and named decisions. Its rollouts are independent and batchable \todo{GPU throughput of the batched hard machine}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{RAM effects scored against exact interventions over $30$ scenes from $10$ games. All scores are percentages. Unit-exact requires correct effects for both unit changes. Sign agreement is restricted to pairs with nonzero predicted and exact effects for $d=+1$.}
+\label{tab:gradcal}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Recall & Precision & Unit-exact & Sign \\
+\midrule
+\multicolumn{5}{l}{$H=1$} \\
+SOFT-STE                      &  3.0 & 92.7 &  3.8 & 99.2 \\
+address relaxation            &  6.3 & 90.0 &  3.8 & 75.5 \\
+exact differences alone       & 14.2 & 92.2 & 17.2 & 99.3 \\
+one-sided interior + boundary & 45.5 & 91.9 & 38.9 & 95.0 \\
+exact differences + boundary  & 64.7 & 92.4 & 54.9 & 91.7 \\
+\midrule
+\multicolumn{5}{l}{$H=64$} \\
+SOFT-STE                      &  1.9 & 91.5 &  1.6 & 97.5 \\
+address relaxation            &  4.0 & 92.6 &  1.6 & 74.3 \\
+exact differences alone       & 10.0 & 92.7 &  9.7 & 97.3 \\
+one-sided interior + boundary & 43.4 & 83.7 & 16.1 & 77.4 \\
+exact differences + boundary  & 59.5 & 83.1 & 26.1 & 77.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/p1_gradcal.pdf}
-\caption{\todo{Caption; figure to be regenerated with the boundary-term method.}}
+\caption{(a) Recall, (b) precision and (c) unit-exact agreement of predicted RAM effects against exact interventions across horizons $H\in\{1,4,16,64\}$ for SOFT-STE, one-sided interior + boundary, and exact differences + boundary; (d) recall per game at $H=64$. Scores pool $30$ scenes from $10$ games, all passing the validity gate. Exact differences + boundary improves recall and unit-exact agreement over SOFT-STE; its precision declines at longer horizons. Sign agreement and address relaxation are reported in Table~\ref{tab:gradcal}.}
 \label{fig:gradcal}
 \end{figure}
 
