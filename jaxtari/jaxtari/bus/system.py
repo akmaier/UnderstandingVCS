@@ -357,7 +357,7 @@ def _bus_peek(bus: Bus, addr: int):
             # incrementing cycles BEFORE the bus op).
             effective_cc = int(bus.tia.color_clock) + new_pending * 3
             new_tia = _tia_catch_up_collisions(bus.tia, effective_cc)
-        raw = tia_peek(new_tia, addr_masked)
+        raw = tia_peek(new_tia, addr_masked, new_pending)   # dump-pot sees the exact cycle
         mask = _TIA_PEEK_DRIVEN_MASK[addr_masked & 0x0F]
         noise = bus.data_bus_state & _TIA_NOISE_MASK
         value = ((raw & mask) | noise) & 0xFF
@@ -415,7 +415,7 @@ def _bus_poke(bus: Bus, addr: int, value: int) -> Bus:
         beam_cc = int(bus.tia.color_clock) + new_pending * 3
         beam_sc = int(bus.tia.scanline_cycle) + new_pending
         return bus._replace(
-            tia=tia_poke(bus.tia, addr_masked, value8, beam_cc, beam_sc),
+            tia=tia_poke(bus.tia, addr_masked, value8, beam_cc, beam_sc, new_pending),
             data_bus_state=value8,
             pending_tia_cycles=new_pending,
         )

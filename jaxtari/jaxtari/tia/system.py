@@ -534,8 +534,11 @@ def initial_tia_state() -> TIAState:
 # Register access
 # --------------------------------------------------------------------------- #
 
-def tia_peek(tia: TIAState, addr: int) -> int:
-    """Read a TIA register.
+def tia_peek(tia: TIAState, addr: int, extra_cpu_cycles: int = 0) -> int:
+    """Read a TIA register. `extra_cpu_cycles` = the cycles consumed in the current
+    instruction up to and including this bus op (the bus's pending_tia_cycles); the
+    dump-pot check compares against total_cycles + extra_cpu_cycles, xitari's
+    `mySystem->cycles()` (jutari Task #98, mirrored here).
 
     Reg ranges (the TIA decodes only A0-A3 for reads):
       0..7  → collision latches (\$30-\$37), set by `render_scanline`.
@@ -571,7 +574,11 @@ def tia_peek(tia: TIAState, addr: int) -> int:
             #   D7 = 1 iff cycles > dump_disabled_cycle + needed.
             r       = int(tia.paddle_resistance[i])
             needed  = int(1.6 * r * 0.01e-6 * 1.19e6)
-            charged = int(tia.total_cycles) > (int(tia.dump_disabled_cycle) + needed)
+            # Exact cycle at the read (see the docstring). With the instruction-start
+            # count the crossing near an INPT poll was seen one ~2-scanline poll late:
+            # pong f457 RAM $84/$BC off by 2/1 for five frames.
+            now     = int(tia.total_cycles) + int(extra_cpu_cycles)
+            charged = now > (int(tia.dump_disabled_cycle) + needed)
             return 0x80 if charged else 0
         return int(tia.inpt[i])
     if reg < 14:
@@ -873,7 +880,8 @@ def _hmove_motion(scanline_cycle: int, hm: int) -> int:
 
 
 def tia_poke(tia: TIAState, addr: int, value: int,
-             beam_cc: int | None = None, beam_sc: int | None = None) -> TIAState:
+             beam_cc: int | None = None, beam_sc: int | None = None,
+             extra_cpu_cycles: int = 0) -> TIAState:
     """Write a TIA register. Stores the byte and applies side-effects:
     WSYNC stall (P3a), player position reset / horizontal motion (P3c).
     Missile + ball, collisions, VSYNC, etc. land in later P3 sub-phases.
@@ -1158,9 +1166,12 @@ def tia_poke(tia: TIAState, addr: int, value: int,
         new_dump = (value & 0x80) != 0
         if tia.dump_enabled and not new_dump:
             # Falling edge — cap starts charging now.
+            # Exact cycle of this poke (total_cycles + the cycles of the current
+            # instruction so far), the same domain as the INPT read in `tia_peek`;
+            # threading only one side moves the paddle the other way (pong f183).
             new_tia = new_tia._replace(
                 dump_enabled=False,
-                dump_disabled_cycle=int(new_tia.total_cycles),
+                dump_disabled_cycle=int(new_tia.total_cycles) + int(extra_cpu_cycles),
             )
         elif new_dump and not tia.dump_enabled:
             # Rising edge — cap grounded.

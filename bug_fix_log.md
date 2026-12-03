@@ -105,17 +105,29 @@ measured before/after, and any conformance (PXC) numbers that moved.
 - **Gotcha**: in Julia, `x == @__FILE__ && f()` parses `@__FILE__ && f()` as the macro's argument.
   Write `(@__FILE__)`.
 
-### 🐛 jaxtari pong RAM off by 1 at env step 460 (new, not fixed) — found by the P1 rep30 validity gate — 2026-12-02
-- **Symptom**: `analyze.py --root results/p1_gradcal/rep30` reports `pong_f460` as invalid. Its RAM at f*=460
-  has $B3 = $BC = 175 in the jaxtari recording (`record_scene.py`, eager `console_step`). Jutari
-  (`intervene.jl`) has 174, and xitari has 174 too (`tools/trace_dump --rom pong.bin --actions
-  breakout_random_actions.txt`, line 460). All other cells match.
-- **Scope**: jaxtari's RAM equals xitari's exactly at f*=440 and f*=480, so the divergence does not
-  persist through 480. It sits at the frame of #98 (jutari: ball drawn 2 scanlines low at f459-460, RAM
-  bit-exact), so it is probably the same beam-timing edge reaching RAM in jaxtari. Not investigated
-  further; the scene is excluded from the study (299 of 300 scored).
-- **Next step for whoever picks it up**: RAM-first (CLAUDE.md), jaxtari vs xitari RAM per frame for
-  frames 455-465 of pong under this action stream, then a bus trace of frame 459/460.
+### ✅ jaxtari pong paddle read 1 poll late (frames 457-461) — FIXED by mirroring jutari Task #98 — 2026-12-03
+- **Symptom**: `analyze.py --root results/p1_gradcal/rep30` reported `pong_f460` invalid: jaxtari RAM
+  $B3 = $BC = 175 at f*=460, jutari and xitari 174. Per-frame RAM vs xitari (`tools/jaxtari_dump.py` vs
+  `tools/trace_dump`, `breakout_random_actions.txt`, 470 frames): only frames 457-461 differ, first at
+  457 with $84 176 vs 174 and $BC 164 vs 163. $84 is the scanline at which pong's INPT1 paddle poll
+  trips.
+- **Root cause**: the dump-pot (paddle capacitor) check compared the cycle at instruction START, not the
+  exact cycle of the bus op. Jutari fixed this under Task #98 (`TIA.jl` tia_peek + the VBLANK stamp);
+  it was never mirrored into jaxtari. Near a threshold crossing the ROM, which polls every ~2 scanlines,
+  saw the flip one poll late.
+- **Fix** (`jaxtari/tia/system.py`, `jaxtari/bus/system.py`): `tia_peek(..., extra_cpu_cycles)` and
+  `tia_poke(..., extra_cpu_cycles)`. The bus passes `new_pending` (this instruction's cycles including
+  this op; jutari increments pending before the op too). Both the INPT read AND the VBLANK release stamp
+  (`dump_disabled_cycle`) use `total_cycles + extra_cpu_cycles`.
+- **Trap (hit and fixed here, as jutari's comment warns)**: threading only the read side fixes 457-461
+  but breaks 183-189, 225-229 and 409-413 the other way ($84 100 vs 102), because both ends of the
+  comparison must be in the same cycle domain.
+- **Gates**: pong RAM == xitari on all 465 frames (was 5 frames off). Paddle / TIA / collisions / pong
+  tests + PXC2 (jaxtari == jutari): 83 passed. PXC-S screen conformance: 12/12 passed. The existing gates
+  (RAM sweep 30 frames, PXC-S) never reach frame 183, which is why this survived.
+- **Open, not touched**: the FASTHARD engine (`jaxtari/fast/tia_timing.py:117-121`, first-laptop work)
+  copies the old instruction-start rule. It will now differ from the eager engine on pong after ~frame
+  183. Its gates run 60 env steps, so they will not show it.
 
 ### 📊 P1 boundary-term gradients (todo.md 3): section-1 scores, spot checks, tooling gotchas — 2026-12-02
 - **Result** (30 scenes, 10 games, `results/p1_gradcal/boundary_report.txt`): recall of the +-1
