@@ -491,8 +491,14 @@ function _step_inner!(state::CPUState, memory)
             # Relaxed branch (companion to the SOFT study): PC = rounded
             # sigmoid-blended target, g = σ(α·z). Large α ⇒ equals the hard
             # branch; smaller α ⇒ the blend rounds across a boundary and control
-            # flow diverges. Cycle-2 operand peek kept; page-cross dummy/exact
-            # cycle bookkeeping is approximated (the relaxed run is diverged).
+            # flow diverges. The bus reads and cycles follow the hard branch for
+            # the PC actually reached: cycle-2 operand peek always; if the PC
+            # moved away from PC+2, the cycle-3 prefetch dummy, the wrong-page
+            # dummy on a page cross, and 1 (+1 page) extra cycles. So a relaxed
+            # branch that lands on the hard target is bus- and cycle-exact.
+            # (Before 2026-12-03 the dummies and the page-cross cycle were
+            # skipped, which shifted TIA timing: Space Invaders diverged at
+            # frame 2365 for every T, see bug_fix_log.)
             off = Int(_peek(memory, UInt16((Int(state.PC) + 1) & 0xFFFF)))
             off >= 0x80 && (off -= 0x100)
             pc_nt = (Int(state.PC) + 2) & 0xFFFF
@@ -500,8 +506,17 @@ function _step_inner!(state::CPUState, memory)
             fb = flag_set ? 1.0 : 0.0
             z  = (take_when_set ? 1.0 : -1.0) * (2.0 * fb - 1.0)
             g  = 1.0 / (1.0 + exp(-_cpu_relax_alpha[] * z))
-            state.PC = UInt16(round(Int, (1.0 - g) * pc_nt + g * pc_tk) & 0xFFFF)
-            extra_cycles += take ? 1 : 0
+            new_pc = round(Int, (1.0 - g) * pc_nt + g * pc_tk) & 0xFFFF
+            if new_pc != pc_nt
+                pc_plus_2 = UInt16(pc_nt)
+                _peek(memory, pc_plus_2)                # prefetch dummy
+                page = (pc_nt & 0xFF00) != (new_pc & 0xFF00)
+                if page
+                    _peek(memory, UInt16((pc_nt & 0xFF00) | (new_pc & 0xFF)))  # wrong-page dummy
+                end
+                extra_cycles += 1 + (page ? 1 : 0)
+            end
+            state.PC = UInt16(new_pc)
         elseif take
             target, page = resolve(mode, state, memory)
             # Task #50: real NMOS 6502 branch-taken has a "wasted

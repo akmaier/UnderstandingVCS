@@ -14,6 +14,25 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### ✅ jutari relaxed-CPU hook: relaxed branch skipped the dummy reads and the page-cross cycle — 2026-12-03
+- **Symptom**: the manuscript's "delayed divergence" claim (Space Invaders, alpha=20: first
+  divergent frame 2365 at every T <= 0.1444) put a divergence inside Proposition 1's sufficient
+  region. Re-running `tools/relaxation_study/long_scan.jl` reproduced 2365 for T = 0.138 ...
+  0.1444, i.e. independent of T, so not a rounding crossing.
+- **Root cause**: `M6502.jl` relaxed branch (`_cpu_relax_on[]`, the default-off hook used by
+  long_scan / dump_divergence_frames / scan_* scripts) set the rounded PC but skipped the hard
+  branch's cycle-3 prefetch dummy and the wrong-page dummy, and added +1 cycle when taken but
+  never the page-cross +1. TIA timing drifted until frame 2365.
+- **Fix**: after rounding, follow the hard bookkeeping for the PC actually reached (if it moved
+  from PC+2: prefetch dummy, wrong-page dummy on a page cross, 1 (+1 page) cycles). A relaxed
+  branch that lands on the hard target is now bus- and cycle-exact.
+- **Verified**: jutari Pkg.test 2,344/2,344. long_scan (alpha=20, 3,000 frames): no divergence
+  for T in {0.138 ... 0.1442} and T=0.1443; T=0.1444 -> 2950 (a genuine late RAM-read
+  divergence), 0.1446 -> 194, 0.1448 -> 1. FULL (6, 0.14): identical on all 3,000 frames;
+  LEAKY (5.5, 0.145): differs from frame 1. The 60-s divergence figure was regenerated
+  (dump_divergence_frames.jl + make_divergence_video.py --still 900; panels now labelled
+  FULL/LEAKY). Not affected: the FULL exactness table (soft-step relaxation path, not this hook).
+
 ### ✅ STE join exact in floating point: hard + (soft - sg(soft)) — 2026-12-03
 - **Symptom** (found by the manuscript read-through, not by a failing run): both ports joined
   soft and hard values as `soft + sg(hard - soft)`. Algebraically that is `hard`, but not in

@@ -43,6 +43,9 @@ def main():
     ap.add_argument("--fps", type=int, default=20)
     ap.add_argument("--label", default="alpha=5.5, T=0.15")
     ap.add_argument("--out", default=os.path.join(OUT, "divergence_si.mp4"))
+    ap.add_argument("--still", type=int, default=None,
+                    help="write only this frame (0-based) as an image to --still-out")
+    ap.add_argument("--still-out", default=os.path.join(OUT, "fig_divergence_frame.pdf"))
     args = ap.parse_args()
 
     # Manifest: one relaxed stream per line "soft<i> alpha T".
@@ -63,12 +66,28 @@ def main():
     # Panels: HARD | SOFT-STE (both = exact, Theorem 1) | one SOFT per setting.
     panels = np.concatenate([rgb[0], rgb[0]] + rgb[1:], axis=2)
     h, w4 = panels.shape[1], panels.shape[2]
-    labels = ["HARD", "SOFT-STE"] + [f"SOFT a={a:g} T={t:g}" for _, a, t in softs]
+    def _mode(a, t):            # names of the paper's execution modes (Table "modes")
+        return {(6.0, 0.14): "FULL", (5.5, 0.145): "LEAKY"}.get((a, t), "RELAXED")
+    labels = ["HARD", "SOFT-STE"] + [f"{_mode(a, t)} a={a:g} T={t:g}" for _, a, t in softs]
     band = _header(w4, labels)
     band = np.broadcast_to(band, (n, band.shape[0], w4, 3))
     frames = np.concatenate([band, panels], axis=1)               # (n, band+h, 4w, 3)
     frames = frames.repeat(SCALE, axis=1).repeat(SCALE, axis=2)
     H, W = frames.shape[1], frames.shape[2]
+    if args.still is not None:
+        img = np.ascontiguousarray(frames[args.still], np.uint8)
+        if args.still_out.endswith(".pdf"):          # vector container, lossless pixels
+            import matplotlib
+            matplotlib.use("Agg")
+            import matplotlib.pyplot as plt
+            fig = plt.figure(figsize=(img.shape[1] / 300, img.shape[0] / 300), dpi=300)
+            fig.figimage(img, resize=False)
+            fig.savefig(args.still_out, dpi=300)
+            plt.close(fig)
+        else:
+            Image.fromarray(img).save(args.still_out)
+        print(f"wrote {args.still_out} (frame {args.still} of {n})")
+        return
 
     cmd = ["ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
            "-s", f"{W}x{H}", "-r", str(args.fps), "-i", "-",
