@@ -29,6 +29,7 @@ Ground Truth for Explainable AI}
 \def\year{YYYY}
 \def\openreview{\url{https://openreview.net/forum?id=XXXX}}
 
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \begin{document}
 
 \maketitle
@@ -567,16 +568,58 @@ indices are provably zero. \emph{Event} comprises
 collision latches and lost lives, also with zero
 naive gradients. \emph{Score} records game scores.
 
-For a method $M$, faithfulness $F\in[0,1]$
-measures correlation-based agreement between its
-per-cause attribution $a_M(u)$ and the exact
-intervention magnitude $|\Delta y(u;v)|$:
-$F=1$ denotes exact agreement, $F=0$ chance.
-Naive gradients, STE surrogates, samplers, and
-fully relaxed gradients are \emph{methods under test},
-never the reference. Exact forward equivalence
-does not establish their faithfulness; comparison
-with interventions does.
+Every method is scored by comparing its predicted effects with the exact interventions in Eq.~\ref{eq:intervention}. Naive gradients, SOFT-STE surrogates, the bilinear sprite sampler, relaxed gradients, and the boundary-term method of Section~\ref{sec:boundary} are methods under test, never the reference. For a cause $u$ and an output $o$, each method makes testable claims about whether $u$ affects $o$ at all, the sign of that effect, and its exact size for a unit change. These claims are assessed through support, sign agreement, and exact agreement for unit changes. Ranking established attribution methods is left to companion work.
+
+
+\section{Differentiating Through Discrete Decisions}
+\label{sec:boundary}
+
+SOFT-STE preserves hard forward execution, as stated in Theorem~\ref{thm:exact}. Its gradient remains a surrogate, as stated in Corollary~\ref{cor:ste}. Sparse dependencies arise at discrete operations where the hard program is piecewise constant in its inputs. At a branch, the next program counter (PC) is a step function of the compared value. Its derivative is zero almost everywhere under the piecewise constant extension to real inputs. SOFT-STE assigns the PC a surrogate gradient through a sigmoid gate with sharpness $\alpha$. The next instruction is nevertheless fetched at the hard PC. The PC gradient therefore reaches neither a register nor a RAM value through instruction selection. Changing $\alpha$ consequently has no effect on RAM-to-RAM gradients in this implementation.
+
+Computed addresses create another blind spot. In indexed and indirect addressing modes, an integer address selects the cell to read. Plain SOFT-STE treats this address as hard. It can propagate a value gradient through the selected cell, but it does not differentiate the selection. A dependency carried by a change of address is therefore absent.
+
+Bit operations also block value gradients. Shifts, rotates, and \texttt{AND}, \texttt{ORA}, and \texttt{EOR} are evaluated on integers inside the soft handlers. Their value gradients are zero by design. Games use exactly these operations to decode the joystick port. A causal effect of joystick input can therefore be present in hard execution while remaining invisible to the surrogate.
+
+This behavior resembles max-pooling. Max-pooling routes a gradient to the winning input and gives no gradient to the discrete choice of winner. SOFT-STE similarly routes gradients along the executed path without differentiating path selection. This explains how high precision can coexist with low recall. Retained paths can identify real dependencies, while dependencies carried by changed decisions are missed.
+
+Following both branch futures creates an explicit execution tree that doubles its paths at every branch. A frame with hundreds of branches thus produces exponential growth. Using blended successor states as the forward machine state would also break forward exactness. Retaining a hard forward state through an STE avoids that change, but does not remove the cost of evaluating both futures.
+
+Differentiable rendering provides an analogy. Visibility changes introduce discontinuities that interior derivatives miss. Edge sampling adds the corresponding boundary contribution \cite{li2018edge}. We use an interior term and explicit changes of discrete decisions. This is a finite unit-effect construction for an integer program. It does not make the ordinary derivative of the hard map nonzero.
+
+For a cause $u$, a unit step $d\in\{-1,+1\}$, and an output $o$ at horizon $H$, define
+\begin{equation}
+\widehat{\Delta}_{d}[o,u]
+=
+I_{d}[o,u]
++
+\sum_{b\in\mathcal{B}(u,d)}
+\bigl(y^{(b)}_{o}-y_{o}\bigr).
+\label{eq:boundary-effect}
+\end{equation}
+Here $y$ is the recorded output, $I_d$ is the interior term, and $\mathcal{B}(u,d)$ contains the recorded decisions flipped by the perturbation. To obtain $y^{(b)}$, we restore the recorded hard state immediately before decision $b$, change only that decision, and run the hard machine to the same horizon. Subsequent execution follows the hard rules.
+
+The interior term propagates exact differences through the recorded trace. For every operation,
+\begin{equation}
+\Delta_{\mathrm{out}}
+=
+\operatorname{op}(x+\Delta_x)-\operatorname{op}(x).
+\label{eq:interior-difference}
+\end{equation}
+The operand tuple $x$ includes all state needed by the operation. Shadow operands are recomputed from earlier shadow results. Byte arithmetic wraps modulo $256$. Flags, carries, shifts, masks, and address calculations follow the exact machine semantics. Differences compare the resulting byte values in ordinary signed arithmetic. Control and other recorded decisions are held fixed. This is a path-locked evaluation. The initial shadow byte is $(x_u+d)\bmod256$; all other initial state is copied from the recording. The final shadow output $\widetilde y^{u,d}$ gives $I_d[o,u]=\widetilde y^{u,d}_o-y_o$. We use $2\times128$ shadow lanes, one for each RAM cause and sign. This has the same lane-wise computational cost as a $128$-tangent forward-mode pass run per sign, up to operation-specific constants.
+
+Each recorded decision rule is also evaluated on the shadow operands. A decision is flipped when its shadow outcome differs from the recording. This includes a branch whose tested flag changes, a store whose destination moves, an indirect jump through a moved pointer, and a bank switch triggered by a moved address. Indexed reads from moved addresses remain value changes on the same path and belong to $I_d$. For nonbinary decisions, $b$ includes the replacement outcome as well as the trace occurrence.
+
+The construction is first order in decision changes. Each rollout forces one decision. We do not recursively explore a nested flip that becomes detectable only after another flip. Later branches follow the hard continuation, but do not generate additional explicitly forced flip terms. If the unit intervention preserves all recorded decisions, exact difference propagation reproduces its effect:
+\begin{equation}
+I_d[o,u]
+=
+\Delta y_o\bigl(u;(x_u+d)\bmod256\bigr).
+\end{equation}
+This follows by applying the exact operation difference successively along the unchanged path. The boundary sum accounts for path changes through isolated hard continuations. This extends local sensitivity to integer programs through exact unit changes within a path and explicit contributions from path changes. The only approximation is the first-order composition of interior and decision effects. It omits interactions between changed decisions and between a changed decision and propagated value changes.
+
+A flipped decision also provides an explanation. Each dependency attributed to a boundary contribution names the ROM address of the responsible branch or instruction using the changed address or pointer. The trace occurrence and replacement outcome specify the claim. A disassembly can check the mechanism, and an exact intervention can check the predicted effect.
+
+One flipped run serves all causes that request the same replacement outcome at the same recorded decision. The number of such flips grows with the horizon. Their rollouts can therefore cost more than the full intervention oracle \todo{measured ratio of flip rollout time to full intervention time}. We execute them on the fast, multithreaded hard machine of \textsc{jutari} and, in batches, on a jit-compiled GPU implementation of the hard machine in \textsc{jaxtari} \todo{measured throughput for both engines and hardware used}. Both engines produce identical flip results \todo{number of matching flip results and total checks}. CuLE is a related GPU emulator design with one emulator per thread \cite{dalton2020cule}. It is not bit-exact against the reference used here.
 
 
 \section{Evaluation Methodology}
@@ -690,6 +733,49 @@ but the surrogate magnitude and joystick scale are not
 game dynamics. At the wall, LEFT causes no pixel changes
 despite the same nonzero sampler gradient. Exact
 interventions, not gradients, provide the reference.
+
+\section{Scoring Gradients Against Interventions}
+\label{sec:gradcal}
+
+\subsection{Scoring Gradients Against Interventions: Setup}
+\label{sec:gradcal-setup}
+
+We study ten games: Breakout, Elevator Action, Freeway, Montezuma's Revenge, Ms.~Pac-Man, Pong, Road Runner, Robotank, Seaquest, and Space Invaders. Scenes occur at frames $120$, $240$, and $360$ of the fixed action stream after the standard boot. Each scene is followed by NOOP frames. Causes and outputs are the $128$ RAM cells, excluding self-pairs $o=u$.
+
+For each cause, we apply
+\begin{equation}
+\operatorname{do}\!\left(\mathrm{RAM}[u]:=(x_u+\delta)\bmod256\right),
+\qquad \delta\in D=\{-16,-1,+1,+16\},
+\end{equation}
+and rerun the hard machine of \textsc{jutari}. Each intervention starts from the saved scene, with all other machine state unchanged. Its NOOP continuation is compared with the unperturbed continuation. The intervention value wraps modulo $256$. Output effects are ordinary signed differences of the resulting byte values. Outputs are measured after $H\in\{1,4,16,64\}$ frames. Methods are computed in \textsc{jaxtari} from a recording of the same trajectory. The unperturbed \textsc{jutari} run must equal the \textsc{jaxtari} recording at every frame. This agreement between two independent ports is a validity gate for scoring.
+
+Write $\Delta_\delta[o,u]$ for the exact effect from Eq.~\ref{eq:intervention} and $\widehat{\Delta}_d[o,u]$ for a predicted unit effect. A scalar gradient $g[o,u]$ predicts $d\,g[o,u]$. At each scene and horizon, define
+\begin{align}
+S &= \{(o,u):\exists\delta\in D,\ \Delta_\delta[o,u]\ne0\},\\
+G &= \{(o,u):\exists d\in\{-1,+1\},\
+                  \widehat{\Delta}_d[o,u]\ne0\}.
+\end{align}
+Thus $S$ records sensitivity to any tested intervention, whereas $G$ records predicted support. We score
+\begin{equation}
+\mathrm{recall}=\frac{|S\cap G|}{|S|},
+\qquad
+\mathrm{precision}=\frac{|S\cap G|}{|G|}.
+\end{equation}
+Unit-sensitive pairs change under at least one of the two unit interventions. The unit-exact score is the share of these pairs for which both predicted effects, for $+1$ and $-1$, equal their exact counterparts. Sign agreement is the fraction with matching signs for $d=+1$, restricted to pairs for which both the predicted and exact effects are nonzero. Empty denominators yield undefined scores.
+
+For the eight joystick games, we also hold each direction throughout the horizon instead of NOOP. Exact hard rollouts are compared with method predictions using the joystick bits read by the CPU as causes. A repeated-context analysis uses $30$ scenes per game, at frames $120$ to $700$ in steps of $20$, with $H\in\{1,4,16\}$. Within each game and horizon, observations are pooled per ordered RAM pair across scenes.
+
+\subsection{Results}
+\label{sec:gradcal-results}
+
+\todo{Results of the RAM-horizon study (SOFT-STE, address relaxation, interior + boundary), the joystick causes, repeated contexts, remaining misses; written once todo.md section 5 is scored.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/p1_gradcal.pdf}
+\caption{\todo{Caption; figure to be regenerated with the boundary-term method.}}
+\label{fig:gradcal}
+\end{figure}
 
 \section{Discussion}
 
