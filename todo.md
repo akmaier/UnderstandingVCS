@@ -264,3 +264,56 @@ This replaces the one-sided address differences and the tangent-based would-be o
   causes; unsupported decision kinds) on a sample, with counts. This is the paper's
   statement of what first order cannot see.
   Commit code, small result files, the report, BOUNDARY.md update and the checkboxes.
+
+## 6. Full-system single-kernel GPU engine (Pallas): rendering, collisions, frames, flips
+
+**Status.** `tools/fasthard/pallas_proto/cpu_kernel.py` runs CPU, RAM, 2K/4K ROM, RIOT and
+TIA *timing* for a block of lanes inside one Pallas/Triton kernel. It is bit-exact against
+the XLA FASTHARD engine on an RTX A6000 (pong, space_invaders, 8 lanes x 3,000 instr) and
+reaches 352M instr/s at B=65,536 (`jaxtari/FASTHARD.md` "Kernel reduction" sections 3-5).
+It does not render, so it cannot yet run full frames or the flip rollouts of the boundary
+method. Goal: a full-system kernel that produces, per lane and frame, RAM plus a screen
+hash (and optionally the framebuffer), bit-exact against the XLA engine, with the flip API
+of `jaxtari/jaxtari/fast/flip.py`. The paper states this as ongoing work.
+
+**Why rendering was left out, and the design to use.**
+- *Memory:* a frame is 312 x 160 bytes (~50 KB per lane); a block of 32 lanes would need
+  ~1.6 MB, but on-chip memory per block is ~100-200 KB. Keep the per-scanline renderer and
+  write each finished line straight to global memory (fb mode), or fold it into a per-line
+  hash (hash mode: RAM + screen hash is all the flip rollouts need).
+- *Renderer structure:* FASTHARD renders a scanline at its end, sorting the queued TIA
+  writes by activation colour clock (`argsort`) and looping over the segments between them
+  (`lax.while_loop`). Triton in Pallas has no sort and handles data-dependent loops poorly.
+  Replace the sort by fixed-size insertion into a small sorted queue (FASTHARD's limit is
+  48 writes per line; lines rarely have more than a few) and loop over a fixed maximum
+  number of segments with masking.
+- *Collisions:* reading a collision register mid-line needs collision bits up to the beam;
+  FASTHARD re-executes the instruction with a precomputed table. Compute collision bits for
+  the span [line start, beam) on demand with the same vectorised mask code as the line end.
+- Port `fast/tia.py` (register file, deferred writes, positions, HMOVE, NUSIZ, VDEL,
+  priorities, the per-game HMOVE-blank flag), `fast/inputs.py`, `fast/frame.py`
+  (run_until_frame with the 25,000-instruction budget and the buffer swap), all mappers
+  (`fast/cart.py`, stage 2) and the paddle dump-pot rule at the exact bus-op cycle (7e99d060).
+  Triton gotchas already found (FASTHARD.md section 3): power-of-two shapes, no `jnp.select`
+  (use nested `where`), no stack of more than 2 arrays, tables must be kernel inputs.
+
+- [ ] **6.1 Rendering + collisions + frame loop in the kernel**, first in interpret mode on
+  the CPU: per env step bit-exact against the XLA batched engine (`fast/batch.py`, fb and
+  hash modes) for the 12 games of `test_fast_stage3.py` over 60 env steps (RAM, framebuffer
+  or hash, frame counter), all mappers. Pin any divergence precisely; do not weaken tests.
+- [ ] **6.2 Flip API in the kernel** (decision codes of `flip_core.jl`): flip rollouts equal
+  `fast/flip.py` and `tools/p1_gradient_calibration/flip_runs.jl` (as in
+  `tools/fasthard/flip_vs_jutari.py`: seaquest + pong, all four decision kinds).
+- [ ] **6.3 GPU: exactness + throughput** on an RTX A6000 (Pallas/Triton needs Ampere or
+  newer; on the LME cluster only lme49). Extend `tools/cluster/fasthard_pallas.sbatch`:
+  exactness (6.1/6.2 checks compiled), then frames/s and instr/s for B = 1,024 ... 65,536,
+  hash and fb modes, and the flip workload of `tools/fasthard/jutari_flip_bench.jl`
+  (96 lanes x 40 frames; jutari: 665 frames/s on 1 M3 Pro thread, 1,929 on 12).
+  Submit with `--qos=miti --gres=gpu:rtxa6000:1`, at most 1-2 jobs of <= 1 h, never touch
+  other jobs; lme49 is often busy with another project, so jobs may queue for hours.
+- [ ] **6.4 Boundary rollouts on the GPU:** run the section-5 flip rollouts of the 30
+  section-1 scenes through the kernel and compare results and wall time with jutari
+  (`flip_runs.jl`); report the cost of interior + boundary relative to the oracle in wall
+  time, not only in instructions.
+  Load rules as above (one heavy process on a laptop). Commit after each step; results in
+  FASTHARD.md and `tools/fasthard/results/`.
