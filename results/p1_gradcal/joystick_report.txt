@@ -2,24 +2,32 @@ joystick -> RAM, (cell, direction) pairs pooled over scenes
 method                 H | changed  recall  precision  exact-value  sign | scenes with an effect
 interior               1 |     278    12.9%   100.0%      12.9%    100.0% | 21/24
 interior + boundary    1 |     278    20.1%   100.0%      20.1%    100.0% | 21/24
+shadow + boundary      1 |     278    88.5%    80.4%      83.8%     98.0% | 21/24
+shadow interior        1 |     278    46.0%    97.7%      42.4%     95.3% | 21/24
 interior               4 |     366     6.6%   100.0%       6.6%    100.0% | 20/24
 interior + boundary    4 |     366    19.1%   100.0%      14.8%    100.0% | 20/24
+shadow + boundary      4 |     366    79.8%    68.1%      62.6%     96.9% | 20/24
+shadow interior        4 |     366    33.6%    98.4%      31.4%     94.3% | 20/24
 interior              16 |     501     4.8%   100.0%       4.8%    100.0% | 21/24
 interior + boundary   16 |     501    16.0%   100.0%      12.2%     98.8% | 21/24
+shadow + boundary     16 |     501    70.5%    70.9%      48.7%     94.9% | 21/24
+shadow interior       16 |     501    29.7%   100.0%      26.1%     97.3% | 21/24
 interior              64 |     689     3.5%   100.0%       3.5%    100.0% | 22/24
 interior + boundary   64 |     689    10.4%    97.3%       7.1%    100.0% | 22/24
+shadow + boundary     64 |     689    55.7%    67.8%      21.9%     84.1% | 22/24
+shadow interior       64 |     689    22.1%    96.2%      12.5%     82.2% | 22/24
 
-per game, H=64: recall interior -> interior + boundary
-  elevator_action       54 changed    22.2% ->   92.6%
-  freeway               48 changed     0.0% ->    8.3%
-  montezuma_revenge     97 changed    12.4% ->   12.4%
-  ms_pacman             82 changed     0.0% ->    0.0%
-  road_runner          145 changed     0.0% ->    0.0%
-  robotank             206 changed     0.0% ->    0.0%
-  seaquest              36 changed     0.0% ->    0.0%
-  space_invaders        21 changed     0.0% ->   28.6%
+per game, H=64: recall interior -> interior + boundary -> shadow interior -> shadow + boundary
+  elevator_action       54 changed    22.2% ->   92.6% ->   22.2% ->   92.6%
+  freeway               48 changed     0.0% ->    8.3% ->   25.0% ->   58.3%
+  montezuma_revenge     97 changed    12.4% ->   12.4% ->   12.4% ->   26.8%
+  ms_pacman             82 changed     0.0% ->    0.0% ->    0.0% ->   43.9%
+  road_runner          145 changed     0.0% ->    0.0% ->    0.0% ->   44.1%
+  robotank             206 changed     0.0% ->    0.0% ->   50.5% ->   71.8%
+  seaquest              36 changed     0.0% ->    0.0% ->   33.3% ->   72.2%
+  space_invaders        21 changed     0.0% ->   28.6% ->    0.0% ->   28.6%
 
-Space Invaders cannon x (RAM $9C): exact / predicted change
+Space Invaders cannon x (RAM $9C): exact / predicted change (best method)
   f*=120 H= 1 LEFT :   +0 /   +0
   f*=120 H= 1 RIGHT:   +0 /   +0
   f*=120 H= 4 LEFT :   +0 /   +0

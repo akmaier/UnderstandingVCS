@@ -90,6 +90,21 @@ measured before/after, and any conformance (PXC) numbers that moved.
   hardware; irrelevant for the cart (zero page) but the fast CPU must not turn it into a peek.
 - **No sweep ROM uses F4, F6SC or F4SC**; those are tested only by the synthetic tests in
   jaxtari/tests/test_fast_stage2.py.
+### 📊 P1 exact difference propagation (todo.md 5): bit-op blind spot closed, misses classified — 2026-12-03
+- **Method** (`jaxtari/jaxtari/diff/shadow.py`, BOUNDARY.md): 256 lanes (RAM cell +-1) of exact integer
+  state replayed along the recorded path (opcode, bank, SP, I/O values locked), reusing the FASTHARD ALU.
+  The base lane matched the recording (RAM + A/X/Y/P after every frame) on all 30 + 24 scenes.
+- **Section-1 scenes, recall at H=1 / 64**: 45.5% / 43.4% (section 3) -> 64.7% / 59.5%. Precision is
+  92% / 83% either way. Unit-exact 38.9% / 16.1% -> 54.9% / 26.1%. The interior alone: 6.1% -> 14.2% at H=1.
+- **Joystick at H=1 / 64**: 20.1% / 10.4% -> 88.5% / 55.7%, precision 100% / 97% -> 80% / 68%. ms_pacman,
+  road_runner, robotank and seaquest go from 0% to 44-72% at H=64.
+- **Cost**: 255,636 flipped decisions; flip runs are 8.6x the oracle's instructions (section 3: 5.4x).
+- **Misses** (8 causes per scene, exact interventions traced in jutari, `misses.py`): at H=1 / 64, 65% / 52%
+  are changed only by +-16, 23% / 35% are nested (the first divergence is a flipped decision), 12% / 11%
+  have a TIA / RIOT read change first, 0% / 1% are unsupported decisions, and **0 are unexplained**.
+- **Gotcha**: in Julia, `x == @__FILE__ && f()` parses `@__FILE__ && f()` as the macro's argument.
+  Write `(@__FILE__)`.
+
 ### 🐛 jaxtari pong RAM off by 1 at env step 460 (new, not fixed) — found by the P1 rep30 validity gate — 2026-12-02
 - **Symptom**: `analyze.py --root results/p1_gradcal/rep30` reports `pong_f460` as invalid. Its RAM at f*=460
   has $B3 = $BC = 175 in the jaxtari recording (`record_scene.py`, eager `console_step`). Jutari

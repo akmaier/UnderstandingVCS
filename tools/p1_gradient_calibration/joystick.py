@@ -61,6 +61,12 @@ def main(argv=None) -> int:
         base, ram, vis = load_joy(B / f"{stem}_joy.bin")
         if not (np.array_equal(fb, z["ram_frames"]) and np.array_equal(base, z["ram_frames"])):
             raise SystemExit(f"{stem}: jutari NOOP RAM != jaxtari recording")
+        sf = B / f"{stem}_sjpass.npz"
+        sz = np.load(sf) if sf.exists() and (B / f"{stem}_sjflips.bin").exists() else None
+        if sz is not None:
+            sb, sr, _ = load_flips(B / f"{stem}_sjflips.bin")
+            if not np.array_equal(sb, z["ram_frames"]):
+                raise SystemExit(f"{stem}: jutari NOOP RAM != jaxtari recording (shadow flips)")
         for hi, H in enumerate(z["horizons"]):
             H = int(H)
             exact = signed(ram[:, H - 1, :].astype(np.int64) - base[H - 1][None, :])   # j, o
@@ -68,7 +74,14 @@ def main(argv=None) -> int:
             total = interior.copy()
             for k, j in z["pairs"]:
                 total[j] += signed(fr[k, H - 1].astype(np.int64) - fb[H - 1])
-            for name, P in (("interior", interior), ("interior + boundary", total)):
+            methods = [("interior", interior), ("interior + boundary", total)]
+            if sz is not None:
+                s_int = sz["D"][list(sz["horizons"]).index(H)].T.astype(np.float64)     # j, o
+                s_tot = s_int.copy()
+                for k, j, _ in sz["pairs"]:
+                    s_tot[j] += signed(sr[k, H - 1].astype(np.int64) - sb[H - 1])
+                methods += [("shadow interior", s_int), ("shadow + boundary", s_tot)]
+            for name, P in methods:
                 Pr = signed(np.round(P))
                 S, G = exact != 0, Pr != 0
                 rows.append(dict(game=game, fstar=int(fstar), H=H, method=name,
@@ -93,19 +106,22 @@ def main(argv=None) -> int:
         print(f"{name:20s} {H:3d} | {s['S']:7d}  {pct(s['SG'], s['S'])}  {pct(s['SG'], s['G'])}    "
               f"{pct(s['exact'], s['S'])}   {pct(s['sign'], s['SG'])} | {s['live']}/{s['n']}")
     Hs = max(r["H"] for r in rows)
-    print(f"\nper game, H={Hs}: recall interior -> interior + boundary")
+    names = [m for m in ("interior", "interior + boundary", "shadow interior", "shadow + boundary")
+             if any(r["method"] == m for r in rows)]
+    print(f"\nper game, H={Hs}: recall " + " -> ".join(names))
     pg = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
     for r in rows:
         if r["H"] == Hs:
             for f in ("S", "SG"):
                 pg[r["game"]][r["method"]][f] += r[f]
     for g in sorted(pg):
-        i, b = pg[g]["interior"], pg[g]["interior + boundary"]
-        print(f"  {g:18s} {i['S']:5d} changed  {pct(i['SG'], i['S'])} -> {pct(b['SG'], b['S'])}")
+        a = [pg[g][m] for m in names]
+        print(f"  {g:18s} {a[0]['S']:5d} changed  " + " -> ".join(pct(x['SG'], x['S']) for x in a))
     if si:
-        print("\nSpace Invaders cannon x (RAM $9C): exact / predicted change")
+        print("\nSpace Invaders cannon x (RAM $9C): exact / predicted change (best method)")
         for r in si:
-            if r["method"] == "interior + boundary":
+            if r["method"] == ("shadow + boundary" if any(x["method"] == "shadow + boundary" for x in si)
+                               else "interior + boundary"):
                 print(f"  f*={r['fstar']} H={r['H']:2d} {r['dir']:5s}: {r['exact']:+4d} / {r['pred']:+4d}")
     return 0
 

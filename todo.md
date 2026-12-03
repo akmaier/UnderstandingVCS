@@ -246,7 +246,7 @@ current 128-tangent pass run per sign. Then:
 - boundary: as in section 3, sum of (y_flip - y) over the decisions the step flips.
 This replaces the one-sided address differences and the tangent-based would-be operands.
 
-- [ ] **5.1 Implement** the shadow replay (jaxtari, `vmap` over 256 lanes of
+- [x] **5.1 Implement** (Andreas-iMac-8: `jaxtari/diff/shadow.py`, 20/20 tests) the shadow replay (jaxtari, `vmap` over 256 lanes of
   `soft_system_replay`-style scan in which every handler computes hard integer results
   from the shadow inputs while kind/bank/slices/io follow the recording; the recording
   itself stays the hard path), emitting Delta_hat_{+1}, Delta_hat_{-1} at each horizon and
@@ -254,12 +254,12 @@ This replaces the one-sided address differences and the tangent-based would-be o
   (Delta = floor change, not 0), `LDA $80; AND #$0F; STA $81`, `ADC` with carry-out,
   `LDA $90,X` with X from a cause, and the section-3 branch tests; all must equal the
   exact interventions.
-- [ ] **5.2 Score** on the 30 section-1 scenes (H = 1..64) and the 24 joystick scenes with
+- [x] **5.2 Score** (30/30 + 24/24 scenes, `boundary_report.txt`, `joystick_report.txt`) on the 30 section-1 scenes (H = 1..64) and the 24 joystick scenes with
   the existing interventions: report side by side SOFT-STE, interior (one-sided) +
   boundary (section 3), shadow interior alone, shadow interior + boundary; per game; the
   joystick per-game table (expect seaquest/ms_pacman/road_runner/robotank > 0); cost
   (decision instances, flips, flip-run instructions vs oracle).
-- [ ] **5.3 Remaining misses:** classify the pairs that are still missed at H = 1 and 64
+- [x] **5.3 Remaining misses** (`misses.py`, `miss_trace.jl`, 8 causes per scene; 0 unexplained): classify the pairs that are still missed at H = 1 and 64
   (nested flips, i.e. a second decision changes only after the first is flipped; +-16
   causes; unsupported decision kinds) on a sample, with counts. This is the paper's
   statement of what first order cannot see.

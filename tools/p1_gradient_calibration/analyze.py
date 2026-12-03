@@ -110,7 +110,8 @@ def score_pm(Dp, Dm, D, deltas, vis_u=None):
     return r
 
 
-_METHODS = ("SOFT-STE T=0", "addr relax T=1", "interior (one-sided)", "interior + boundary")
+_METHODS = ("SOFT-STE T=0", "addr relax T=1", "interior (one-sided)", "interior + boundary",
+            "shadow interior", "shadow + boundary")
 
 
 def boundary_main(root: Path) -> int:
@@ -127,6 +128,8 @@ def boundary_main(root: Path) -> int:
                 np.array_equal(base[:len(z["ram_frames"])], z["ram_frames"][:len(base)])):
             invalid.append(f"{game}_f{fstar}")
             continue
+        sf = root / "boundary" / f"{game}_f{fstar}_shadow.npz"
+        sz = np.load(sf) if sf.exists() else None
         jac = {}
         for name, setting in ((_METHODS[0], "a10_T0"), (_METHODS[1], "a10_T1")):
             jf = root / "jacobians" / f"{game}_f{fstar}_{setting}.npz"
@@ -142,6 +145,9 @@ def boundary_main(root: Path) -> int:
             preds = {n: (J[H], -J[H]) for n, J in jac.items() if H in J}
             preds[_METHODS[2]] = (z["I_p"][hi], z["I_m"][hi])
             preds[_METHODS[3]] = (z["D_p"][hi], z["D_m"][hi])
+            if sz is not None:
+                preds[_METHODS[4]] = (sz["I_p"][hi], sz["I_m"][hi])
+                preds[_METHODS[5]] = (sz["D_p"][hi], sz["D_m"][hi])
             for name, (Dp, Dm) in preds.items():
                 rows.append(dict(game=game, fstar=fstar, method=name, H=H,
                                  **score_pm(Dp, Dm, D, deltas, vis_u)))
@@ -159,7 +165,11 @@ def boundary_main(root: Path) -> int:
                           decision_instances=int(z["n_ctrl_instances"]) + int(z["n_indexed_instances"]),
                           flipped=len(z["dec_i"]), unsupported=len(z["unsup"]),
                           flip_instr=int((n - z["dec_i"]).sum()), oracle_instr=128 * len(deltas) * n,
-                          pass_seconds=float(z["seconds"])))
+                          pass_seconds=float(z["seconds"]),
+                          **({} if sz is None else dict(
+                              shadow_flipped=len(sz["dec_i"]), shadow_unsupported=len(sz["unsup"]),
+                              shadow_flip_instr=int((n - sz["dec_i"]).sum()),
+                              shadow_seconds=float(sz["seconds"])))))
     top = {g: sorted(((pc, kind, c) for (pc, kind), c in v.items()), key=lambda t: -t[2])[:5]
            for g, v in carriers.items()}
     out = root / "scores_boundary.json"
@@ -182,24 +192,31 @@ def boundary_main(root: Path) -> int:
                   f"{pct(s['unit'], s['S1'])}     {pct(s['sign'], s['both'])} | "
                   f"{pct(s['SGvis'], s['Svis'])} / {pct(s['SGint'], s['Sint'])}")
     Hs = max(k[1] for k in agg)
-    print(f"\nper game, H={Hs}: recall / unit-exact (SOFT-STE T=0 -> interior + boundary)")
+    shown = [m for m in (_METHODS[0], _METHODS[3], _METHODS[5]) if any(k[0] == m for k in agg)]
+    print(f"\nper game, H={Hs}: recall / unit-exact ({' -> '.join(shown)})")
     pg = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
     for r in rows:
         if r["H"] == Hs:
             for f in ("S", "SG", "S1", "unit"):
                 pg[r["game"]][r["method"]][f] += r[f]
     for g in sorted(pg):
-        a0, a3 = pg[g][_METHODS[0]], pg[g][_METHODS[3]]
-        print(f"  {g:18s} {pct(a0['SG'], a0['S'])} -> {pct(a3['SG'], a3['S'])}   "
-              f"{pct(a0['unit'], a0['S1'])} -> {pct(a3['unit'], a3['S1'])}")
+        a = [pg[g][m] for m in shown]
+        print(f"  {g:18s} " + " -> ".join(pct(x['SG'], x['S']) for x in a) + "   "
+              + " -> ".join(pct(x['unit'], x['S1']) for x in a))
     c = defaultdict(int)
     for r in costs:
-        for f in ("n_instr", "decision_instances", "flipped", "unsupported", "flip_instr", "oracle_instr"):
-            c[f] += r[f]
+        for f in ("n_instr", "decision_instances", "flipped", "unsupported", "flip_instr", "oracle_instr",
+                  "shadow_flipped", "shadow_unsupported", "shadow_flip_instr"):
+            c[f] += r.get(f, 0)
     print(f"\ncost over {len(costs)} scenes: {c['n_instr']} instructions, {c['decision_instances']} "
           f"decision instances, {c['flipped']} flipped ({pct(c['flipped'], c['decision_instances'])}), "
           f"{c['unsupported']} unsupported (instr, cause, sign); flip runs {c['flip_instr']:.3g} instr vs "
           f"oracle {c['oracle_instr']:.3g} ({pct(c['flip_instr'], c['oracle_instr'])})")
+    ns = sum(1 for r in costs if "shadow_flipped" in r)
+    if ns:
+        print(f"shadow ({ns} scenes): {c['shadow_flipped']} flipped decisions, {c['shadow_unsupported']} "
+              f"unsupported; flip runs {c['shadow_flip_instr']:.3g} instr "
+              f"({pct(c['shadow_flip_instr'], c['oracle_instr'])} of the oracle)")
     print("\ntop decisions carrying exactly predicted dependencies (ROM PC, kind, #pairs):")
     for g in sorted(top):
         print(f"  {g:18s} " + ", ".join(f"${pc:04X}/{kind}:{n}" for pc, kind, n in top[g]))

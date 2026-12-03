@@ -164,4 +164,4 @@ function flip_main(argv)
             "$(round(time() - t0, digits = 1)) s -> $(basename(outpath))")
 end
 
-flip_main(ARGS)
+abspath(PROGRAM_FILE) == (@__FILE__) && flip_main(ARGS)

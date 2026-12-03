@@ -107,3 +107,50 @@ scene, and it cannot say which decision carries a dependency.
 - `boundary.py`: combines the interior term and the flip runs into `Delta_hat_{+1}` and
   `Delta_hat_{-1}`, with the responsible decisions.
 - `analyze.py --boundary`: scores against the interventions.
+
+## Exact difference propagation (todo.md section 5)
+
+**Why.** The interior term above is a soft derivative, and the soft handlers have no
+value gradient through LSR/ASL/ROL/ROR and AND/ORA/EOR (`soft_step.py`, by design since
+P7c-c). `LDA $80; LSR; STA $81` has J = 0 exactly. Games decode the joystick and their
+object tables with shifts and masks, so both the interior term and the would-be operands
+of the decisions (built from the same tangents) miss them.
+
+**Method.** For a unit step d of cause u, carry the exact integer state of a perturbed
+machine (a "lane") along the recorded path instead of a tangent:
+
+    Delta_hat_d[h, o] = (lane RAM - base RAM after frame h)
+                        + sum over decisions flipped by (u, d) of (y_flip - y)[h, o]
+
+Every instruction runs with the hard rule on the lane's own A, X, Y, P and RAM, so
+carries, borrows, BCD, shifts, masks and indexed reads are exact. The path is held to the
+recording ("path-locked"): opcode and operand bytes, cartridge bank, stack pointer and
+I/O read values. Lane 0 is the unperturbed base and must reproduce the recording.
+
+- Branches: the lane flips the branch iff its own flag gives the other outcome.
+- Indexed reads at a moved address in the same region (RAM -> RAM, ROM -> ROM) read the
+  lane's address exactly; they are not decisions. This replaces the one-sided address
+  differences.
+- Stores and RMWs are written at the recorded address. A moved store, a read that
+  changes region, JMP (ind), RTS and RTI to another target are decisions, with the codes
+  and flip runs of the section above.
+- TXS of a lane X that differs, and moves that cannot be written as an index override,
+  are counted as unsupported.
+- The joystick enters as lanes that clear their SWCHA bit on every read (UP / DOWN /
+  LEFT / RIGHT = bits 4 / 5 / 6 / 7), exact for the NOOP base.
+
+What it still cannot see, by construction: nested flips (a second decision that changes
+only after the first is flipped, e.g. an "any input?" gate followed by the direction
+decode), multi-unit causes (+-16), and effects through TIA / RIOT state (collisions,
+timers), whose read values stay those of the recording.
+
+**Cost.** One pass carries 256 lanes (128 cells x 2 signs) of integer state; with one
+`lax.switch` on the recorded opcode class per instruction it runs in seconds per scene.
+Flip runs as above.
+
+**Files.** `jaxtari/jaxtari/diff/shadow.py` (the pass), `jaxtari/tests/test_shadow.py`
+(section-3 cases exact on every cell including the cause's own, shifts, masks, ADC
+carry-out, the joystick through LSR), `shadow_run.py` (per scene; `--joystick`),
+`run_shadow.sh`, `boundary.py --shadow` (writes `<scene>_shadow.npz`), and the
+"shadow interior" / "shadow + boundary" methods of `analyze.py --boundary` and
+`joystick.py`.

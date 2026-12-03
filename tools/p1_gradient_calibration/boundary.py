@@ -42,38 +42,48 @@ def load_flips(path: Path):
     return base, ram, vis
 
 
-def combine(prefix: Path):
-    z = np.load(f"{prefix}_bpass.npz")
-    base, ram, vis = load_flips(Path(f"{prefix}_flips.bin"))
+def combine(prefix: Path, shadow: bool = False):
+    """Section 3 (`shadow=False`: <prefix>_bpass.npz + _flips.bin, interior d * J_d) or
+    section 5 (`shadow=True`: <prefix>_spass.npz + _sflips.bin, the exact interior D_d of
+    shadow_run.py)."""
+    z = np.load(f"{prefix}_{'spass' if shadow else 'bpass'}.npz")
+    base, ram, vis = load_flips(Path(f"{prefix}_{'sflips' if shadow else 'flips'}.bin"))
     if not np.array_equal(base, z["ram_frames"]):
         raise SystemExit(f"{prefix}: jutari unflipped RAM != jaxtari recording")
     hz = z["horizons"]
     hi = [int(h) - 1 for h in hz]
     eff = signed(ram[:, hi, :].astype(np.int64) - base[None, hi, :])         # k, h, o
-    I = {1: z["J_p"].astype(np.float64), -1: -z["J_m"].astype(np.float64)}   # d * J_d
+    if shadow:
+        I = {1: z["D_p"].astype(np.float64), -1: z["D_m"].astype(np.float64)}
+    else:
+        I = {1: z["J_p"].astype(np.float64), -1: -z["J_m"].astype(np.float64)}   # d * J_d
     D = {d: I[d].copy() for d in (1, -1)}
     for k, u, d in z["pairs"]:
         D[int(d)][:, :, u] += eff[k]
+    extra = (dict(n_decision_instances=z["n_decision_instances"], seconds=float(z["seconds"]))
+             if shadow else
+             dict(n_ctrl_instances=z["n_ctrl_instances"], n_indexed_instances=z["n_indexed_instances"],
+                  seconds=float(z["seconds_p"]) + float(z["seconds_m"])))
     return dict(D_p=D[1], D_m=D[-1], I_p=I[1], I_m=I[-1], horizons=hz,
                 eff=eff.astype(np.int16), vis=vis[:, hi], dec_i=z["dec_i"],
                 dec_kind=z["dec_kind"], dec_value=z["dec_value"], dec_pc=z["dec_pc"],
                 pairs=z["pairs"], unsup=z["unsup"], ram0=z["ram0"],
-                ram_frames=z["ram_frames"], n_instr=z["n_instr"],
-                n_ctrl_instances=z["n_ctrl_instances"],
-                n_indexed_instances=z["n_indexed_instances"],
-                seconds=float(z["seconds_p"]) + float(z["seconds_m"]))
+                ram_frames=z["ram_frames"], n_instr=z["n_instr"], **extra)
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("prefixes", nargs="+", type=Path,
                     help="<dir>/<scene> (the _bpass.npz / _flips.bin prefix)")
+    ap.add_argument("--shadow", action="store_true",
+                    help="combine _spass.npz / _sflips.bin into <scene>_shadow.npz")
     a = ap.parse_args(argv)
     for p in a.prefixes:
-        r = combine(p)
-        np.savez_compressed(f"{p}_boundary.npz", **r)
+        r = combine(p, a.shadow)
+        out = f"{p}_{'shadow' if a.shadow else 'boundary'}.npz"
+        np.savez_compressed(out, **r)
         print(f"{p.name}: {len(r['dec_i'])} decisions, {len(r['pairs'])} pairs -> "
-              f"{p.name}_boundary.npz", flush=True)
+              f"{Path(out).name}", flush=True)
     return 0
 
 
