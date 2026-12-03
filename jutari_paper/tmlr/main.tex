@@ -21,7 +21,7 @@
 
 % TITLE: placeholder, to be replaced by the retitle (text by ChatGPT)
 \title{A Differentiable Atari VCS: A Complex, Fully Known\\
-Ground Truth for Explainable AI}
+Mechanism for Explainable AI}
 
 \author{\name Anonymous authors \\ \addr Paper under double-blind review}
 
@@ -42,9 +42,9 @@ Verifying explanations requires a system whose mechanism is both complex and ful
 
 When we explain a system---in explainable AI (XAI) as anywhere else---we claim
 that \emph{this} part is responsible for \emph{that} behaviour. Checking such a
-claim requires knowing the inner functioning independently, as ground truth.
+claim requires knowing the inner functioning independently, as a reference.
 Without it we can ask whether an explanation is plausible or convincing, but not
-whether it is \emph{true}. Ground truth is the prerequisite for verification, and
+whether it is \emph{true}. A known reference is the prerequisite for verification, and
 it is exactly what is missing where explanation matters most.
 
 The systems available to study fall into two unsatisfying camps. Simple,
@@ -81,7 +81,7 @@ Our contributions are:
 \begin{itemize}
 \item We provide two independent differentiable ports, \textsc{jutari} in Julia and \textsc{jaxtari} in JAX, with a conformance protocol against \textsc{xitari}. For 64/64 games, RAM is identical over 30 frames and pixels are identical over 60 frames of a fixed action stream after the standard ALE boot.
 
-\item We prove forward equivalence for SOFT-STE (Theorem~\ref{thm:exact}) and use exact interventions as ground truth, with gradients as methods under test (Section~\ref{sec:gradcal}). We measure zero soft-handler disagreements on 64 games in \textsc{jutari} and 9 in \textsc{jaxtari}, covering every exercised mapper family.
+\item We prove forward equivalence for SOFT-STE (Theorem~\ref{thm:exact}) and use exact interventions as the reference, with gradients as methods under test (Section~\ref{sec:gradcal}). We measure zero soft-handler disagreements on 64 games in \textsc{jutari} and 9 in \textsc{jaxtari}, covering every exercised mapper family.
 
 \item We measure SOFT-STE's blind spots at branches, computed addresses, and bit operations, and recover most measured dependencies with exact differences plus boundary terms (Section~\ref{sec:boundary}). Exact traces explain every sampled remaining miss, including effects seen only under tested $\pm16$ interventions, nested flips, and I/O reads that decide first (Section~\ref{sec:gradcal}).
 
@@ -146,7 +146,7 @@ decisions using deterministic softmax and straight-through estimators
 \citep{bengio2013estimating}. Only the $T\to0$ relation is shared
 with Gumbel-softmax \citep{jang2017gumbel}; no Gumbel noise is used.
 
-\subsection{Why the Atari VCS Is Good Ground Truth}
+\subsection{Why the Atari VCS Is a Good Reference}
 
 \begin{figure}[t]
 \centering
@@ -524,7 +524,7 @@ machine's derivative.
 \section{Mechanism, Intervention, Explanation}
 
 The known mechanism is the bit-exact hard transition
-map $\Phi_{\mathrm{H}}$. Ground truth for explanation
+map $\Phi_{\mathrm{H}}$. The reference for explanation
 is an \emph{exact intervention}, not a gradient.
 For a ROM byte, RAM cell, register, or input $u$,
 replace its value by $v$ and rerun the hard machine
