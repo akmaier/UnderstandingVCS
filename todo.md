@@ -215,7 +215,7 @@ Stages 1-3 are on main (`jaxtari/jaxtari/fast/`, `jaxtari/FASTHARD.md`); tests p
 the first laptop (stage 1-3: 58/58, `-n 0`). The full sweep against xitari has only run
 for seaquest, pong and pitfall. ~20 s per ROM incl. compile; one process.
 
-- [ ] **4a. Sweep all 64 ROMs** (RAM 30 frames, screen 60 frames, vs `tools/trace_dump`):
+- [x] **4a. Sweep all 64 ROMs** (Andreas-iMac-8, 2026-12-03: RAM bit-exact 64/64, screen pixel-exact 64/64) (RAM 30 frames, screen 60 frames, vs `tools/trace_dump`):
   ```bash
   JAX_PLATFORMS=cpu jaxtari/.venv/bin/python tools/fasthard_sweep.py --out results_fasthard.md
   ```
