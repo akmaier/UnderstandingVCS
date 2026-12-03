@@ -98,8 +98,8 @@ Everything goes under `results/p1_gradcal/rep30/` (scenes, interventions, logs g
        > $R/logs/intervene_{}.log 2>&1"
   ```
 
-- [x] **2d. Analysis and commit** (one invalid scene, pong_f460: jaxtari RAM at f*=460 differs from xitari and
-  jutari by 1 in $B3/$BC, a jaxtari conformance divergence, see bug_fix_log; excluded, 299 scenes scored):
+- [x] **2d. Analysis and commit** (no invalid scenes, 300 scored. pong_f460 was invalid at first: a jaxtari
+  paddle-timing divergence at frames 457-461, fixed in 0b7a390d; the scene was re-recorded with the fix):
   ```bash
   python3 tools/p1_gradient_calibration/analyze.py --root $R
   python3 tools/p1_gradient_calibration/contexts.py --root $R | tee $R/contexts.txt
