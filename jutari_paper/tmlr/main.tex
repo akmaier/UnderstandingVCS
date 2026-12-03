@@ -16,6 +16,10 @@
 \newtheorem{corollary}{Corollary}
 \newtheorem{assumption}{Assumption}
 \newtheorem{proposition}{Proposition}
+% appendix restatements reuse the main-text numbers
+\newtheorem*{restatedthm}{\restatedname}
+\newcommand{\restatedname}{}
+\newenvironment{restated}[2]{\renewcommand{\restatedname}{#1~\ref{#2} (restated)}\begin{restatedthm}}{\end{restatedthm}}
 \newcommand{\sg}{\mathrm{sg}}
 \newcommand{\softmax}{\mathrm{softmax}}
 
@@ -35,7 +39,7 @@ Mechanism for Explainable AI}
 \maketitle
 
 \begin{abstract}
-Verifying explanations requires a system whose mechanism is both complex and fully known. We reimplement the Atari 2600 VCS as two independent differentiable emulators, \textsc{jutari} in Julia and \textsc{jaxtari} in JAX. They run original cartridge ROMs and include the 6507 CPU, TIA graphics, and RIOT RAM, timer, and input. Against \textsc{xitari}, 64/64 games have identical RAM over 30 frames and identical pixels over 60 frames of a fixed action stream after the standard ALE boot. We prove that SOFT-STE preserves exact hard execution while supplying surrogate gradients. Exact interventions on the hard machine provide a reference independent of the backward rule. We score $128\times127$ RAM-to-RAM pairs across 30 scenes from 10 games and horizons of 1 to 64 frames. SOFT-STE has 91.5--94.5\% precision and 97.5--100\% sign agreement but detects only 1.9--3.0\% of RAM dependencies. Branches, computed addresses, and bit operations block these gradients. Changing branch-gate sharpness leaves the scores unchanged. We combine exact difference propagation along a path-locked trace with hard rollouts that flip decisions selected by unit changes. Recall reaches 64.7\% at 1 frame and 59.5\% at 64 frames, with 92.4\% and 83.1\% precision. At 1 frame, 54.9\% of unit-sensitive pairs are predicted exactly. Exact traces explain every sampled remaining miss. Boundary contributions identify responsible ROM decisions. For joystick interventions at 1 frame, recall reaches 88.5\%, compared with 12.9\% for SOFT-STE-style interior. Flip rollouts execute 8.6 times the full intervention oracle's instructions.
+Verifying explanations requires a system whose mechanism is both complex and fully known. We reimplement the Atari 2600 VCS as two independent differentiable emulators, \textsc{jutari} in Julia and \textsc{jaxtari} in JAX. They run original cartridge ROMs and include the 6507 CPU, TIA graphics, and RIOT RAM, timer, and input. Against \textsc{xitari}, 64/64 games have identical RAM over 30 frames and identical pixels over 60 frames of a fixed action stream after the standard ALE boot. We prove that SOFT-STE preserves exact hard execution while supplying surrogate gradients. Exact interventions on the hard machine provide a reference independent of the backward rule. We score $128\times127$ RAM-to-RAM pairs across 30 scenes from 10 games and horizons of 1 to 64 frames. SOFT-STE has 91.5--94.5\% precision and 97.5--100\% sign agreement but detects only 1.9--3.0\% of RAM dependencies. Branches, computed addresses, and bit operations block these gradients. Changing branch-gate sharpness leaves the scores unchanged. We combine exact difference propagation along a path-locked trace with hard rollouts that flip decisions selected by unit changes. Recall reaches 64.7\% at 1 frame and 59.5\% at 64 frames, with 92.4\% and 83.1\% precision. At 1 frame, 54.9\% of unit-sensitive pairs are predicted exactly. Exact traces explain every sampled remaining miss. Boundary contributions identify responsible ROM decisions. For joystick interventions at 1 frame, recall reaches 88.5\%, compared with 12.9\% for SOFT-STE-style interior. At $H=64$ frames, flip rollouts execute 8.6 times the full intervention oracle's instructions.
 \end{abstract}
 
 \section{Introduction}
@@ -47,13 +51,12 @@ Without it we can ask whether an explanation is plausible or convincing, but not
 whether it is \emph{true}. A known reference is the prerequisite for verification, and
 it is exactly what is missing where explanation matters most.
 
-The systems available to study fall into two unsatisfying camps. Simple,
-procedural models---decision trees, rule lists, sparse linear models---have fully
-known inner functioning, but there the explanation is essentially the model
-itself, testing an XAI method on nothing it could get wrong. The systems XAI
-does target---deep neural networks, learned agents, real-world pipelines---are
-genuinely complex and have no independently known mechanism, so an attribution
-can be plausible and wrong with no way to tell
+The systems available to study fall into two unsatisfying camps. Simple procedural models, such as decision trees, rule lists and sparse
+linear models, have fully known inner functioning but offer limited mechanistic
+complexity. The systems XAI targets include deep neural networks, learned agents and
+real-world pipelines. A network's computation is known, but there is no
+independent reference for which internal mechanism explains a behaviour.
+An attribution can therefore be plausible and wrong
 \citep{atrey2020exploratory,nikulin2019freelunch}.
 
 Neuroscience faces a similar problem. \citet{jonas2017could} asked whether the
@@ -63,8 +66,8 @@ The chip was chosen because its mechanism is complex and completely known.
 Even with perfect data the methods produced meaningful-looking structure but
 did not recover the actual organisation. This suggests testing methods against
 known mechanisms. Yet the processor was not differentiable, excluding modern
-gradient-based XAI. The MOS\,6502 is the CPU at the heart of the Atari 2600
-VCS, the platform on which modern deep reinforcement learning was demonstrated
+gradient-based XAI. The MOS\,6502 architecture underlies the VCS's 6507 CPU. The Atari 2600
+VCS is the platform on which modern deep reinforcement learning was demonstrated
 \citep{mnih2013playing,mnih2015human,bellemare2013arcade}.
 
 We therefore build a study object that is \emph{complex}, \emph{fully specified},
@@ -226,7 +229,7 @@ Cartridge mappers       & 10 & 10 \\
 RAM-exact (of 64)       & \textbf{64} & \textbf{64} \\
 Pixel-exact (of 64)     & \textbf{64} & \textbf{64} \\
 \addlinespace
-Soft CPU core, 1 env (CPU) & $\mathbf{370{,}100}$ & $1{,}178$ \\
+Soft CPU core, 1 env, eager (CPU) & $\mathbf{370{,}100}$ & $1{,}178$ \\
 Soft CPU core, batched CPU & --- & ${\sim}60{,}000$ \\
 Soft CPU core, batched GPU & --- & \textbf{$\sim$3.1\,M} \\
 Full-system soft step (CPU) & ${\sim}146{,}000$ & --- \\
@@ -264,9 +267,11 @@ states remain hard and receive no gradient. Gradients reach
 registers, RAM, and ROM bytes.
 
 Table~\ref{tab:modes} distinguishes execution from gradient
-methods. FULL relaxes branches and reads without STE,
-rounding their results to integers; opcode dispatch remains
-hard. LEAKY uses $\alpha=5.5$, $T=0.145$ just outside the
+methods. FULL and LEAKY relax branch targets and read values.
+They use straight-through rounding: the forward value is $\operatorname{round}(x)$
+and the derivative is the identity. Their gradients therefore follow the
+unrounded relaxed computation. Opcode dispatch remains hard.
+SOFT-STE instead joins soft and hard values after the whole instruction. LEAKY uses $\alpha=5.5$, $T=0.145$ just outside the
 sufficient exactness region and permits mild forward divergence.
 NAIVE differentiates through hard discrete indices, giving zero
 position gradients. SAMPLER adds a bilinear position kernel.
@@ -321,7 +326,8 @@ soft selection using sprite columns, not opcodes.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_temp_heatmap.pdf}
-\caption{Temperature controls soft selection in pixel space.
+\caption{Temperature controls soft selection in pixel space in
+\textsc{jutari}'s separate differentiable TIA renderer.
 A sprite column is sampled 100 times and the hard renders
 averaged. Increasing $T$ spreads occupancy
 ($\sigma\approx1.3,3,6$ px). These averages illustrate
@@ -362,21 +368,25 @@ local gradient at the marked point.}
 The straight-through estimator (STE)
 \citep{bengio2013estimating} joins soft and hard values:
 \begin{equation}
-\mathrm{STE}(\text{soft},\text{hard}) = \text{soft} + \sg(\text{hard}-\text{soft}),
+\mathrm{STE}(\text{soft},\text{hard}) = \text{hard} + \bigl(\text{soft} - \sg(\text{soft})\bigr),
 \label{eq:ste}
 \end{equation}
-where $\sg$ stops gradients. Its forward value is hard;
-its derivative follows soft. Applied after every
+where $\sg$ stops gradients. Its forward value is hard,
+exactly also in floating point, because $\text{soft}-\sg(\text{soft})$
+evaluates to $0$; its derivative follows soft. Applied after every
 instruction to all CPU registers and RAM cells,
 it makes the complete forward state exact
 (Theorem~\ref{thm:exact}), independently of the
 relaxation parameters.
 
-The key distinction is between \emph{content} and
-\emph{indices}. A stored hard switch routes gradients
-to selected values, as in max-pooling: register
-contents, sprite colours, graphics bits, and priority
-compositing. It does not differentiate which index was
+The key distinction is between \emph{content} and \emph{indices}.
+A separate differentiable TIA renderer in \textsc{jutari} stores which
+object owns each pixel and which sprite bit lights it. These selections
+route exact gradients to content values, including sprite colours and
+graphics bits, through priority compositing. Its forward image equals
+the hard render. These screen gradients are separate from the full-system
+SOFT-STE step, which gives no gradient to TIA state or the frame buffer.
+The renderer does not differentiate which index was
 selected, such as a sprite column determined by strobe
 timing. A triangular (bilinear) sampler
 \citep{jaderberg2015spatial} supplies a position
@@ -414,9 +424,9 @@ Exact forward execution does not imply exact gradients:
 the STE derivative remains a surrogate of the
 discrete machine.
 
-The FULL variant instead relaxes only branches and
-memory reads without STE, rounding their results
-to integers; opcode dispatch remains hard.
+FULL relaxes only branches and memory reads. It uses straight-through
+rounding, with rounded forward values and an identity derivative.
+Opcode dispatch remains hard. It has no instruction-level STE join.
 
 \begin{assumption}[Decision margins]
 \label{ass:dm}
@@ -437,16 +447,17 @@ under Assumption~\ref{ass:dm}, the local deviation
 from the hard operation satisfies
 \begin{equation}
 \begin{aligned}
-\big\|\Phi_{\mathrm{S}}^{T,\alpha}(x)
--\Phi_{\mathrm{H}}(x)\big\|_\infty
+\delta_{\mathrm{step}}
 \le C\big[
 e^{-\alpha m_{\min}}
 +\rho e^{-c/T}\big],
 \end{aligned}
 \label{eq:bound}
 \end{equation}
-where $C$ bounds value ranges, $\rho$ the number of
-reads per step, and $c>0$ the read-distance gap.
+where $\delta_{\mathrm{step}}$ is the maximum absolute deviation of the
+unrounded relaxed branch and read values from their hard counterparts
+at the same input state. Here $C$ bounds value ranges, $\rho$ the number
+of reads per step, and $c>0$ the read-distance gap.
 The two rates remain separate:
 $\mathcal{O}(e^{-\alpha m_{\min}}+e^{-c/T})$.
 There is no opcode-dispatch term because dispatch
@@ -540,13 +551,13 @@ observation time and $y$ the original output.
 We distinguish four output regimes.
 \emph{Content} comprises register, colour, and
 graphics-bit values, where selected-value gradients
-are valid. \emph{Position} comprises sprite coordinates
+provide surrogate sensitivities. \emph{Position} comprises sprite coordinates
 set by strobe timing, where naive gradients through
 indices are provably zero. \emph{Event} comprises
 collision latches and lost lives, also with zero
 naive gradients. \emph{Score} records game scores.
 
-Every method is scored by comparing its predicted effects with the exact interventions in Eq.~\ref{eq:intervention}. Naive gradients, SOFT-STE surrogates, the bilinear sprite sampler, relaxed gradients, and the boundary-term method of Section~\ref{sec:boundary} are methods under test, never the reference. For a cause $u$ and an output $o$, each method makes testable claims about whether $u$ affects $o$ at all, the sign of that effect, and its exact size for a unit change. These claims are assessed through support, sign agreement, and exact agreement for unit changes. Ranking established attribution methods is left to companion work.
+Every method is a method under test, never the reference: its predicted effects are compared with the exact interventions in Eq.~\ref{eq:intervention}. For a cause $u$ and an output $o$, a method makes testable claims about whether $u$ affects $o$ at all, the sign of the effect, and its exact size for a unit change. Section~\ref{sec:gradcal} scores SOFT-STE, address relaxation, exact differences alone, one-sided interior + boundary, and exact differences + boundary on RAM effects. The bilinear sampler is assessed by sign and support on the Space Invaders probe. FULL and LEAKY are not scored quantitatively. For a cause $u$ and an output $o$, each method makes testable claims about whether $u$ affects $o$ at all, the sign of that effect, and its exact size for a unit change. These claims are assessed through support, sign agreement, and exact agreement for unit changes. Ranking established attribution methods is left to future work.
 
 
 \section{Differentiating Through Discrete Decisions}
@@ -562,7 +573,7 @@ This behavior resembles max-pooling. Max-pooling routes a gradient to the winnin
 
 Following both branch futures creates an explicit execution tree that doubles its paths at every branch. A frame with hundreds of branches thus produces exponential growth. Using blended successor states as the forward machine state would also break forward exactness. Retaining a hard forward state through an STE avoids that change, but does not remove the cost of evaluating both futures.
 
-Differentiable rendering provides an analogy. Visibility changes introduce discontinuities that interior derivatives miss. Edge sampling adds the corresponding boundary contribution \cite{li2018edge}. We use an interior term and explicit changes of discrete decisions. This is a finite unit-effect construction for an integer program. It does not make the ordinary derivative of the hard map nonzero.
+Differentiable rendering provides an analogy. Visibility changes introduce discontinuities that interior derivatives miss. Edge sampling adds the corresponding boundary contribution \citep{li2018edge}. We use an interior term and explicit changes of discrete decisions. This is a finite unit-effect construction for an integer program. It does not make the ordinary derivative of the hard map nonzero.
 
 For a cause $u$, a unit step $d\in\{-1,+1\}$, and an output $o$ at horizon $H$, define
 \begin{equation}
@@ -587,17 +598,17 @@ The operand tuple $x$ includes all state needed by the operation. Shadow operand
 
 Each recorded decision rule is also evaluated on the shadow operands. A decision is flipped when its shadow outcome differs from the recording. This includes a branch whose tested flag changes, a store whose destination moves, an indirect jump through a moved pointer, and a bank switch triggered by a moved address. Indexed reads from moved addresses remain value changes on the same path and belong to $I_d$. For nonbinary decisions, $b$ includes the replacement outcome as well as the trace occurrence.
 
-The construction is first order in decision changes. Each rollout forces one decision. We do not recursively explore a nested flip that becomes detectable only after another flip. Later branches follow the hard continuation, but do not generate additional explicitly forced flip terms. If the unit intervention preserves all recorded decisions, exact difference propagation reproduces its effect:
+The construction is first order in decision changes. Each rollout forces one decision. We do not recursively explore a nested flip that becomes detectable only after another flip. Later branches follow the hard continuation, but do not generate additional explicitly forced flip terms. If the unit intervention preserves all recorded decisions and I/O read values, exact difference propagation reproduces its effect:
 \begin{equation}
 I_d[o,u]
 =
 \Delta y_o\bigl(u;(x_u+d)\bmod256\bigr).
 \end{equation}
-This follows by applying the exact operation difference successively along the unchanged path. The boundary sum accounts for path changes through isolated hard continuations. This extends local sensitivity to integer programs through exact unit changes within a path and explicit contributions from path changes. The only approximation is the first-order composition of interior and decision effects. It omits interactions between changed decisions and between a changed decision and propagated value changes.
+This follows by applying the exact operation difference successively along the unchanged path. The boundary sum accounts for path changes through isolated hard continuations. This extends local sensitivity to integer programs through exact unit changes within a path and explicit contributions from path changes. For the supported decision kinds and with I/O values held to the recording, the only approximation is the first-order composition of interior and decision effects. It omits interactions between changed decisions and between a changed decision and propagated value changes. Further misses arise from unsupported decision kinds and from changed I/O values, including collision, timer and paddle reads. The path-locked trace holds these reads fixed.
 
 A flipped decision also provides an explanation. Each dependency attributed to a boundary contribution names the ROM address of the responsible branch or instruction using the changed address or pointer. The trace occurrence and replacement outcome specify the claim. A disassembly can check the mechanism, and an exact intervention can check the predicted effect.
 
-One flipped run serves all causes that request the same replacement outcome at the same recorded decision. The number of such flips grows with the horizon. Their rollouts can therefore cost more than the full intervention oracle ($8.6$ times its executed instructions, Section~\ref{sec:gradcal-results}). We execute them on the fast, multithreaded hard machine of \textsc{jutari} and, in batches, on a jit-compiled GPU implementation of the hard machine in \textsc{jaxtari} (\textsc{jutari}: $3.3$M instructions/s on one Apple M3 Pro thread and $9.5$M on twelve; the batched \textsc{jaxtari} engine: $3.2$M instructions/s on a GTX 1080 Ti at batch $4{,}096$). Both engines produce identical flip results (48 of 48 flip rollouts identical in RAM per frame and screen-change flags, Pong and Seaquest, all four decision kinds). CuLE is a related GPU emulator design with one emulator per thread \cite{dalton2020cule}. It is not bit-exact against the reference used here.
+One flipped run serves all causes that request the same replacement outcome at the same recorded decision. The number of such flips grows with the horizon. Their rollouts can therefore cost more than the full intervention oracle ($8.6$ times its executed instructions at $H=64$ frames, Section~\ref{sec:gradcal-results}). We execute them on the fast, multithreaded hard machine of \textsc{jutari} and, in batches, on a jit-compiled GPU implementation of the hard machine in \textsc{jaxtari} (\textsc{jutari}: $3.3$M instructions/s on one Apple M3 Pro thread and $9.5$M on twelve; the batched \textsc{jaxtari} engine: $3.2$M instructions/s on a GTX 1080 Ti at batch $4{,}096$). Both engines produce identical flip results (48 of 48 flip rollouts identical in RAM per frame and screen-change flags, Pong and Seaquest, all four decision kinds). CuLE is a related GPU emulator design with one emulator per thread \citep{dalton2020cule}. It is not bit-exact against the reference used here.
 
 
 \section{Evaluation Methodology}
@@ -636,17 +647,11 @@ Both ports reproduce \textsc{xitari} on all 64 games:
 64/64 RAM-exact over 30 frames and 64/64 pixel-exact
 over 60 frames.
 
-In \textsc{jutari}, full-system SOFT-STE equals HARD
-on every instruction across 64 ROMs (3,000 each,
-starting 20 frames into play), with zero uncorrected
-soft-handler disagreements in CPU registers or RAM.
-In \textsc{jaxtari}, the same holds on 9 ROMs
-covering every exercised mapper family (1,500
-instructions each, after standard boot and 20 frames).
-The \textsc{jutari} checks exposed and fixed functional
-\texttt{BRK} and RAM-executed-code bugs. In \textsc{jaxtari},
-\texttt{jax.grad} through 100 full-system steps
-reaches ROM bytes.
+We observe zero soft-handler disagreements before the STE join in CPU
+registers and RAM on 64 ROMs in \textsc{jutari} (3,000 instructions each)
+and 9 ROMs in \textsc{jaxtari} (1,500 instructions each).
+Appendix~\ref{app:proofs} gives the protocol and detailed checks.
+
 
 The eager full-system soft step in \textsc{jutari}
 reaches ${\sim}146{,}000$ instructions/s on CPU.
@@ -667,7 +672,7 @@ sessions totalling 136.8 hours of active development
 wall-time. This is an order-of-magnitude estimate,
 not a controlled trial or measure of person-effort
 or compute. Coding agents wrote and debugged most
-of the ${\sim}18{,}700$ source lines under automated
+of the ${\sim}21{,}400$ source lines under automated
 conformance tests (Appendix~\ref{app:devtime}).
 
 \subsection{Proof of Concept: Gradients and Interventions}
@@ -676,8 +681,9 @@ conformance tests (Appendix~\ref{app:devtime}).
 \centering
 \includegraphics[width=\columnwidth]{figures/si_joystick_gradient.pdf}
 \caption{Space Invaders at the cannon midpoint ($x=76$).
-(a) Pixel-exact scene. (b) Bilinear (triangular) sampler
-gradient $\partial\mathrm{screen}/\partial\mathrm{RIGHT}$,
+(a) Pixel-exact scene. (b) Bilinear sampler gradient
+$\partial\mathrm{screen}/\partial\mathrm{RIGHT}$ from
+\textsc{jutari}'s separate differentiable TIA renderer,
 nonzero only at cannon edges. (c) Exactly zero naive
 gradient through integer sprite position.
 (d) Four normalised directional-effect series:
@@ -700,8 +706,8 @@ sampler localises screen gradients to cannon edges.
 In panel (d), each series is normalised by its largest
 magnitude because units differ. The sampler gives
 RIGHT $+1.23$, LEFT $-1.23$, and UP/DOWN zero,
-identically for SOFT-STE and relaxed settings
-$(\alpha,T)=(6,0.14),(5.5,0.145)$ (maximum
+identically when the separate renderer is used with SOFT-STE
+and the relaxed forward settings $(\alpha,T)=(6,0.14),(5.5,0.145)$ (maximum
 difference zero). Naive gradients vanish throughout.
 Hard-emulator interventions give RIGHT $+0.5$ and
 LEFT $-0.5$\,px/frame, with UP/DOWN zero; only cannon
@@ -739,14 +745,16 @@ Thus $S$ records sensitivity to any tested intervention, whereas $G$ records pre
 \qquad
 \mathrm{precision}=\frac{|S\cap G|}{|G|}.
 \end{equation}
-Unit-sensitive pairs change under at least one of the two unit interventions. The unit-exact score is the share of these pairs for which both predicted effects, for $+1$ and $-1$, equal their exact counterparts. Sign agreement is the fraction with matching signs for $d=+1$, restricted to pairs for which both the predicted and exact effects are nonzero. Empty denominators yield undefined scores.
+Unit-sensitive pairs change under at least one of the two unit interventions. The unit-exact score is the share of these pairs for which both predicted effects, for $+1$ and $-1$, equal their exact counterparts. Sign agreement is the fraction with matching signs for $d=+1$, restricted to pairs for which both the predicted and exact effects are nonzero. Empty denominators yield undefined scores. At each horizon, pooled scores sum numerator and denominator counts over $(\text{scene},o,u)$ triples before division. Per-game scores use the same micro-average within each game. The repeated-context analysis below instead uses support unions.
 
-For the eight joystick games, we also hold each direction throughout the horizon instead of NOOP. Exact hard rollouts are compared with method predictions using the joystick bits read by the CPU as causes. A repeated-context analysis uses $30$ scenes per game, at frames $120$ to $700$ in steps of $20$, with $H\in\{1,4,16\}$. Within each game and horizon, pooling over the first $k$ scenes takes separate unions of true and predicted support: an ordered RAM pair is a true dependency if some tested intervention changes its output in at least one included scene, and is detected if the method predicts a nonzero effect in at least one included scene.
+The joystick test uses Elevator Action, Freeway, Montezuma's Revenge, Ms.~Pac-Man, Road Runner, Robotank, Seaquest, and Space Invaders. The other games use paddle or fire-only controls without \texttt{SWCHA} directions. We hold each direction throughout the horizon instead of NOOP. UP, DOWN, LEFT, and RIGHT clear bits $4$, $5$, $6$, and $7$ of \texttt{SWCHA}, respectively, at every read. Relative to NOOP, the read-value changes are $-16$, $-32$, $-64$, and $-128$. SOFT-STE-style interior injects these changes as forward-mode tangents at each read and propagates them through SOFT-STE. The one-sided variant uses a tangent interior with one-sided address differences and the boundary term. Exact differences + boundary uses shadow lanes that clear the corresponding bit at every read.
+
+A repeated-context analysis uses $30$ scenes per game, at frames $120$ to $700$ in steps of $20$, with $H\in\{1,4,16\}$. Within each game and horizon, pooling over the first $k$ scenes takes separate unions of true and predicted support: an ordered RAM pair is a true dependency if some tested intervention changes its output in at least one included scene, and is detected if the method predicts a nonzero effect in at least one included scene.
 
 \subsection{Results}
 \label{sec:gradcal-results}
 
-All $30$ scenes from $10$ games pass the validity gate of Section~\ref{sec:gradcal-setup}. True dependencies number $4{,}688$, $5{,}056$, $5{,}811$, and $7{,}190$ at $H=1,4,16,64$, respectively. Table~\ref{tab:gradcal} reports the endpoint horizons; Figure~\ref{fig:gradcal} shows the horizon dependence. SOFT-STE is the surrogate gradient. Address relaxation uses a softmax window over neighbouring cells for indexed reads, with $T=1$. One-sided interior + boundary combines a tangent-based interior with one-sided address differences and the boundary term. Exact differences + boundary is the full method of Section~\ref{sec:boundary}; exact differences alone omits the boundary term. SOFT-STE scores are identical for $\alpha\in\{3,10,30\}$, as predicted there.
+All $30$ scenes from $10$ games pass the validity gate of Section~\ref{sec:gradcal-setup}. True dependencies number $4{,}688$, $5{,}056$, $5{,}811$, and $7{,}190$ at $H=1,4,16,64$, respectively. Table~\ref{tab:gradcal} reports the endpoint horizons; Figure~\ref{fig:gradcal} shows the horizon dependence. SOFT-STE is the surrogate gradient. Address relaxation adds a straight-through term with exactly zero forward value to every indexed or indirect read. It uses a softmax over the $9$ cells within $\pm4$ of the address. The weights depend on distance from the tangent-advanced address, with $T=1$. RAM indices wrap modulo $128$; ROM indices are clipped. One-sided interior uses a $128$-tangent forward-mode pass. For an indexed read, it multiplies the index tangent by $m[a+1]-m[a]$ for $d=+1$ and by $m[a]-m[a-1]$ for $d=-1$. Would-be branch flags are evaluated on tangent-advanced operands. One-sided interior + boundary adds the boundary term to this interior. Exact differences + boundary is the full method of Section~\ref{sec:boundary}; exact differences alone omits the boundary term. SOFT-STE scores are identical for $\alpha\in\{3,10,30\}$, as predicted there.
 
 SOFT-STE has high precision but low recall. Exact differences + boundary raises recall from $3.0\%$ to $64.7\%$ at $H=1$, and from $1.9\%$ to $59.5\%$ at $H=64$. For intermediate horizons, score tuples give recall, precision, unit-exact, and sign agreement, in percent. At $H=4$, SOFT-STE gives $2.7/94.5/2.9/100.0$, address relaxation $5.2/91.9/2.9/75.5$, and exact differences alone $13.0/92.4/14.1/98.1$. The one-sided and full boundary methods give $45.4/84.7/22.4/88.7$ and $63.4/85.7/36.9/85.3$. At $H=16$, SOFT-STE gives $2.4/94.5/2.2/98.4$, address relaxation $4.6/93.7/2.2/73.8$, and exact differences alone $11.3/92.3/11.5/98.1$. The one-sided and full boundary methods give $45.6/83.7/20.5/85.7$ and $63.2/84.9/32.7/84.7$.
 
@@ -754,9 +762,9 @@ Address relaxation increases recall but leaves unit-exact unchanged at every hor
 
 At $H=64$, recall increases from SOFT-STE to exact differences + boundary in every game. The changes are $3.9\%\to31.8\%$ in Breakout and $4.9\%\to76.2\%$ in Elevator Action. Freeway changes from $1.0\%$ to $56.6\%$, and Montezuma's Revenge from $0.3\%$ to $39.8\%$. Ms.~Pac-Man changes from $1.3\%$ to $69.3\%$, and Pong from $2.9\%$ to $61.7\%$. Road Runner changes from $2.2\%$ to $70.7\%$, and Robotank from $0.9\%$ to $53.5\%$. Seaquest changes from $0.4\%$ to $57.8\%$, and Space Invaders from $4.5\%$ to $53.3\%$. For exact differences + boundary, unit-exact ranges from $9.7\%$ in Ms.~Pac-Man to $67.7\%$ in Pong.
 
-For exact differences + boundary, we trace every missed pair exactly on the hard machine for $8$ sampled causes per scene. At $H=1$, the $862$ misses comprise $64.8\%$ responding only to $\pm16$, $23.4\%$ requiring nested flips, and $11.7\%$ with an I/O read deciding first. At $H=64$, the $1{,}582$ misses comprise $52.5\%$, $35.0\%$, and $11.2\%$ in these categories, plus $1.3\%$ from unsupported decision kinds. None remain unexplained. The $\pm16$-only misses lie outside unit-step sensitivity. Nested flips require a second decision that changes only after the first flip. Precision falls from about $92\%$ at $H=1$ to about $83$--$85\%$ at longer horizons. First-order flips combine with propagated value changes that later interact.
+For exact differences + boundary, we draw up to $8$ causes per scene uniformly at random with seed $0$. Eligible causes have at least one missed pair at some horizon. We trace each $\pm1$ intervention instruction by instruction on the hard machine. We record the first PC divergence and the first differing TIA/RIOT read. We assign the first applicable class in this order: $\pm16$ only, unsupported decision, I/O first, nested, or unexplained. An unsupported decision must precede the divergence. I/O first means that a TIA/RIOT read differs before or without PC divergence. A nested miss has its first divergence after a decision the method flipped. At $H=1$, the $862$ misses comprise $64.8\%$ responding only to $\pm16$, $23.4\%$ requiring nested flips, and $11.7\%$ with an I/O read deciding first. At $H=64$, the $1{,}582$ misses comprise $52.5\%$, $35.0\%$, and $11.2\%$ in these categories, plus $1.3\%$ from unsupported decision kinds. None remain unexplained. The $\pm16$-only misses lie outside unit-step sensitivity. Nested flips require a second decision that changes only after the first flip. Precision falls from about $92\%$ at $H=1$ to $83.1$--$85.7\%$ at longer horizons. First-order flips combine with propagated value changes that later interact.
 
-Disassembly checks identify flipped decisions carrying exactly predicted dependencies. Pong's \texttt{\$F19B: TAY; JMP (\$00A1)} jumps through a RAM pointer and carries $174$ pairs. Freeway's branch at \texttt{\$F441}, \texttt{LDA \$E6; BNE}, carries $131$. Space Invaders' branch at \texttt{\$F524}, \texttt{LDA \$CA; LSR A; BCC}, carries $85$. Elevator Action's branch at \texttt{\$D10D} carries $192$.
+Disassembly checks identify flipped decisions carrying exactly predicted dependencies. Pong's block at \texttt{\$F19B} starts with \texttt{TAY}. The following \texttt{JMP (\$00A1)} jumps through a RAM pointer and carries $174$ pairs. Freeway's block at \texttt{\$F441} (\texttt{LDA \$E6; BNE}) carries $131$. Space Invaders' block at \texttt{\$F524} (\texttt{LDA \$CA; LSR A; BCC}) carries $85$. In both blocks, the address identifies \texttt{LDA}, and the branch follows. Elevator Action's branch at \texttt{\$D10D} carries $192$.
 
 The joystick test covers $8$ games and $24$ scenes. A pair is a true effect when holding its direction instead of NOOP changes its RAM cell. There are $278$ changed pairs at $H=1$ and $689$ at $H=64$. Recall/precision scores, in percent, for SOFT-STE-style interior are $12.9/100$ and $3.5/100$, respectively. The one-sided variant gives $20.1/100$ and $10.4/97.3$. Exact differences + boundary gives $88.5/80.4$ and $55.7/67.8$. In Ms.~Pac-Man, Road Runner, Robotank, and Seaquest, earlier methods have $0\%$ recall at $H=64$ because shifts and masks decode the joystick port. The recalls for exact differences + boundary are $43.9\%$, $44.1\%$, $71.8\%$, and $72.2\%$, respectively. The Space Invaders cannon $x$ position is predicted exactly at $H\le16$ in all three scenes, including $+4$ after $16$ frames of RIGHT. At $H=64$, LEFT is predicted as $-32$ against an exact $-17$. The cannon stops at the left wall, a nested decision.
 
@@ -764,7 +772,7 @@ A separate Space Invaders probe uses $71$ scenes, at frames $100$ to $3600$ ever
 
 We evaluate only SOFT-STE and address relaxation across 30 scenes per game, at frames 120 to 700 in steps of 20. All 300 scenes from 10 games pass the validity gate. For SOFT-STE at $H=1$, pooled recall is $3.1\%,2.9\%,2.7\%,2.7\%$ for $k=1,3,10,30$, respectively, while true dependencies increase from 1,534 to 2,699. At $H=16$, recall falls from 2.3\% to 1.6\% between $k=1$ and $k=30$, while dependencies increase from 1,945 to 4,769. SOFT-STE precision remains between 94\% and 98\%. For address relaxation at $H=1$, recall falls from 7.5\% to 5.9\% between $k=1$ and $k=30$. Repetition does not improve recall. Persistent misses across contexts are consistent with structural blind spots at discrete decisions. For SOFT-STE at $H=1,k=30$, recall is 2.0\% for dependencies with screen-visible interventions versus 6.6\% for internal ones.
 
-The cost study records $10{,}052{,}926$ instructions and $3{,}136{,}308$ decision instances over $30$ scenes. Exact differences + boundary flips $255{,}636$ instances. Their hard rollouts execute $4.42\times10^{10}$ instructions, $8.6$ times the oracle's $5.15\times10^9$ instructions for $4$ interventions on each of $128$ cells per scene. The one-sided variant flips $168{,}067$ instances. Its hard rollouts require $5.4$ times the oracle's instruction count. The exact-difference pass uses $256$ lanes per scene and took $843$ s in total. The one-sided variant's $128$-tangent forward-mode pass took $14{,}151$ s. These times cover the interior passes. The boundary term is not cheaper than interventions at these horizons. Its value is decomposing each predicted effect into an interior part and named decisions. Its rollouts are independent and batchable. Moving these rollouts into a single GPU kernel is ongoing work: its CPU, RAM, ROM, RIOT and TIA-timing part is already bit-exact against the batched engine on an RTX A6000 and reaches $352$M instructions/s at batch $65{,}536$; rendering and flip rollouts are being added.
+The cost study uses the $30$ scenes from Section~\ref{sec:gradcal-setup}. Flip rollouts and oracle interventions both run to $H=64$ frames. Costs count executed instructions. The study records $10{,}052{,}926$ instructions and $3{,}136{,}308$ decision instances over $30$ scenes. Exact differences + boundary flips $255{,}636$ instances. Their hard rollouts execute $4.42\times10^{10}$ instructions, $8.6$ times the oracle's $5.15\times10^9$ instructions for $4$ interventions on each of $128$ cells per scene. The one-sided variant flips $168{,}067$ instances. Its hard rollouts require $5.4$ times the oracle's instruction count. The exact-difference pass uses $256$ lanes per scene and took $843$ s in total. The one-sided variant's $128$-tangent forward-mode pass took $14{,}151$ s. These are wall-clock totals for the interior passes on one Apple silicon laptop CPU. The boundary term is not cheaper than interventions at this horizon. Its value is decomposing each predicted effect into an interior part and named decisions. Its rollouts are independent and batchable. Moving these rollouts into a single GPU kernel is ongoing work: its CPU, RAM, ROM, RIOT and TIA-timing part is already bit-exact against the batched engine on an RTX A6000 and reaches $352$M instructions/s at batch $65{,}536$; rendering and flip rollouts are being added.
 
 \begin{table}[t]
 \centering
@@ -801,10 +809,10 @@ exact differences + boundary  & 59.5 & 83.1 & 26.1 & 77.6 \\
 
 \section{Discussion}
 
-The ports reproduce all reference trajectories in the reported short conformance tests. SOFT-STE is forward-exact by construction (Theorem~\ref{thm:exact}). The rounded relaxed variant is exact under the conditions of Proposition~\ref{prop:finite}. Neither result guarantees attribution faithfulness. Against exact interventions, SOFT-STE is precise where it is nonzero but has only 1.9--3.0\% recall. Dependencies in these programs pass through branches, computed addresses, and bit operations. The corresponding hard decisions have zero ordinary derivative almost everywhere under a piecewise constant extension to real inputs. This zero is a property of hard execution, not an artefact of the relaxation. Gradients confined to the executed path therefore miss dependencies carried by changed control flow by construction. Adding decision boundary terms recovers most dependencies and identifies the responsible code (Section~\ref{sec:boundary}). This requires hard rollouts executing 8.6 times the intervention oracle's instructions. These results suggest a caution for XAI on learned systems. An attribution can be correct wherever it is nonzero and still omit most of the mechanism. Precision alone does not establish faithfulness. Recall against interventions must also be measured.
+The ports reproduce all reference trajectories in the reported short conformance tests. SOFT-STE is forward-exact by construction (Theorem~\ref{thm:exact}). The rounded relaxed variant is exact under the conditions of Proposition~\ref{prop:finite}. Neither result guarantees attribution faithfulness. Against exact interventions, SOFT-STE is precise where it is nonzero but has only 1.9--3.0\% recall. Dependencies in these programs pass through branches, computed addresses, and bit operations. The corresponding hard decisions have zero ordinary derivative almost everywhere under a piecewise constant extension to real inputs. This zero is a property of hard execution, not an artefact of the relaxation. Gradients confined to the executed path therefore miss dependencies carried by changed control flow by construction. Exact differences + boundary recovers most measured dependencies in the pooled study and identifies the responsible code (Section~\ref{sec:boundary}). At $H=64$ frames, the hard flip rollouts execute 8.6 times the intervention oracle's instructions. These results suggest a caution for XAI on learned systems. An attribution can be correct wherever it is nonzero and still omit most of the mechanism. Precision alone does not establish faithfulness. Recall against interventions must also be measured.
 
 \paragraph{What the authors designed and what agents implemented.}
-The authors designed the forward-exact split between the hard machine and its soft handlers. They designed the stored-switch view, in which only discrete indices need a sampler or a boundary term. They also designed the intervention protocol and the boundary-term method. The authors specified three conformance harnesses for instruction-level, cross-port, and screen checks, using two independent ports. Coding agents wrote and debugged most of the code under these harnesses. Active development took about 137 hours. Every reported number was produced by committed scripts.
+The authors designed the forward-exact split between the hard machine and its soft handlers. They designed the stored-switch view. Exact differences handle integer value operations, including shifts, masks and carries. Samplers or boundary terms handle discrete selections. They also designed the intervention protocol and the boundary-term method. The authors specified three conformance harnesses for instruction-level, cross-port, and screen checks, using two independent ports. Coding agents wrote and debugged most of the code under these harnesses. Every reported number was produced by committed scripts.
 Conformance exposed \textsc{xitari}'s
 time-dependent Superchip RAM seed; the deterministic
 seed-zero patch ships with the code.
@@ -894,7 +902,7 @@ branch offset $\delta$.
 The fourth primitive is the straight-through estimator. For any soft value that
 has a matching hard value it returns
 \begin{equation}
-\mathrm{STE}(\text{soft},\text{hard})=\text{soft}+\sg(\text{hard}-\text{soft}),
+\mathrm{STE}(\text{soft},\text{hard})=\text{hard}+\bigl(\text{soft}-\sg(\text{soft})\bigr),
 \label{eq:s-ste}
 \end{equation}
 where $\sg(\cdot)$ is the stop-gradient operator, so the forward value equals
@@ -905,14 +913,17 @@ the exact read~\eqref{eq:s-peek}. It blurs the integer address with a
 distance-softmax of width $T$, returning the temperature-weighted average of the
 neighbouring cells,
 \begin{equation}
-\mathrm{peek}_{\mathrm{R}}(r,a;T)=\textstyle\sum_k w_k\,r_{a+k},\qquad
-w_k=\frac{e^{-|k|/T}}{\sum_j e^{-|j|/T}},
+\mathrm{peek}_{\mathrm{R}}(r,a;T)=\textstyle\sum_i w_i(a)\,r_{i},\qquad
+w_i(a)=\frac{e^{-|i-a|/T}}{\sum_j e^{-|j-a|/T}},
 \label{eq:s-read}
 \end{equation}
-so that $\mathrm{peek}_{\mathrm{R}}\!\to r_a$ as $T\to0$ while the address carries
-a nonzero gradient for $T>0$. The executed SOFT-STE path uses the exact one-hot
+where $i$ and $j$ run over the memory indices and the address $a$ is treated as a
+real number, so that $\mathrm{peek}_{\mathrm{R}}\!\to r_a$ as $T\to0$ while the
+address can carry a nonzero gradient for $T>0$ (it is zero where the neighbouring
+cells are equal). The executed SOFT-STE path uses the exact one-hot
 read~\eqref{eq:s-peek}; FULL and LEAKY use~\eqref{eq:s-read}
-with their results rounded back to integers.
+with straight-through rounding. The forward value is rounded to an
+integer, while the backward rule follows the unrounded read.
 
 Table~\ref{tab:s-modes} summarises the six execution
 and gradient modes. FULL relaxes branches and reads only, with
@@ -942,13 +953,12 @@ Mode & Forward & Gradient & Used for\\
 \end{tabular}
 \end{table}
 
-\begin{assumption}[Decision margins]
-\label{ass:s-dm}
+\begin{restated}{Assumption}{ass:dm}\label{ass:s-dm}
 Along the executed trajectory of length $N$, each
 relaxed conditional branch has strictly positive
 flag-logit margin $m_t=|z_t|>0$.
 Let $m_{\min}=\min_t m_t>0$.
-\end{assumption}
+\end{restated}
 
 For exact processor flags, $z_t=\pm1$ and $m_{\min}=1$.
 The relaxed read~\eqref{eq:s-read} needs no additional
@@ -971,8 +981,7 @@ values; the soft computation supplies gradients.
 \section{Proofs}
 \label{app:proofs}
 
-\begin{theorem}[Exact forward equivalence]
-\label{thm:s-exact}
+\begin{restated}{Theorem}{thm:exact}\label{thm:s-exact}
 For every reachable full-machine state $x$ and finite
 sharpness $\alpha$ and temperature $T>0$, the full-system
 SOFT-STE step equals the hard step:
@@ -983,7 +992,7 @@ SOFT-STE step equals the hard step:
 The complete trajectories therefore agree for every
 instruction under identical initial states and inputs.
 The modes differ only in their backward rules.
-\end{theorem}
+\end{restated}
 
 \begin{proof}
 We first prove the one-step equality for an arbitrary
@@ -1014,14 +1023,18 @@ The returned value is
 \begin{equation}
 \begin{aligned}
 \mathrm{STE}(s_j,h_j)
-&=s_j+\sg(h_j-s_j)\\
+&=h_j+\bigl(s_j-\sg(s_j)\bigr)\\
 &=h_j.
 \end{aligned}
 \label{eq:s-branch-eq}
 \end{equation}
-This equality holds for every value of $s_j$, without
+This equality holds for every finite value of $s_j$, without
 assuming that the soft handler numerically reproduces
-the hard one. Thus every returned CPU register and
+the hard one: in IEEE-754 arithmetic $s_j-s_j=0$ exactly for
+finite $s_j$, and $h_j+0=h_j$. (The algebraically equal form
+$s_j+\sg(h_j-s_j)$ is not exact in floating point: for
+$h_j=1$, $s_j=-0.3$ it returns $0.99999994$ in float32. Both
+ports use the form above.) Thus every returned CPU register and
 RAM cell is exactly hard. All other state components
 are already carried by the hard machine. Therefore
 every component of the complete state agrees, proving
@@ -1041,7 +1054,7 @@ For example, the one-hot read obeys
 =\mathrm{peek}_{\mathrm{H}}(r,a).
 \label{eq:s-peek-eq}
 \end{equation}
-The STE join likewise returns the hard integer value.
+The STE join returns $h_j+0=h_j$, the hard integer value.
 Hence no representation error is introduced in the
 returned state. Equality is exact, not a tolerance
 comparison.
@@ -1081,7 +1094,9 @@ the hard discrete transition.
 \end{proof}
 
 \paragraph{Measured handler agreement.}
-We tested the full-system soft step in both ports.
+We tested both ports at the default branch sharpness $\alpha=10$,
+with address relaxation off. Before the STE join, we compared
+$A,X,Y,SP,PC,P$ and all RAM bytes with their hard values using exact floating-point equality.
 In \textsc{jutari}, all 64 ROMs were checked
 starting 20 frames into play, over 3,000 instructions
 per game. SOFT-STE equalled HARD at every instruction
@@ -1111,28 +1126,27 @@ $\mathrm{pc}=\texttt{\$00EA}$.
 The tests therefore check the computation through
 which gradients pass, not only the STE result.
 
-\begin{theorem}[Temperature-limit bound]
-\label{thm:s-limit}
+\begin{restated}{Theorem}{thm:limit}\label{thm:s-limit}
 Consider FULL, which uses sigmoid
 branches~\eqref{eq:s-branch} and distance-softmax
-reads~\eqref{eq:s-read} without STE correction,
-while retaining hard opcode dispatch.
-Under Assumption~\ref{ass:s-dm}, the deviations
+reads~\eqref{eq:s-read} with straight-through rounding.
+It retains hard opcode dispatch and has no instruction-level STE join.
+Under Assumption~\ref{ass:dm}, the deviations
 of the unrounded relaxed branch and read values
 from their hard counterparts satisfy
 \begin{equation}
 \begin{aligned}
-\big\|\Phi_{\mathrm{S}}^{T,\alpha}(x)
--\Phi_{\mathrm{H}}(x)\big\|_\infty
+\delta_{\mathrm{step}}
 \le C\big[
 e^{-\alpha m_{\min}}
 +\rho e^{-1/T}\big],
 \end{aligned}
 \label{eq:s-bound}
 \end{equation}
-where the norm denotes the local deviations of
-these relaxed operations, $C$ bounds their
-value ranges and fixed geometric factors, and
+where $\delta_{\mathrm{step}}$ is the maximum absolute deviation of the
+unrounded relaxed branch and read values from their hard counterparts
+at the same input state. Here $C$ bounds their value ranges and
+fixed geometric factors, and
 $\rho$ bounds the number of reads per step.
 The branch and read errors converge separately
 as $\alpha\to\infty$ and $T\to0$:
@@ -1140,13 +1154,13 @@ as $\alpha\to\infty$ and $T\to0$:
 \mathcal{O}(e^{-\alpha m_{\min}}+e^{-1/T}).
 \]
 No opcode-dispatch term occurs.
-\end{theorem}
+\end{restated}
 
 \begin{proof}
 We bound the two relaxed operations evaluated
 on the same hard input state. The bound concerns
 their unrounded values; rounding is addressed
-separately in Proposition~\ref{prop:s-finite}.
+separately in Proposition~\ref{prop:finite}.
 
 \textit{Branch term.}
 For a branch with margin $m=|z|\ge m_{\min}$,
@@ -1227,8 +1241,7 @@ exponential rates remain separate; no relation
 between $\alpha$ and $T$ is assumed.
 \end{proof}
 
-\begin{proposition}[Finite-parameter exactness]
-\label{prop:s-finite}
+\begin{restated}{Proposition}{prop:finite}\label{prop:s-finite}
 FULL retains hard opcode dispatch and rounds
 each relaxed branch target and memory-read result
 to an integer. If every relaxed value differs
@@ -1262,7 +1275,7 @@ For an 8-bit distance-softmax read,
 Thus $\alpha\ge6$, $T\le0.14$ are
 program-independent sufficient conditions
 for the rounded FULL trajectory to equal HARD.
-\end{proposition}
+\end{restated}
 
 \begin{proof}
 \textit{Branch casts.}
@@ -1357,29 +1370,27 @@ mild forward divergence in the measured scene.
 
 \section{Effect of the Relaxation Parameters on the Gradient}
 
-Theorems~\ref{thm:s-exact} and~\ref{thm:s-limit} show
-that exact forward execution and useful gradients
-are distinct properties. We illustrate how $\alpha$
-and $T$ affect surrogate gradients in \textsc{jutari},
-using a target invader sprite whose horizontal placement
-is controlled by the soft primitives.
+Exact forward execution does not establish attribution faithfulness.
+We sweep $\alpha$ in the separate differentiable TIA renderer in
+\textsc{jutari}. A sigmoid gate blends two rendered placements of an
+invader sprite. Figure~\ref{fig:tempheat} instead shows averaged forward
+occupancy as temperature varies.
 
-For the sigmoid branch, we plot the screen-space
-directional derivative
-$\partial(\text{screen})/\partial(\text{control})$
+For this sigmoid gate, we plot the screen-space
+derivative with respect to its control $z$
 while varying $\alpha$ (Figure~\ref{fig:alphatemp}).
 The colour encodes the sign of the derivative:
 red where a pixel brightens as the control increases,
-blue where it darkens. Intensity denotes magnitude.
+blue where it darkens. Colour saturation denotes magnitude, with white near zero.
 The colour bar gives absolute units; each panel
 also reports its peak relative to the row maximum.
 
-For a position
-$\mathrm{pc}=(1-g)\mathrm{pc}_L+g\mathrm{pc}_R$,
-with $g=\sigma(\alpha z)$, the derivative is
+Let $R(x_c)$ be the image rendered at horizontal position $x_c$.
+The surrogate image is $S(g)=gR(x_R)+(1-g)R(x_L)$,
+with $g=\sigma(\alpha z)$. Its derivative is
 \begin{equation}
-\frac{\partial\mathrm{pc}}{\partial z}
-=\alpha g(1-g)(\mathrm{pc}_R-\mathrm{pc}_L).
+\frac{\partial S}{\partial z}
+=\alpha g(1-g)\bigl(R(x_R)-R(x_L)\bigr).
 \end{equation}
 This produces a dipole at the two sprite placements.
 Its magnitude is non-monotonic in $\alpha$ at fixed
@@ -1389,9 +1400,9 @@ relative peaks for $\alpha=2,6,20$ are
 $0.53,1.00,0.15$, respectively. The intermediate
 $\alpha=6$ gives the strongest gradient here.
 
-The forward render in this STE gradient experiment
-remains the exact hard one (Theorem~\ref{thm:s-exact});
-only the surrogate derivative changes. The gradient
+The renderer returns the hard image in the forward pass and uses the
+mixture derivative in the backward pass. The full-system SOFT-STE step
+itself gives no gradient to TIA state or the frame buffer. The gradient
 vanishes as the relaxation approaches its hard limit.
 This is a property of the estimator, not evidence
 that its attributions are faithful.
@@ -1399,15 +1410,15 @@ that its attributions are faithful.
 \begin{figure}[tbh]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_alpha_temp.pdf}
-\caption{Soft branch: the screen-space gradient
-$\partial(\text{screen})/\partial z$ as sharpness
-$\alpha$ is swept in \textsc{jutari}. The gradient
+\caption{Screen-space gradient $\partial S/\partial z$ from the sigmoid
+gate in \textsc{jutari}'s separate differentiable TIA renderer as
+$\alpha$ varies. The gradient
 is a dipole: blue where a sprite leaves, red where
 it arrives. The colour bar is in absolute units
 (here $\pm0.90$); panel values are relative peaks.
 The gradient is strongest at $\alpha=6$ and nearly
 vanishes at $\alpha=20$ as the gate saturates.
-The STE forward remains bit-exact.}
+The renderer's forward image equals the hard render.}
 \label{fig:alphatemp}
 \end{figure}
 
@@ -1415,11 +1426,11 @@ The STE forward remains bit-exact.}
 \label{app:relax}
 
 SOFT-STE is forward-exact independently of $\alpha$
-and $T$ (Theorem~\ref{thm:s-exact}). FULL instead
-relaxes conditional branches and memory reads without
-STE correction, retaining hard opcode dispatch.
-Every relaxed branch target and byte read is rounded
-back to an integer. Proposition~\ref{prop:s-finite}
+and $T$ (Theorem~\ref{thm:exact}). FULL instead
+relaxes conditional branches and memory reads with straight-through
+rounding. The forward values are rounded integers, while the backward
+rule follows the unrounded computation. Opcode dispatch remains hard.
+FULL has no instruction-level STE join. Proposition~\ref{prop:finite}
 proves that $\alpha\ge6$ and $T\le0.14$ suffice for
 exactness independently of the executed program.
 
@@ -1440,7 +1451,7 @@ for Space Invaders. The green contour marks
 $P_{\mathrm{step}}=1$; the dashed white contour
 marks $0.5$. The star marks the sufficient
 program-independent setting $\alpha=6$, $T=0.14$
-(Proposition~\ref{prop:s-finite}). The likelihood
+(Proposition~\ref{prop:finite}). The likelihood
 model describes the measured boundary, not the
 source of the exactness guarantee.}
 \label{fig:relaxheat}
@@ -1476,7 +1487,7 @@ fraction $f_b=0.374$. Independence is an
 approximation, so $P_{\mathrm{step}}$ is not a
 probabilistic guarantee. Exactness of a particular
 trajectory requires every cast to round correctly;
-Proposition~\ref{prop:s-finite} supplies sufficient
+Proposition~\ref{prop:finite} supplies sufficient
 conditions for this without the likelihood model.
 
 \begin{table}[tb]
@@ -1533,7 +1544,7 @@ $T\le0.14$ to $0.981$ at $T=0.15$ and
 $0.144$ at $T=0.20$. The measured boundary
 agrees with the cast-margin analysis.
 The program-independent guarantee, however,
-comes from Proposition~\ref{prop:s-finite},
+comes from Proposition~\ref{prop:finite},
 not the observed $P_{\mathrm{step}}$ values.
 The same cast-to-integer logic is used in
 \textsc{jaxtari}.
@@ -1543,8 +1554,9 @@ The same cast-to-integer logic is used in
 \includegraphics[width=\textwidth]{figures/fig_divergence_frame.pdf}
 \caption{One frame of the 60-second beam-timed
 Space Invaders comparison. HARD and SOFT-STE are
-pixel-identical. FULL ($\alpha=6,T=0.14$) remains
-identical throughout the rollout. LEAKY
+pixel-identical. The panel headed \texttt{SOFT a=6 T=0.14} is FULL
+($\alpha=6,T=0.14$), which remains identical throughout the rollout.
+The panel headed \texttt{SOFT a=5.5 T=0.145} is LEAKY
 ($\alpha=5.5,T=0.145$) diverges mildly:
 a column of invaders is missing after a
 sprite-position read rounds incorrectly.}
@@ -1566,7 +1578,7 @@ development wall-time, not person-effort or compute.}
 
 \begin{table*}[p]
 \centering
-\caption{Per-game conformance over the 64 ALE games supported by our \textsc{xitari} configuration. \textbf{Map}: mapper auto-detected by the ports (the set exercises seven of the ten implemented formats: 2K, 4K, F8, F6, E0, FE, F8SC; F4, F6SC and F4SC are implemented but unused here). \textbf{SHA-256}: first 12 hex digits of the ROM image (full hashes ship in the repository manifest; ROMs are not redistributed). \textbf{R}/\textbf{P}: RAM- and pixel-exact against \textsc{xitari} on every evaluated frame (30 NOOP frames for RAM, 60 frames of the fixed action stream for pixels, after the standard 60-NOOP+4-reset boot). All 64 games are exact in both (\checkmark); \textsc{jaxtari} matches \textsc{jutari} game-for-game.}
+\caption{Per-game conformance over the 64 ALE games supported by our \textsc{xitari} configuration. \textbf{Map}: mapper auto-detected by the ports (the set exercises seven of the ten implemented formats: 2K, 4K, F8, F6, E0, FE, F8SC; F4, F6SC and F4SC are implemented but unused here). \textbf{SHA-256}: first 12 hex digits of the ROM image (full hashes ship in the repository manifest; ROMs are not redistributed). \textbf{R}/\textbf{P}: RAM- and pixel-exact against \textsc{xitari} on every evaluated frame (30 frames for RAM and 60 frames for pixels, both of the fixed action stream, after the standard 60-NOOP+4-reset boot). All 64 games are exact in both (\checkmark); \textsc{jaxtari} matches \textsc{jutari} game-for-game.}
 \label{tab:games}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -1648,19 +1660,10 @@ zaxxon & F8 & \texttt{e1c323ce00cc} & \checkmark & \checkmark\\
 \end{table*}
 
 \paragraph{Choosing $\alpha$ and $T$.}
-Proposition~\ref{prop:s-finite} gives
-program-independent sufficient conditions.
-For 6502 branch offsets $|\delta|\le128$,
-$\alpha=6$ gives
-$\tfrac12(1+e^\alpha)\approx202.2>128$.
-For byte reads, the worst-case pull
-$510e^{-1/T}/(1-e^{-1/T})$ is approximately
-$0.40$ at $T=0.14$, below the rounding
-threshold $1/2$. The exact sufficient
-temperature threshold is approximately $0.1443$.
-Thus $\alpha=6,T=0.14$ guarantees
-bit-exact rounded branch and read operations
-under the stated model.
+We use the sufficient setting $\alpha=6,T=0.14$
+from Proposition~\ref{prop:finite}.
+
+
 
 Measurements confirm bit-exact execution over
 6,000 instructions on Pong, Breakout, and
@@ -1671,7 +1674,7 @@ Space Invaders but not Pong or Breakout;
 $T=0.15$ diverges on Pong and Space Invaders
 but not Breakout. The selected setting lies
 near the finite-parameter boundary, retaining
-a useful relaxation gradient while preserving
+nonzero relaxation gradients while preserving
 the exact forward. More extreme parameters
 saturate the branch and read gradients.
 
@@ -1709,7 +1712,9 @@ fixed ROM and state-dependent RAM thresholds.
 \caption{Soft CPU core throughput (Pong,
 3,000 instructions). The simplified bus has
 no TIA, one 4\,KB ROM window, and only the
-RIOT timer. Rates are aggregate instructions/s.}
+RIOT timer. Rates are aggregate instructions/s. The GPU
+entry is the best batch on a Quadro RTX 5000; Table~\ref{tab:s-gpu}
+gives means and spreads per device.}
 \label{tab:s-compare}
 \small
 \setlength{\tabcolsep}{6pt}
@@ -1717,8 +1722,8 @@ RIOT timer. Rates are aggregate instructions/s.}
 \toprule
 Engine and backend & Mode & Instructions/s\\
 \midrule
-\textsc{jutari}, CPU  & single env             & $370{,}100$\\
-\textsc{jaxtari}, CPU & single env             & $1{,}178$\\
+\textsc{jutari}, CPU  & single env, compiled   & $370{,}100$\\
+\textsc{jaxtari}, CPU & single env, eager per instruction & $1{,}178$\\
 \textsc{jaxtari}, CPU & batched (\texttt{vmap}) & ${\sim}60{,}000$\\
 \textsc{jaxtari}, GPU & batched (\texttt{vmap}) & $\mathbf{3{,}119{,}115}$\\
 \bottomrule
@@ -1750,7 +1755,7 @@ and 37 illegal (27 multi-byte NOP variants, 6 LAX, 4 SAX);
 67 bytes lack handlers. Counting every executed instruction
 across 64 conformance ROMs,
 boot plus the 60-frame window covers 134/151 documented opcodes
-in 78.8 million instructions; boot plus 3,600 steps covers
+in 78.8 million instructions; boot plus 3,600 frames covers
 135/151 in 1.21 billion. Neither run executes an illegal
 opcode, USBC, or an unhandled byte. Thus, 64/64 conformance
 does not test illegal opcodes, which have unit-test coverage only.
@@ -1760,7 +1765,7 @@ The script and per-game table ship with the code.
 
 \paragraph{Long horizon.}
 We compared jutari against seed-patched \textsc{xitari}
-over all 3,600 frames (60 times the conformance window),
+over all 3,600 frames (60 times the screen conformance window),
 using the same harness, boot, settings, and action stream,
 without game-over auto-reset. RAM is bit-exact on every frame
 for 63/64 games; screens are pixel-exact for 62/64.
@@ -1795,8 +1800,9 @@ The soft CPU core has a simplified bus:
 no TIA, a single 4\,KB ROM window, and only
 the RIOT timer. It excludes the complete TIA,
 RIOT, and cartridge execution of the full-system
-step. The \textsc{jaxtari} hard interpreter remains eager
-and sequential. Record-and-replay enables compiled,
+step. The \textsc{jaxtari} console used for recording remains eager
+and sequential; the jit-compiled hard machine of Table~\ref{tab:ports}
+is separate. Record-and-replay enables compiled,
 GPU-batched full-system SOFT-STE differentiation,
 but GPU throughput excludes the one-time hard
 recording cost per trajectory.
@@ -1926,7 +1932,7 @@ the step reaches approximately 146,000
 instructions/s on Pong using one Apple M1 Max
 core (median of three runs). In \textsc{jaxtari}, eager execution reaches 943 forward
 and 0.13 gradient instructions/s; record-and-replay
-(below, Table~\ref{tab:s-replay}) avoids this cost.
+(Table~\ref{tab:s-replay}) avoids this cost.
 
 Zygote reverse-mode gradients through this
 full-system step depend strongly on window length.
@@ -1944,7 +1950,8 @@ at 200, and 7 times at 400 instructions.
 
 In \textsc{jutari}, Zygote gradients remain practical
 only for short windows; \textsc{jaxtari} replay has
-flat gradient cost across window lengths.
+approximately constant per-instruction gradient cost
+over the tested 100--3{,}000-instruction windows.
 An efficient \textsc{jutari} reverse pass remains future work.
 
 \paragraph{Full-system replay.}
@@ -1964,8 +1971,8 @@ instructions. Single-trajectory GPU replay is slower
 launch latency. Batched throughput uses a 400-instruction
 trace; the 256-way opcode switch evaluates all branches.
 At $B=1024$, 16\,GB GPUs require 20-instruction
-checkpoints instead of 100; $B=4096$ gradients exceed
-48\,GB (Table~\ref{tab:s-replay}).
+checkpoints instead of 100; at $B=4096$ the gradient
+runs out of the 48\,GB of an A6000.
 
 \begin{table}[tb]
 \centering
@@ -1994,6 +2001,15 @@ A6000    & 48\,GB & $1024$ & $\mathbf{2{,}620{,}000}$ & $\mathbf{254{,}000}$\\
 \end{tabular}
 \end{table}
 
+\paragraph{Single-kernel hard-machine prototype.}
+The Pallas prototype was timed on Pong with 2{,}000 instructions per lane.
+Compilation took 137--183\,s per batch size. We timed the second call once.
+For exactness, we compared the compiled kernel with the XLA engine after
+every instruction on Pong and Space Invaders. Each test used $8$ lanes and
+$3{,}000$ instructions per lane. Seven lanes had one perturbed RAM byte.
+We compared PC, A, X, Y, SP, P, cycles, scanline, frame and a RAM hash after
+each instruction, and all RAM bytes at the end.
+
 \section{Active Development Time}
 \label{app:devtime}
 
@@ -2016,8 +2032,7 @@ The 373 commits form 52 sessions across 29
 calendar days, totalling approximately 5.7
 round-the-clock days of active development
 wall-time. Around 80\% of the calendar span
-is excluded as idle, including travel without
-reliable internet access. The figure is an
+is excluded as idle. The figure is an
 order-of-magnitude estimate, not a controlled
 comparison with conventional development.
 
@@ -2039,15 +2054,16 @@ enter only the relaxation analysis and the surrogate gradient.
 \toprule
 Setting & Value\\
 \midrule
-Soft sharpness $\alpha$       & $2,\,6,\,20$ (gradient-shape study)\\
+Soft sharpness $\alpha$       & $2,\,6,\,20$ (gradient-shape study, Appendix~\ref{app:relax})\\
 Soft temperature $T$          & swept; \textsc{soft-ste} forward independent of $T$\\
 Numeric representation        & float32, integer-valued in $[-2^{24},2^{24}]$\\
 Boot sequence                 & 60 NOOP + 4 RESET frames\\
-Episode-start randomization   & 0--30 random NOOPs (Mnih-style)\\
 Conformance window            & 30 frames (RAM), 60 frames (screen)\\
-Throughput rollout length     & 3{,}000 CPU instructions\\
-Throughput batch sizes $N$    & 1, 16, 64, 256, 1024, 4096, 16384, 65536\\
-Throughput repeats            & 10 (GPU), 3 (CPU baseline); JIT warm-up excluded\\
+Throughput (soft CPU core)    & 3{,}000-instruction rollouts; batch sizes and repeats in Tables~\ref{tab:s-batched} and~\ref{tab:s-gpu}; JIT warm-up excluded\\
+Throughput (full-system replay) & 400-instruction traces; settings in Table~\ref{tab:s-replay}\\
+\addlinespace
+Scoring study (Section~\ref{sec:gradcal}) & 10 games, scenes at frames 120, 240, 360 (and 120--700 in steps of 20 for repeated contexts); NOOP continuation; horizons $H\in\{1,4,16,64\}$; interventions $\delta\in\{-16,-1,+1,+16\}$\\
+Study relaxation settings     & SOFT-STE branch gate $\alpha\in\{3,10,30\}$; address relaxation $T\in\{0.25,1\}$ ($\alpha=10$), window $\pm4$ cells\\
 \bottomrule
 \end{tabular}
 \end{table}

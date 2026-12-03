@@ -15,7 +15,7 @@ LEFT  : the gate g(z) vs z for the three alpha.
 RIGHT : the gradient dg/dz vs z for the three alpha.
 
 Operating point z = 0.25 (used in the paper) is marked on both panels.
-Key message: alpha=20 saturates (no gradient away from 0); alpha=2 is shallow
+Key message: alpha=20 saturates (small gradient away from 0); alpha=2 is shallow
 (weak, broad gradient); alpha=6 gives the largest gradient at z=0.25.
 
   python3 make_sigmoid_fig.py
@@ -96,7 +96,7 @@ def main():
 
     # ---- annotations: the key message, drawn directly on the panels ------
     # alpha=20 saturates -> ~0 gradient away from z=0
-    axR.annotate(r"$\alpha=20$: saturated," "\n" r"no gradient",
+    axR.annotate(r"$\alpha=20$: saturated," "\n" r"small gradient",
                  xy=(1.55, deriv[20][np.searchsorted(z, 1.55)] + 0.05),
                  xytext=(1.05, ymax * 0.74), fontsize=6.0, color=INK,
                  ha="left", va="center",
