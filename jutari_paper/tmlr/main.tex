@@ -35,29 +35,7 @@ Ground Truth for Explainable AI}
 \maketitle
 
 \begin{abstract}
-Explanation requires ground truth: to verify an account of a system, we must
-know its inner functioning---precisely what is missing wherever explainable AI
-(XAI) is most needed. Today's study objects are either simple, with a known
-but trivial mechanism, or genuinely complex, with no ground-truth mechanism
-against which to check explanations. We remove this dichotomy with a real
-computer architecture that is fully specified and differentiable. We
-re-implement the Atari 2600 Video Computer System (VCS) as two independent
-emulators, \textsc{jutari} (Julia) and \textsc{jaxtari} (JAX), validated
-bit-for-bit against \textsc{xitari}: 64/64 byte-identical RAM and 64/64
-pixel-identical screens on tested Arcade Learning Environment (ALE)
-trajectories. A full-system soft step executes the exact hard machine
-and supplies surrogate gradients through CPU registers, RAM, and ROM bytes.
-We prove forward equivalence by construction and
-measure zero soft-handler disagreements in
-\textsc{jutari} (64 games) and \textsc{jaxtari}
-(9 games spanning the exercised mapper families). Exact interventions on
-the hard machine independently test these gradients. A companion study
-finds that vanilla saliency can fail this test, while interventions
-recover more of the causal structure. GPU batching reaches ${\sim}3.1$M instructions/s for the
-simplified soft CPU core; full-system SOFT-STE record-and-replay
-reaches 2.62M forward and 254k gradient instructions/s
-at batch size 1024, excluding sequential recording. Both ports
-will be released under the MIT license upon acceptance.
+Verifying explanations requires a system whose mechanism is both complex and fully known. We reimplement the Atari 2600 VCS as two independent differentiable emulators, \textsc{jutari} in Julia and \textsc{jaxtari} in JAX. They run original cartridge ROMs and include the 6507 CPU, TIA graphics, and RIOT RAM, timer, and input. Against \textsc{xitari}, 64/64 games have identical RAM over 30 frames and identical pixels over 60 frames of a fixed action stream after the standard ALE boot. We prove that SOFT-STE preserves exact hard execution while supplying surrogate gradients. Exact interventions on the hard machine provide a reference independent of the backward rule. We score $128\times127$ RAM-to-RAM pairs across 30 scenes from 10 games and horizons of 1 to 64 frames. SOFT-STE has 91.5--94.5\% precision and 97.5--100\% sign agreement but detects only 1.9--3.0\% of RAM dependencies. Branches, computed addresses, and bit operations block these gradients. Changing branch-gate sharpness leaves the scores unchanged. We combine exact difference propagation along a path-locked trace with hard rollouts that flip decisions selected by unit changes. Recall reaches 64.7\% at 1 frame and 59.5\% at 64 frames, with 92.4\% and 83.1\% precision. At 1 frame, 54.9\% of unit-sensitive pairs are predicted exactly. Exact traces explain every sampled remaining miss. Boundary contributions identify responsible ROM decisions. For joystick interventions at 1 frame, recall reaches 88.5\%, compared with 12.9\% for SOFT-STE-style interior. Flip rollouts execute 8.6 times the full intervention oracle's instructions.
 \end{abstract}
 
 \section{Introduction}
@@ -101,18 +79,13 @@ reference \citep{stella} used by the original DQN work.
 
 Our contributions are:
 \begin{itemize}
-  \item \textbf{Two VCS ports.} Independent Julia and JAX implementations
-  reproducing reference RAM and screens on all 64 tested ALE games.
-  \item \textbf{Exact-forward differentiation.} A full-system STE step
-  (Theorem~\ref{thm:exact}) and bounds for relaxed execution
-  (Theorem~\ref{thm:limit}).
-  \item \textbf{Mechanism-grounded evaluation.} Exact interventions
-  test surrogate attributions to ROM, RAM, registers, and inputs.
-  \item \textbf{AI-assisted implementation.} Approximately 137 hours
-  of active development time, with agent-written code checked by
-  three conformance harnesses.
-  \item \textbf{Reproducible measurements.} Bit- and pixel-exactness,
-  gradient checks, and CPU/GPU throughput with explicit scope.
+\item We provide two independent differentiable ports, \textsc{jutari} in Julia and \textsc{jaxtari} in JAX, with a conformance protocol against \textsc{xitari}. For 64/64 games, RAM is identical over 30 frames and pixels are identical over 60 frames of a fixed action stream after the standard ALE boot.
+
+\item We prove forward equivalence for SOFT-STE (Theorem~\ref{thm:exact}) and use exact interventions as ground truth, with gradients as methods under test (Section~\ref{sec:gradcal}). We measure zero soft-handler disagreements on 64 games in \textsc{jutari} and 9 in \textsc{jaxtari}, covering every exercised mapper family.
+
+\item We measure SOFT-STE's blind spots at branches, computed addresses, and bit operations, and recover most measured dependencies with exact differences plus boundary terms (Section~\ref{sec:boundary}). Exact traces explain every sampled remaining miss, including effects seen only under tested $\pm16$ interventions, nested flips, and I/O reads that decide first (Section~\ref{sec:gradcal}).
+
+\item We provide reproducible CPU and GPU measurements, a jit-compiled full-system hard machine for batched rollouts, and a single-kernel GPU prototype of its CPU part \todo{GPU exactness check}. The code will be released under the MIT license upon acceptance.
 \end{itemize}
 
 \section{Background and Related Work}
@@ -233,7 +206,11 @@ exercised by the 64 games. Table~\ref{tab:ports} summarises the ports.
 \caption{Port statistics and instruction throughput.
 CPU: Apple M1 Max; GPU: GTX 1080 Ti / RTX 5000
 for the soft CPU core, RTX A6000 for full-system replay
-($B=1024$, forward/gradient). GPU rates exclude recording.}
+($B=1024$, forward/gradient). GPU rates exclude recording.
+Lines are non-blank source lines; tests are \texttt{@test} assertions
+(\textsc{jutari}) and test functions (\textsc{jaxtari}).
+$^{*}$Apple M3 Pro, one thread: \textsc{jutari}'s native hard machine
+and \textsc{jaxtari}'s jit-compiled full-system hard machine.}
 \label{tab:ports}
 \small
 \begin{tabular}{lcc}
@@ -241,9 +218,9 @@ for the soft CPU core, RTX A6000 for full-system replay
  & \textsc{jutari} & \textsc{jaxtari} \\
 \midrule
 Language / AD            & Julia / Zygote & JAX / XLA \\
-Source lines            & 8{,}630 & 10{,}111 \\
-Test lines              & 6{,}052 & 11{,}855 \\
-Test cases              & ${\sim}1{,}183$ & 803 \\
+Source lines            & 8{,}585 & 12{,}838 \\
+Test lines              & 5{,}710 & 11{,}169 \\
+Tests                   & 1{,}226 & 869 \\
 Opcode bytes            & 189 & 189 \\
 Cartridge mappers       & 10 & 10 \\
 RAM-exact (of 64)       & \textbf{64} & \textbf{64} \\
@@ -254,6 +231,7 @@ Soft CPU core, batched CPU & --- & ${\sim}60{,}000$ \\
 Soft CPU core, batched GPU & --- & \textbf{$\sim$3.1\,M} \\
 Full-system soft step (CPU) & ${\sim}146{,}000$ & --- \\
 Full-system replay, batched GPU & --- & 2.6\,M/254\,k \\
+Hard machine, 1 env (CPU)$^{*}$ & ${\sim}3.3$\,M & $180{,}472$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -530,7 +508,7 @@ The full proof is in Appendix~\ref{app:proofs}.
 
 At $\alpha=6$, $T=0.14$, FULL was bit-exact over
 6,000 instructions on Pong, Breakout, and Space
-Invaders (supplement). LEAKY uses $\alpha=5.5$,
+Invaders (Appendix~\ref{app:relax}). LEAKY uses $\alpha=5.5$,
 $T=0.145$ just outside the sufficient region,
 with mild forward divergence.
 
@@ -690,7 +668,7 @@ wall-time. This is an order-of-magnitude estimate,
 not a controlled trial or measure of person-effort
 or compute. Coding agents wrote and debugged most
 of the ${\sim}18{,}700$ source lines under automated
-conformance tests (details in the supplement).
+conformance tests (Appendix~\ref{app:devtime}).
 
 \subsection{Proof of Concept: Gradients and Interventions}
 
@@ -823,47 +801,20 @@ exact differences + boundary  & 59.5 & 83.1 & 26.1 & 77.6 \\
 
 \section{Discussion}
 
-The ports reproduce all tested reference trajectories.
-SOFT-STE is forward-exact by construction
-(Theorem~\ref{thm:exact}); the rounded relaxed variant
-is also exact within the conditions of
-Proposition~\ref{prop:finite}. Neither result
-guarantees attribution faithfulness, as the
-intervention tests demonstrate.
+The ports reproduce all reference trajectories in the reported short conformance tests. SOFT-STE is forward-exact by construction (Theorem~\ref{thm:exact}). The rounded relaxed variant is exact under the conditions of Proposition~\ref{prop:finite}. Neither result guarantees attribution faithfulness. Against exact interventions, SOFT-STE is precise where it is nonzero but has only 1.9--3.0\% recall. Dependencies in these programs pass through branches, computed addresses, and bit operations. The corresponding hard decisions have zero ordinary derivative almost everywhere under a piecewise constant extension to real inputs. This zero is a property of hard execution, not an artefact of the relaxation. Gradients confined to the executed path therefore miss dependencies carried by changed control flow by construction. Adding decision boundary terms recovers most dependencies and identifies the responsible code (Section~\ref{sec:boundary}). This requires hard rollouts executing 8.6 times the intervention oracle's instructions. These results suggest a caution for XAI on learned systems. An attribution can be correct wherever it is nonzero and still omit most of the mechanism. Precision alone does not establish faithfulness. Recall against interventions must also be measured.
 
-The authors designed the hard/soft split and
-full-system STE step, the stored-switch
-(max-pooling) view restricting surrogates to
-discrete indices, the three conformance harnesses
-using two independent ports as the oracle, and
-the program-independent $\alpha/T$ bounds.
-Agents wrote and debugged most code under this
-oracle. Conformance exposed \textsc{xitari}'s
+\paragraph{What the authors designed and what agents implemented.}
+The authors designed the forward-exact split between the hard machine and its soft handlers. They designed the stored-switch view, in which only discrete indices need a sampler or a boundary term. They also designed the intervention protocol and the boundary-term method. The authors specified three conformance harnesses for instruction-level, cross-port, and screen checks, using two independent ports. Coding agents wrote and debugged most of the code under these harnesses. Active development took about 137 hours. Every reported number was produced by committed scripts.
+Conformance exposed \textsc{xitari}'s
 time-dependent Superchip RAM seed; the deterministic
 seed-zero patch ships with the code.
 
 \paragraph{Limitations and next steps.}
-Conformance covers tested trajectories, not all
-executions. Audio is absent. \textsc{jutari}/Zygote gradients remain practical
-only for short windows. Full-system \textsc{jaxtari}
-GPU replay requires eager, sequential recording per
-trajectory, and gradient batch size is memory-limited. The next step is
-to intervene on a game variable, re-render
-bit-exactly, and measure the resulting change in
-a learned agent's action. Calibration on the
-known machine must come first.
+Conformance covers only tested trajectories. The short checks span 30 RAM frames and 60 screen frames. Over 3,600 frames, \textsc{jutari} is RAM-exact on 63 of 64 games and pixel-exact on 62 of 64. A late conformance bug in \textsc{jaxtari} on a paddle game was found and fixed during this study. This illustrates both the value and limitations of finite tests. Audio is absent. The boundary method is first order and does not recursively add nested flips. Effects seen only under larger $\pm16$ interventions lie outside unit-step methods. Precision falls to about 83\% at 64 frames. Flip rollouts execute more instructions than the intervention oracle. The method's value is the decomposition and named decisions, not speed. Fast batched hard machines therefore matter. A single-kernel GPU prototype of the emulated CPU is promising, but its exactness remains to be checked \todo{exactness}. The systematic calibration covers RAM-to-RAM effects in 10 games and joystick causes in the applicable subset. It does not calibrate screen outputs or learned agents. Gradients through \textsc{jutari} with Zygote are practical only for short windows. Replay in \textsc{jaxtari} requires sequential recording. The next step is to score established attribution methods and learned agents against the same interventions. Calibration on the known machine must come first.
 
 \section{Conclusion}
 
-We provide a complex, fully known machine for
-mechanism-grounded XAI. Two Atari VCS ports
-reproduce the reference on 64 tested games.
-A full-system soft step preserves exact forward
-execution while supplying surrogate gradients.
-Exact interventions expose where those gradients
-agree with the known mechanism and where they fail.
-This provides a reference for testing explanations
-rather than relying on their plausibility.
+We provide a complex, fully known, differentiable real computer for mechanism-grounded XAI. Two independent ports reproduce the reference bit-for-bit on 64 games within the tested short conformance windows. Exact forward execution is paired with surrogate gradients. Exact interventions provide the reference for evaluating those gradients. They show that SOFT-STE is precise on its predicted support but misses dependencies carried by discrete decisions. Exact difference propagation along executed paths, combined with boundary terms, recovers most measured dependencies in the pooled study. Boundary contributions name the ROM decisions that carry them. These results distinguish execution correctness from explanation faithfulness. Explanations can therefore be tested through predicted support, sign, and effect size, rather than judged by plausibility alone.
 
 \subsubsection*{Broader Impact Statement}
 This work involves no human subjects, personal data, or sensitive information. The
@@ -1461,6 +1412,7 @@ The STE forward remains bit-exact.}
 \end{figure}
 
 \section{Forward Bit-Exactness Under Full Relaxation}
+\label{app:relax}
 
 SOFT-STE is forward-exact independently of $\alpha$
 and $T$ (Theorem~\ref{thm:s-exact}). FULL instead
@@ -2043,6 +1995,7 @@ A6000    & 48\,GB & $1024$ & $\mathbf{2{,}620{,}000}$ & $\mathbf{254{,}000}$\\
 \end{table}
 
 \section{Active Development Time}
+\label{app:devtime}
 
 Figure~\ref{fig:timeline} gives the version-control
 evidence for the active development time estimate.
