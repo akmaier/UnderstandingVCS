@@ -664,17 +664,6 @@ replay reaches 2.62M forward and 254k gradient
 instructions/s on an A6000 ($B=1024$), excluding
 sequential recording.
 
-\subsection{Active Development Time}
-
-The version-control log records 373 commits over
-29 days; splitting at three-hour gaps gives 52
-sessions totalling 136.8 hours of active development
-wall-time. This is an order-of-magnitude estimate,
-not a controlled trial or measure of person-effort
-or compute. Coding agents wrote and debugged most
-of the ${\sim}21{,}400$ source lines under automated
-conformance tests (Appendix~\ref{app:devtime}).
-
 \subsection{Proof of Concept: Gradients and Interventions}
 
 \begin{figure}[t]
@@ -811,11 +800,8 @@ exact differences + boundary  & 59.5 & 83.1 & 26.1 & 77.6 \\
 
 The ports reproduce all reference trajectories in the reported short conformance tests. SOFT-STE is forward-exact by construction (Theorem~\ref{thm:exact}). The rounded relaxed variant is exact under the conditions of Proposition~\ref{prop:finite}. Neither result guarantees attribution faithfulness. Against exact interventions, SOFT-STE is precise where it is nonzero but has only 1.9--3.0\% recall. Dependencies in these programs pass through branches, computed addresses, and bit operations. The corresponding hard decisions have zero ordinary derivative almost everywhere under a piecewise constant extension to real inputs. This zero is a property of hard execution, not an artefact of the relaxation. Gradients confined to the executed path therefore miss dependencies carried by changed control flow by construction. Exact differences + boundary recovers most measured dependencies in the pooled study and identifies the responsible code (Section~\ref{sec:boundary}). At $H=64$ frames, the hard flip rollouts execute 8.6 times the intervention oracle's instructions. These results suggest a caution for XAI on learned systems. An attribution can be correct wherever it is nonzero and still omit most of the mechanism. Precision alone does not establish faithfulness. Recall against interventions must also be measured.
 
-\paragraph{What the authors designed and what agents implemented.}
-The authors designed the forward-exact split between the hard machine and its soft handlers. They designed the stored-switch view. Exact differences handle integer value operations, including shifts, masks and carries. Samplers or boundary terms handle discrete selections. They also designed the intervention protocol and the boundary-term method. The authors specified three conformance harnesses for instruction-level, cross-port, and screen checks, using two independent ports. Coding agents wrote and debugged most of the code under these harnesses. Every reported number was produced by committed scripts.
-Conformance exposed \textsc{xitari}'s
-time-dependent Superchip RAM seed; the deterministic
-seed-zero patch ships with the code.
+\paragraph{Author contributions and use of coding agents.}
+The authors designed the forward-exact split between the hard machine and its soft handlers. They designed the stored-switch view, intervention protocol, and boundary-term method. Exact differences handle integer value operations, including shifts, masks, and carries. Samplers or boundary terms handle discrete selections. The authors specified three conformance harnesses for instruction-level, cross-port, and screen checks, using two independent ports. Coding agents wrote and debugged most of the code under these harnesses. Committed scripts produced every reported number. Conformance exposed \textsc{xitari}'s time-dependent Superchip RAM seed. The code includes a deterministic seed-zero patch.
 
 \paragraph{Limitations and next steps.}
 Conformance covers only tested trajectories. The short checks span 30 RAM frames and 60 screen frames. Over 3,600 frames, \textsc{jutari} is RAM-exact on 63 of 64 games and pixel-exact on 62 of 64. A late conformance bug in \textsc{jaxtari} on a paddle game was found and fixed during this study. This illustrates both the value and limitations of finite tests. Audio is absent. The boundary method is first order and does not recursively add nested flips. Effects seen only under larger $\pm16$ interventions lie outside unit-step methods. Precision falls to about 83\% at 64 frames. Flip rollouts execute more instructions than the intervention oracle. The method's value is the decomposition and named decisions, not speed. Fast batched hard machines therefore matter. The systematic calibration covers RAM-to-RAM effects in 10 games and joystick causes in the applicable subset. It does not calibrate screen outputs or learned agents. Gradients through \textsc{jutari} with Zygote are practical only for short windows. Replay in \textsc{jaxtari} requires sequential recording. A single-kernel GPU engine for these rollouts is in progress; its CPU part is already bit-exact and reaches $352$M instructions/s. The next step is to score established attribution methods and learned agents against the same interventions. Calibration on the known machine must come first.
@@ -827,10 +813,7 @@ We provide a complex, fully known, differentiable real computer for mechanism-gr
 \subsubsection*{Broader Impact Statement}
 This work involves no human subjects, personal data, or sensitive information. The
 commercial Atari ROMs are used only as fixed inputs; they are copyrighted and
-\emph{not} redistributed---we release SHA-256 hashes for identification only. The
-agentic method is dual-use; pairing autonomy with a strict, automatically checked
-conformance oracle mitigates its central risk, silent divergence from the
-reference, without eliminating it.
+\emph{not} redistributed---we release SHA-256 hashes for identification only. Coding agents wrote most of the code, and every change was checked against an automatic conformance oracle using two independent ports. These checks limit but do not eliminate the risk of AI-written code silently diverging from the reference.
 
 
 \bibliography{references}
@@ -1564,18 +1547,6 @@ sprite-position read rounds incorrectly.}
 \label{fig:divframe}
 \end{figure*}
 
-\begin{figure*}[p]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_timeline.pdf}
-\caption{Active development time reconstructed from
-the version-control log. The curve shows cumulative
-commits; shaded bands denote sessions separated by
-at most three hours between commits. The 373 commits
-form 52 sessions totalling 136.8 hours over a
-29-day calendar window. This is estimated
-development wall-time, not person-effort or compute.}
-\label{fig:timeline}
-\end{figure*}
 
 \begin{table*}[p]
 \centering
@@ -2013,32 +1984,6 @@ every instruction on Pong and Space Invaders. Each test used $8$ lanes and
 $3{,}000$ instructions per lane. Seven lanes had one perturbed RAM byte.
 We compared PC, A, X, Y, SP, P, cycles, scanline, frame and a RAM hash after
 each instruction, and all RAM bytes at the end.
-
-\section{Active Development Time}
-\label{app:devtime}
-
-Figure~\ref{fig:timeline} gives the version-control
-evidence for the active development time estimate.
-All figures derive from the project's \texttt{git}
-history, which will be released with the code.
-Commit timestamps provide a wall-time proxy,
-not a direct measurement of person-effort,
-coding-agent compute, or total labour.
-
-We group commits into sessions separated by
-gaps greater than three hours. This exceeds
-the median in-session gap of approximately
-13 minutes. A two-hour cutoff gives 106 hours;
-a four-hour cutoff gives 162 hours, compared
-with 136.8 hours at three hours.
-
-The 373 commits form 52 sessions across 29
-calendar days, totalling approximately 5.7
-round-the-clock days of active development
-wall-time. Around 80\% of the calendar span
-is excluded as idle. The figure is an
-order-of-magnitude estimate, not a controlled
-comparison with conventional development.
 
 \section{Fixed Settings and Parameters}
 
