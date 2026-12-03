@@ -557,7 +557,7 @@ indices are provably zero. \emph{Event} comprises
 collision latches and lost lives, also with zero
 naive gradients. \emph{Score} records game scores.
 
-Every method is a method under test, never the reference: its predicted effects are compared with the exact interventions in Eq.~\ref{eq:intervention}. For a cause $u$ and an output $o$, a method makes testable claims about whether $u$ affects $o$ at all, the sign of the effect, and its exact size for a unit change. Section~\ref{sec:gradcal} scores SOFT-STE, address relaxation, exact differences alone, one-sided interior + boundary, and exact differences + boundary on RAM effects. The bilinear sampler is assessed by sign and support on the Space Invaders probe. FULL and LEAKY are not scored quantitatively. For a cause $u$ and an output $o$, each method makes testable claims about whether $u$ affects $o$ at all, the sign of that effect, and its exact size for a unit change. These claims are assessed through support, sign agreement, and exact agreement for unit changes. Ranking established attribution methods is left to future work.
+Every method is a method under test, never the reference: its predicted effects are compared with the exact interventions in Eq.~\ref{eq:intervention}. For a cause $u$ and an output $o$, a method makes testable claims about whether $u$ affects $o$ at all, the sign of the effect, and its exact size for a unit change. Section~\ref{sec:gradcal} scores SOFT-STE, address relaxation, exact differences alone, one-sided interior + boundary, and exact differences + boundary on RAM effects. The bilinear sampler is assessed by sign and support on the Space Invaders probe. FULL and LEAKY are not scored quantitatively. These claims are assessed through support, sign agreement, and exact agreement for unit changes. Ranking established attribution methods is left to future work.
 
 
 \section{Differentiating Through Discrete Decisions}
@@ -920,7 +920,8 @@ w_i(a)=\frac{e^{-|i-a|/T}}{\sum_j e^{-|j-a|/T}},
 where $i$ and $j$ run over the memory indices and the address $a$ is treated as a
 real number, so that $\mathrm{peek}_{\mathrm{R}}\!\to r_a$ as $T\to0$ while the
 address can carry a nonzero gradient for $T>0$ (it is zero where the neighbouring
-cells are equal). The executed SOFT-STE path uses the exact one-hot
+cells are equal). For an integer address $a$ we write $w_k:=w_{a+k}(a)$ for the
+weight at offset $k$, so $w_0$ is the weight of the addressed cell. The executed SOFT-STE path uses the exact one-hot
 read~\eqref{eq:s-peek}; FULL and LEAKY use~\eqref{eq:s-read}
 with straight-through rounding. The forward value is rounded to an
 integer, while the backward rule follows the unrounded read.
@@ -1369,6 +1370,7 @@ outside the sufficient region and exhibits
 mild forward divergence in the measured scene.
 
 \section{Effect of the Relaxation Parameters on the Gradient}
+\label{app:gradshape}
 
 Exact forward execution does not establish attribution faithfulness.
 We sweep $\alpha$ in the separate differentiable TIA renderer in
@@ -1552,7 +1554,7 @@ The same cast-to-integer logic is used in
 \begin{figure*}[p]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_divergence_frame.pdf}
-\caption{One frame of the 60-second beam-timed
+\caption{One frame of the 60-second (1{,}800 environment frames at 30 per second) beam-timed
 Space Invaders comparison. HARD and SOFT-STE are
 pixel-identical. FULL ($\alpha=6,T=0.14$) remains identical on all
 1{,}800 frames of the rollout. LEAKY ($\alpha=5.5,T=0.145$) differs from
@@ -1713,8 +1715,9 @@ fixed ROM and state-dependent RAM thresholds.
 3,000 instructions). The simplified bus has
 no TIA, one 4\,KB ROM window, and only the
 RIOT timer. Rates are aggregate instructions/s. The GPU
-entry is the best batch on a Quadro RTX 5000; Table~\ref{tab:s-gpu}
-gives means and spreads per device.}
+entry is the best batch on a Quadro RTX 5000; its mean and spread
+are reported in Appendix~\ref{app:throughput}, and Table~\ref{tab:s-gpu}
+gives the GTX 1080 Ti measurements.}
 \label{tab:s-compare}
 \small
 \setlength{\tabcolsep}{6pt}
@@ -1790,6 +1793,7 @@ both ports reproduce the resulting byte sequence. A second
 patch adds a bus-trace hook for debugging. Both ship with the code.
 
 \section{Throughput}
+\label{app:throughput}
 
 One step is one CPU instruction, not an ALE
 frame. We distinguish the soft CPU core, used
@@ -2054,7 +2058,7 @@ enter only the relaxation analysis and the surrogate gradient.
 \toprule
 Setting & Value\\
 \midrule
-Soft sharpness $\alpha$       & $2,\,6,\,20$ (gradient-shape study, Appendix~\ref{app:relax})\\
+Soft sharpness $\alpha$       & $2,\,6,\,20$ (gradient-shape study, Appendix~\ref{app:gradshape})\\
 Soft temperature $T$          & swept; \textsc{soft-ste} forward independent of $T$\\
 Numeric representation        & float32, integer-valued in $[-2^{24},2^{24}]$\\
 Boot sequence                 & 60 NOOP + 4 RESET frames\\
