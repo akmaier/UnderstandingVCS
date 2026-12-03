@@ -14,7 +14,7 @@ Fig. "pipeline" draws it:
      cart's current bank / slice mapping, TIA / RIOT / Superchip reads
      replayed from the hard bus as constants;
   3. every CPU register and RAM cell is returned as STE(soft, hard) =
-     soft + sg(hard - soft): forward = hard, gradient = d(soft)/d(inputs).
+     hard + (soft - sg(soft)): forward = hard exactly, gradient = d(soft)/d(inputs).
 
 TIA, RIOT, cartridge and frame-buffer state live in the hard console and
 carry no gradient. Gradients reach registers, RAM and ROM bytes — the
@@ -120,7 +120,9 @@ _CTX_OFF = dict(
 
 
 def _ste(soft, hard):
-    return soft + jax.lax.stop_gradient(jnp.float32(hard) - soft)
+    # hard + (soft - sg(soft)): forward is exactly `hard` in float32 (soft - soft = 0
+    # exactly); the old form soft + sg(hard - soft) can round (1 + (-0.3) ... = 0.99999994).
+    return jnp.float32(hard) + (soft - jax.lax.stop_gradient(soft))
 
 
 def _soft_and_hard(state: SoftCPUState, bus: SoftBus, con: Console):
@@ -138,7 +140,7 @@ def _join(s: SoftCPUState, b: SoftBus, h: dict):
         P_N=_ste(s.P_N, (p >> 7) & 1), P_Z=_ste(s.P_Z, (p >> 1) & 1),
         P_C=_ste(s.P_C, p & 1), P_V=_ste(s.P_V, (p >> 6) & 1))
     hard_ram = jnp.asarray(h["ram"])
-    new_ram = b.ram + jax.lax.stop_gradient(hard_ram - b.ram)
+    new_ram = hard_ram.astype(jnp.float32) + (b.ram - jax.lax.stop_gradient(b.ram))
     return new_state, b._replace(ram=new_ram)
 
 

@@ -14,6 +14,21 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### ✅ STE join exact in floating point: hard + (soft - sg(soft)) — 2026-12-03
+- **Symptom** (found by the manuscript read-through, not by a failing run): both ports joined
+  soft and hard values as `soft + sg(hard - soft)`. Algebraically that is `hard`, but not in
+  float32: h=1, s=-0.3 gives 0.99999994 (4 of 200k random (h, s) pairs). Theorem 1's proof
+  claimed exact equality "for every value of s". No measured run was affected (soft == hard
+  before the join almost everywhere; every Jacobian run asserted forward == hard).
+- **Fix**: `hard + (soft - sg(soft))` (forward: soft - soft == 0 exactly, hard + 0 == hard;
+  gradient unchanged) at every join: jaxtari `diff/soft_system.py` (_ste, RAM), `diff/
+  soft_replay.py` (_ste, RAM), `diff/soft_step.py` (_ste); jutari `diff/SoftSystem.jl`
+  (_ste, RAM), `diff/SoftStep.jl` (branch PC, cycles). Proof updated in the TMLR manuscript.
+- **Verified**: jutari Pkg.test 2,344/2,344 (incl. "full-system SOFT step: soft == hard on
+  real ROMs"); jaxtari soft-path tests (soft_system, soft_replay, soft_relaxation,
+  soft_boundary, shadow, p1h_soft) 68/68; pong_f120 Jacobian (alpha=10, T=0) recomputed:
+  forward exact, J and RAM frames bit-identical to the committed file.
+
 ### ✅ FASTHARD + Pallas prototype: paddle dump-pot check at the exact bus-op cycle — 2026-12-03
 - **Symptom**: after the eager jaxtari fix 0b7a390d (pong frames 457-461), FASTHARD still used the
   instruction-start cycle for the dump-pot INPT read and the VBLANK-release stamp, so it would diverge

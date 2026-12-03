@@ -1290,7 +1290,7 @@ def _straight_through(soft: jnp.ndarray, hard: jnp.ndarray) -> jnp.ndarray:
     through the sigmoid-blended `soft` value (the surrogate gradient of
     Corollary 1), so a `jax.grad` of a trace gets a meaningful
     contribution from both branch destinations."""
-    return soft + jax.lax.stop_gradient(hard - soft)
+    return hard + (soft - jax.lax.stop_gradient(soft))   # forward exactly hard (float32)
 
 
 def _do_branch(state: SoftCPUState, bus: SoftBus,

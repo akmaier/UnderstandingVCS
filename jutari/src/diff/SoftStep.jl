@@ -2013,7 +2013,7 @@ function _func_do_branch(state, bus, flag_field::Symbol,
     # Straight-through: forward = hard PC, backward = soft (sigmoid) PC.
     # `_stop_gradient` makes the additive offset opaque to Zygote, so
     # the backward pass sees only the `pc_soft` term — matching the
-    # jaxtari `pc_soft + jax.lax.stop_gradient(pc_hard - pc_soft)`
+    # jaxtari `pc_hard + (pc_soft - jax.lax.stop_gradient(pc_soft))`
     # straight-through construction.
     #
     # Relaxation study: with the straight-through correction dropped the
@@ -2021,13 +2021,13 @@ function _func_do_branch(state, bus, flag_field::Symbol,
     # the branch flips (large alpha → equals the hard PC; small alpha → the
     # blend crosses a rounding boundary and control flow diverges).
     new_pc = _relax_on[] ? straight_through_round(pc_soft) :
-                           pc_soft + _stop_gradient(pc_hard - pc_soft)
+                           pc_hard + (pc_soft - _stop_gradient(pc_soft))
 
     # Cycles +1 when taken. Same straight-through dance.
     extra_hard = take_hard ? 1f0 : 0f0
     g          = 1f0 / (1f0 + exp(-10f0 * flag_logit))   # sigmoid
     extra_soft = g
-    extra      = extra_soft + _stop_gradient(extra_hard - extra_soft)
+    extra      = extra_hard + (extra_soft - _stop_gradient(extra_soft))
     return update_state(state;
         PC=new_pc, cycles=state.cycles + 2f0 + extra,
     ), bus

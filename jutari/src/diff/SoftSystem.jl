@@ -13,7 +13,7 @@
 #      ROM bytes through the hard cart's current bank / slice mapping, TIA / RIOT
 #      / Superchip reads replayed from the hard bus as constants;
 #   3. every CPU register and RAM cell is returned as STE(soft, hard) =
-#      soft + sg(hard - soft): forward = hard, gradient = d(soft)/d(inputs).
+#      hard + (soft - sg(soft)): forward = hard exactly, gradient = d(soft)/d(inputs).
 #
 # TIA, RIOT, cartridge and frame buffer state live in the hard console and carry
 # no gradient. Gradients reach registers, RAM and ROM bytes — the quantities the
@@ -21,7 +21,9 @@
 
 import ..ConsoleModule: Console, console_step!
 
-@inline _ste(soft::Real, hard::Real) = soft + _stop_gradient(Float32(hard) - soft)
+# hard + (soft - sg(soft)): forward is exactly `hard` in Float32 (soft - soft == 0);
+# the old form soft + sg(hard - soft) can round (1 + (-0.3) ... = 0.99999994).
+@inline _ste(soft::Real, hard::Real) = Float32(hard) + (soft - _stop_gradient(soft))
 
 # Hard values after the step, as Float32 (cycles kept modulo 2^24 so the
 # integer stays exactly representable in float32).
@@ -87,7 +89,7 @@ function soft_system_step(state::SoftCPUState, bus::SoftBus, con::Console)
                              _ste(s.cycles, h.cycles),
                              _ste(s.P_N, (p >> 7) & 1), _ste(s.P_Z, (p >> 1) & 1),
                              _ste(s.P_C, p & 1), _ste(s.P_V, (p >> 6) & 1))
-    new_ram = b.ram .+ _stop_gradient(h.ram .- b.ram)
+    new_ram = Float32.(h.ram) .+ (b.ram .- _stop_gradient(b.ram))
     return new_state, update_bus(b; ram = new_ram)
 end
 

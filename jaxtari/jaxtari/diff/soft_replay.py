@@ -123,7 +123,7 @@ def record_soft_trace(con: Console, n_steps: int):
 
 
 def _ste(soft, hard):
-    return soft + jax.lax.stop_gradient(hard - soft)
+    return hard + (soft - jax.lax.stop_gradient(soft))   # forward exactly hard (float32)
 
 
 def _replay_step(state: SoftCPUState, bus: SoftBus, x: SoftTrace):
@@ -140,7 +140,7 @@ def _replay_step(state: SoftCPUState, bus: SoftBus, x: SoftTrace):
         cycles=_ste(s.cycles, x.cycles),
         P_N=_ste(s.P_N, x.P_N), P_Z=_ste(s.P_Z, x.P_Z),
         P_C=_ste(s.P_C, x.P_C), P_V=_ste(s.P_V, x.P_V))
-    new_ram = b.ram + jax.lax.stop_gradient(x.ram - b.ram)
+    new_ram = x.ram + (b.ram - jax.lax.stop_gradient(b.ram))
     return new_state, b._replace(ram=new_ram)
 
 
