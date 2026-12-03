@@ -51,7 +51,7 @@ def peek(S, addr, mapper, cx=None):
     coll, miss = cx_catch_up(S, a, np_, cx)
     coll = jnp.where(is_tia, coll, S.collisions)
     S = S._replace(collisions=coll, cx_miss=S.cx_miss | (is_tia & miss))
-    tia_v = tia_read(S, a)
+    tia_v = tia_read(S, a, np_)
     cur = S.total_cycles + np_.astype(jnp.uint32)
     riot_v, rai, cwir = riot_read(S, a, cur)
     value = jnp.where(is_cart, cart_v,
@@ -77,7 +77,7 @@ def poke(S, addr, value, mapper):
     ram = S.ram.at[ri].set(jnp.where(is_ram, v.astype(jnp.uint8), S.ram[ri]))
     beam_cc = S.color_clock + np_ * 3
     beam_sc = S.scanline_cycle + np_
-    tia_f = tia_write_fields(S, a, v, beam_cc, beam_sc, is_tia)
+    tia_f = tia_write_fields(S, a, v, beam_cc, beam_sc, is_tia, np_)
     cur = S.total_cycles + np_.astype(jnp.uint32)
     riot_f = riot_write_fields(S, a, v, cur, is_riot)
     return S._replace(ram=ram, data_bus=v.astype(jnp.uint8), pending=np_,

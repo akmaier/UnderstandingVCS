@@ -108,16 +108,18 @@ def cx_catch_up(S, a, np_, cx):
     return coll, need & ~ready
 
 
-def tia_read(S, a):
-    """`tia_peek` + driven mask + floating-bus noise (bus/system.py)."""
+def tia_read(S, a, np_):
+    """`tia_peek(tia, a, np_)` + driven mask + floating-bus noise (bus/system.py).
+    `np_` = the bus's new pending count: the dump-pot check uses the exact cycle
+    of this bus op, `total_cycles + np_` (jutari Task #98, eager 0b7a390d)."""
     reg = a & 0x0F
     coll = S.collisions[reg & 7].astype(jnp.int32)
     pi = jnp.clip(reg - 8, 0, 3)
     ii = jnp.clip(reg - 8, 0, 5)
-    # eager: total_cycles > dump_disabled_cycle + needed (Python ints); exact
-    # here while total_cycles - dump_disabled_cycle < 2**31.
-    elapsed = jax.lax.bitcast_convert_type(S.total_cycles - S.dump_disabled_cycle,
-                                           jnp.int32)
+    # eager: total_cycles + np_ > dump_disabled_cycle + needed (Python ints);
+    # exact here while the difference is < 2**31.
+    now = S.total_cycles + jnp.asarray(np_).astype(jnp.uint32)
+    elapsed = jax.lax.bitcast_convert_type(now - S.dump_disabled_cycle, jnp.int32)
     charged = elapsed > S.paddle_needed[pi]
     dump_v = jnp.where(S.dump_enabled, 0, jnp.where(charged, 0x80, 0))
     inpt_v = S.inpt[ii].astype(jnp.int32)
@@ -128,9 +130,10 @@ def tia_read(S, a):
     return ((raw & _DRIVEN_MASK[reg]) | noise) & 0xFF
 
 
-def tia_write_fields(S, a, v, beam_cc, beam_sc, enable):
-    """`tia_poke(tia, a, v, beam_cc, beam_sc)`; returns the dict of changed
-    fields, applied only where `enable` holds."""
+def tia_write_fields(S, a, v, beam_cc, beam_sc, enable, np_):
+    """`tia_poke(tia, a, v, beam_cc, beam_sc, np_)`; returns the dict of changed
+    fields, applied only where `enable` holds. The VBLANK dump-pot release is
+    stamped at the exact cycle of this bus op, `total_cycles + np_`."""
     reg = a & 0x3F
     is_colu = (reg >= 0x06) & (reg <= 0x09)
     v8 = jnp.where(is_colu, v & 0xFE, v) & 0xFF
@@ -162,7 +165,9 @@ def tia_write_fields(S, a, v, beam_cc, beam_sc, enable):
         wsync_pending=S.wsync_pending | (enable & (reg == W_WSYNC)),
         vblank_active=jnp.where(is_vb, (v & 0x02) != 0, S.vblank_active),
         dump_enabled=jnp.where(fall, False, jnp.where(rise, True, S.dump_enabled)),
-        dump_disabled_cycle=jnp.where(fall, S.total_cycles, S.dump_disabled_cycle),
+        dump_disabled_cycle=jnp.where(
+            fall, S.total_cycles + jnp.asarray(np_).astype(jnp.uint32),
+            S.dump_disabled_cycle),
         collisions=jnp.where(enable & (reg == W_CXCLR),
                              jnp.zeros_like(S.collisions), S.collisions),
     )

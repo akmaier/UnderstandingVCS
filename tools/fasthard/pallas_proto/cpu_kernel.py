@@ -159,12 +159,13 @@ DRIVEN = (0xC0, 0xC0, 0xC0, 0xC0, 0xC0, 0xC0, 0x80, 0xC0,
           0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x00, 0x00)
 
 
-def _tia_read(st, aux, a):
+def _tia_read(st, aux, a, np_):
+    """Dump-pot check at the exact bus-op cycle total_cycles + np_ (eager 0b7a390d)."""
     reg = a & 0x0F
     coll = _onehot_get(aux, A_COLL + (reg & 7), 32)
     pi = jnp.clip(reg - 8, 0, 3)
     ii = jnp.clip(reg - 8, 0, 5)
-    elapsed = _s(_u(st["total_cycles"]) - _u(st["dump_disabled_cycle"]))
+    elapsed = _s(_u(st["total_cycles"]) + _u(np_) - _u(st["dump_disabled_cycle"]))
     charged = elapsed > _onehot_get(aux, A_PNEED + pi, 32)
     dump_v = jnp.where(st["dump_enabled"] != 0, 0, jnp.where(charged, 0x80, 0))
     inpt_v = _onehot_get(aux, A_INPT + ii, 32)
@@ -192,7 +193,7 @@ def _access(st, ram, aux, rom_ref, rom_mask, addr, wv, kind, can_write):
     # ---- read path
     cart_v = rom_ref[a & rom_mask]
     ram_v = _onehot_get(ram, a & 0x7F, 128)
-    tia_v = _tia_read(st, aux, a)
+    tia_v = _tia_read(st, aux, a, np_)
     cur = _u(st["total_cycles"]) + _u(np_)
     riot_v, rai, cwir = _riot_read(st, a, cur)
     rv = jnp.where(is_cart, cart_v, jnp.where(is_tia, tia_v, jnp.where(is_riot, riot_v, ram_v)))
@@ -229,7 +230,8 @@ def _access(st, ram, aux, rom_ref, rom_mask, addr, wv, kind, can_write):
         rise = is_vb & nd & (~dump)
         new["vblank_active"] = jnp.where(is_vb, vset.astype(jnp.int32), st["vblank_active"])
         new["dump_enabled"] = jnp.where(fall, 0, jnp.where(rise, 1, st["dump_enabled"]))
-        new["dump_disabled_cycle"] = jnp.where(fall, st["total_cycles"], st["dump_disabled_cycle"])
+        new["dump_disabled_cycle"] = jnp.where(
+            fall, _s(_u(st["total_cycles"]) + _u(np_)), st["dump_disabled_cycle"])
         cxclr = en & (reg == 0x2C)
         io = jax.lax.broadcasted_iota(jnp.int32, aux.shape, 1)
         aux = jnp.where(cxclr[:, None] & (io < 8), 0, aux)

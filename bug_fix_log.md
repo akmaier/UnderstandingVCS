@@ -14,6 +14,20 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### ✅ FASTHARD + Pallas prototype: paddle dump-pot check at the exact bus-op cycle — 2026-12-03
+- **Symptom**: after the eager jaxtari fix 0b7a390d (pong frames 457-461), FASTHARD still used the
+  instruction-start cycle for the dump-pot INPT read and the VBLANK-release stamp, so it would diverge
+  from the (now corrected) eager engine near a paddle threshold.
+- **Fix**: `fast/tia_timing.py` `tia_read` compares `(total_cycles + np_) - dump_disabled_cycle`, and the
+  VBLANK falling edge stamps `total_cycles + np_`; `fast/bus.py` passes `np_ = pending + 1` (the eager
+  `new_pending`). Same change in `tools/fasthard/pallas_proto/cpu_kernel.py`.
+- **Gotcha**: the eager-reference cache key (`fast/reference.py eager_hash`) covers the eager `tia/` and
+  `bus/` sources, so the eager fix invalidated all 13 cached boots; rebuilt serially (~3 h).
+- **Verified**: new `jaxtari/tests/test_fast_paddle.py` (pong, 466 env steps, RAM vs eager at steps
+  451-466) passes with the fix and fails without it ("env step 457: RAM $84 fast 176 eager 174");
+  stage 1-4 + paddle tests 81/81 (`-n 0`); Pallas prototype check (interpret, CPU, 8 lanes x 3,000
+  instructions) all exact on pong and space_invaders.
+
 ### 🔍 FASTHARD batched engine: B=16,384 GPU OOM is the initial row hash, not the step — 2026-12-02
 - **Symptom**: stage-4 GPU sweep (GTX 1080 Ti 11 GB) fails at B=16,384 with a 6.17 GiB allocation.
 - **Root cause** (CPU HLO + `memory_analysis()`, `tools/fasthard/kernel_anatomy/`): `roll` in

@@ -146,7 +146,9 @@ selects only touch the fields a branch writes.
   from the converted console; no action application.
 - Integer widths: `cycles`, `total_cycles`, RIOT stamps are uint32 (the eager
   `cycles` is already uint32 without x64); the dump-pot compare is exact while
-  `total_cycles - dump_disabled_cycle < 2**31`.
+  `total_cycles - dump_disabled_cycle < 2**31`. Since 2026-12-03 the dump-pot INPT
+  read and the VBLANK release stamp use the exact bus-op cycle `total_cycles + pending`
+  (as the eager engine since 0b7a390d and jutari Task #98), like the RIOT timer reads.
 - No `run_until_frame` (frame loop, 25,000-instruction budget, buffer swap):
   `buffer_swap_pending` is tracked but nothing consumes it.
 
