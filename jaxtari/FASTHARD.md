@@ -756,3 +756,29 @@ Plan and expected outcome (estimates):
 Expected speedup of the finished (d) over the stage-4 GPU engine: **10-100x**
 (30-300M instr/s on a 1080 Ti; ~5k-60k seaquest frames/s), i.e. 3-30x jutari on 12
 threads — wide because nothing of (d) has run on a GPU yet; step 2 narrows it.
+
+### 5. GPU go/no-go of the Pallas prototype (2026-12-03, measured, RTX A6000)
+
+JAX's Pallas Triton backend requires an Ampere GPU or newer (compute capability >= 8.0):
+the GTX 1080 Ti run (job 782801) was refused. On the LME cluster only lme49's two RTX
+A6000s qualify. Jobs 782802 / 782811 (throughput) and 782813 (exactness), script
+`tools/cluster/fasthard_pallas.sbatch`; raw data `tools/fasthard/results/pallas_*`.
+
+- **Exactness:** the Triton-compiled kernel (CPU, RAM, 2K/4K ROM, RIOT, TIA timing; no
+  rendering) equals the XLA engine (`make_step(cpu="micro")`) after every instruction on
+  pong and space_invaders, 8 lanes x 3,000 instructions (7 lanes with a perturbed RAM byte):
+  `all_exact` true for both (job 782813, at commit 7e99d060 incl. the paddle fix).
+- **Throughput** (2,000 instructions per lane, second call after compile; compile 137-183 s
+  per batch size):
+
+| config (lanes/block, warps) | B=1,024 | B=4,096 | B=16,384 | B=65,536 |
+|---|---:|---:|---:|---:|
+| pong 32, 4 | 81M | 245M | 283M | **352M** |
+| space_invaders 32, 4 | 81M | 245M | | |
+| pong 32, 1 | 25M | 101M | | |
+| pong 128, 4 | 23M | 97M | | |
+| pong 128, 1 | 3.4M | 9.0M | | |
+
+**Answer: go.** 352M instr/s is 12x the 30M threshold, ~110x the stage-4 XLA engine on a GTX
+1080 Ti (3.2M) and ~37x jutari on 12 M3 Pro threads (9.5M). Caveat: the prototype has no
+TIA rendering, collision catch-up or frame/flip bookkeeping yet (recommendation steps 3-4).
