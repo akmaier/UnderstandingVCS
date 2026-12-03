@@ -1554,10 +1554,9 @@ The same cast-to-integer logic is used in
 \includegraphics[width=\textwidth]{figures/fig_divergence_frame.pdf}
 \caption{One frame of the 60-second beam-timed
 Space Invaders comparison. HARD and SOFT-STE are
-pixel-identical. The panel headed \texttt{SOFT a=6 T=0.14} is FULL
-($\alpha=6,T=0.14$), which remains identical throughout the rollout.
-The panel headed \texttt{SOFT a=5.5 T=0.145} is LEAKY
-($\alpha=5.5,T=0.145$) diverges mildly:
+pixel-identical. FULL ($\alpha=6,T=0.14$) remains identical on all
+1{,}800 frames of the rollout. LEAKY ($\alpha=5.5,T=0.145$) differs from
+the first frame and diverges mildly (frame 900 shown):
 a column of invaders is missing after a
 sprite-position read rounds incorrectly.}
 \label{fig:divframe}
@@ -1695,15 +1694,16 @@ A relaxed run can boot exactly and diverge only
 after the game state changes. RAM neighbour
 values evolve, and a read may cross its
 rounding threshold only after many frames.
-For a clean-boot rollout with relaxation
-enabled afterward and $\alpha=20$,
-the first divergent frame is $1$ at
-$T=0.1448$, $194$ at $T=0.1446$, and
-$2365$ (approximately 40 seconds) at
-$T\le0.1444$. Below $T=0.1465$, the
-lowest fixed ROM-read threshold, opcode and
-operand fetches remain exact; these late
-failures come from evolving RAM reads.
+For a clean-boot Space Invaders rollout with
+relaxation enabled afterward and $\alpha=20$,
+the first divergent frame over $3{,}000$ frames is
+$1$ at $T=0.1448$, $194$ at $T=0.1446$, and
+$2950$ at $T=0.1444$; at $T\le0.1443$, the sufficient
+threshold of Proposition~\ref{prop:finite}, no frame
+diverges. Below $T=0.1465$, the lowest fixed ROM-read
+threshold, opcode and operand fetches remain exact;
+the late failure at $T=0.1444$ comes from evolving
+RAM reads.
 The boundary is therefore a spectrum of
 fixed ROM and state-dependent RAM thresholds.
 
