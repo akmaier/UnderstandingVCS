@@ -50,6 +50,16 @@ if [ "${STAGE:-1}" = full_check ]; then
   echo "=== DONE $(date -u +%FT%TZ) ==="
   exit 0
 fi
+if [ "${STAGE:-1}" = boundary ]; then
+  # todo.md 6.4: the section-5 flip rollouts of the 30 section-1 scenes through the kernel,
+  # compared with jutari (digests in results/p1_gradcal/boundary/<scene>_gpumeta.npz, written
+  # locally by boundary_gpu.py --make-meta; needs the *_sflips.req, the states of the 10
+  # games and logs/shadow_*.log for the jutari wall times). Results are written per scene.
+  timeout 3300 python $F/boundary_gpu.py --root results/p1_gradcal --compiled \
+    --lanes-per-block 32 --out results/fasthard/boundary_gpu_${GPUTYPE}.json | tail -32
+  echo "=== DONE $(date -u +%FT%TZ) ==="
+  exit 0
+fi
 if [ "${STAGE:-1}" = full_bench ]; then
   # todo.md 6.3 throughput: frames/s and instr/s vs B, hash and fb modes, and the flip
   # workload of tools/fasthard/jutari_flip_bench.jl (seaquest, 96 lanes x 40 frames).
