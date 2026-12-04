@@ -138,6 +138,17 @@ measured before/after, and any conformance (PXC) numbers that moved.
   hardware; irrelevant for the cart (zero page) but the fast CPU must not turn it into a peek.
 - **No sweep ROM uses F4, F6SC or F4SC**; those are tested only by the synthetic tests in
   jaxtari/tests/test_fast_stage2.py.
+### 📊 P1 boundary + shadow on rep30 (300 scenes, H <= 16), visible vs internal — 2026-12-04
+- Recall at H=1: SOFT-STE 2.9% (visible 2.0% / internal 6.8%), section-3 boundary 46.3% (43.4 / 59.0),
+  shadow + boundary 66.0% (63.6 / 76.7). At H=16: 2.3%, 43.5%, 61.0% (60.8 / 66.7). Precision 84-93%.
+  Effects that never reach the screen are found more often than visible ones, by every method.
+- Cost at H <= 16: flip runs are 1.5x (section 3) and 2.3x (shadow) the oracle's instructions, against
+  5.4x / 8.6x at H <= 64. Flip runs start mid-scene and the oracle is cheap at short horizons.
+- **Gotcha**: 3 entries of the T=1 address-relaxation Jacobians are huge (road_runner f280 / f400 / f520,
+  |J| up to 3e22, one value each): a gradient blow-up in the relaxed address rule. `analyze.signed()`
+  then casts an out-of-range float ("invalid value encountered in cast"), so those 3 of ~5e7 values score
+  arbitrarily. Negligible for the tables; only the T=1 baseline is affected.
+
 ### 📊 P1 exact difference propagation (todo.md 5): bit-op blind spot closed, misses classified — 2026-12-03
 - **Method** (`jaxtari/jaxtari/diff/shadow.py`, BOUNDARY.md): 256 lanes (RAM cell +-1) of exact integer
   state replayed along the recorded path (opcode, bank, SP, I/O values locked), reusing the FASTHARD ALU.

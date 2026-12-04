@@ -178,7 +178,7 @@ process; the flip rollouts may use up to 3 parallel jobs (load rules above).
     Same for BNE after DEC (zero crossing), BMI after LDA (bit 7), an indexed read
     `LDX $80; LDA $90,X; STA $81` (one-sided differences), and a JMP (ind).
 
-- [ ] **3.3 Score it** with the existing interventions (no new oracle runs needed for
+- [x] **3.3 Score it** (Andreas-iMac-8) with the existing interventions (no new oracle runs needed for
   section 1's 30 scenes; section 2's rep30 too once it exists):
   - extend `analyze.py`: for a method that gives Delta_hat_{+1}, Delta_hat_{-1}, G =
     either non-zero; unit-exact = Delta_hat_{+1} == Delta_{+1} and Delta_hat_{-1} ==
@@ -203,8 +203,8 @@ process; the flip rollouts may use up to 3 parallel jobs (load rules above).
   - [x] section-1 scenes scored (30/30, H_max 64; `results/p1_gradcal/boundary_report.txt`,
     `scores_boundary.json`); 3 decisions spot-checked (bug_fix_log). Cost is 5.4x the
     oracle, not below it: 168,067 flip runs vs 15,360 oracle runs.
-  - [ ] joystick as a cause (running), rep30 scoring with the visible / internal split
-    (after section 2).
+  - [x] joystick as a cause (48606773, then exact shadow lanes in section 5); rep30 scored with
+    the visible / internal split (300/300 scenes, H <= 16, `results/p1_gradcal/rep30/boundary_report.txt`).
 
 Section 4 (a jit/vmap-able full-system hard step in jaxtari, so flip runs can be
 batched on a GPU) is being done on the first laptop; do not start it here.
