@@ -28,6 +28,7 @@ step "1/5 export curated tracked files"
 git archive --format=tar HEAD -- \
     jutari jaxtari tools \
     results/gpu results/p1_gradcal \
+    jutari_paper/tmlr/presentation/presentation.mp4 \
     LICENSE \
   | tar -x -C "$STAGE"
 # drop anything heavy/irrelevant that lives under the included trees, and the
@@ -95,6 +96,8 @@ Anonymized artifact for double-blind review (TMLR). Contents:
   prototype (`tools/fasthard/pallas_proto/`).
 - `results/p1_gradcal/` — the study's scores, reports and small result files (Jacobians,
   boundary-term predictions); `results/gpu/` — GPU throughput measurements.
+- `jutari_paper/tmlr/presentation/presentation.mp4` — a ~5-minute narrated walkthrough of the
+  paper (anonymous synthetic voice), including xitari-vs-port comparison clips.
 - `ROMS.sha256` — SHA-256 of every cartridge used.
 
 ## ROMs are NOT included
