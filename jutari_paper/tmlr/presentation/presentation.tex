@@ -1,0 +1,197 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \makebox[\paperwidth][s]{%
+    \hspace*{0.5cm}\insertshorttitle\hfill\insertframenumber{} / \inserttotalframenumber\hspace*{0.5cm}}%
+  \vspace{4pt}%
+}
+
+\graphicspath{{../figures/}}
+
+\title[A Differentiable Atari VCS]{A Differentiable Atari VCS: A Complex, Fully Known Mechanism for Explainable AI}
+\author{Anonymous Submission}
+\date{TMLR Supplementary Video}
+
+\begin{document}
+
+% Beamer page 1. Timeline segment 1.
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% Beamer page 2. Timeline segment 2.
+% Source: manuscript, Sections 1 and 5.
+\begin{frame}{Verifying explanations needs a known mechanism}
+  \begin{itemize}\setlength\itemsep{0.8em}
+    \item Explanation claims need an independent reference
+    \item The test system must contain complex, interacting mechanisms
+    \item A fully specified computer lets us inspect how effects arise
+    \item Exact interventions test the predicted effects
+  \end{itemize}
+\end{frame}
+
+% Beamer page 3. Timeline segment 3.
+% Source: manuscript, Section 2.2 and Figure 1.
+\begin{frame}{The Atari VCS}
+  \centering
+  \includegraphics[width=0.90\linewidth,height=0.78\textheight,
+                   keepaspectratio]{fig_architecture.pdf}
+\end{frame}
+
+% Beamer page 4. Timeline segment 4.
+% Source: manuscript, Sections 3, 7 and 8.
+\begin{frame}{Two independent ports}
+  \begin{itemize}\setlength\itemsep{0.8em}
+    \item \textsc{jutari}: Julia / Zygote\qquad
+          \textsc{jaxtari}: JAX / XLA
+    \item Both match \textsc{xitari} bit-exactly on 64/64 tested games
+    \item RAM: 30 frames exact\qquad Screen: 60 frames exact
+    \item Fixed action stream after the standard ALE boot
+  \end{itemize}
+\end{frame}
+
+% Timeline segment 5: one-game xitari/jutari/difference clip.
+% Timeline segment 6: grid comparing both ports with xitari.
+% Insert these clips here. They are not Beamer pages.
+
+% Beamer page 5. Timeline segment 7.
+% Source: manuscript, Section 3.1, Figure 2 and Theorem 1.
+\begin{frame}{Soft equals hard}
+  \centering
+  \includegraphics[width=0.94\linewidth,height=0.40\textheight,
+                   keepaspectratio]{fig_pipeline.pdf}
+  \par\vspace{0.3em}
+  \textbf{Full-system SOFT-STE}
+  \[
+    \operatorname{STE}(\mathrm{soft},\mathrm{hard})
+    = \mathrm{hard}
+      + \bigl(\mathrm{soft}-\operatorname{sg}(\mathrm{soft})\bigr)
+  \]
+  \begin{itemize}\small\setlength\itemsep{0.35em}
+    \item $\operatorname{sg}$ stops gradients. The backward rule follows the soft replay.
+    \item \textbf{Theorem 1:} the complete forward trajectory equals HARD
+          for finite $\alpha>0$ and $T>0$, given the same initial state and inputs.
+    \item Surrogate gradients reach registers, RAM and ROM, not devices or pixels.
+  \end{itemize}
+\end{frame}
+
+% Timeline segment 8: relaxation animation, alpha and temperature sweeps.
+% Show the soft components. SOFT-STE retains the exact hard forward values.
+% Insert this clip here. It is not a Beamer page.
+
+% Beamer page 6. Timeline segment 9.
+% Source: manuscript, Section 5 and Section 9.1.
+\begin{frame}{Exact interventions are the reference}
+  \begin{itemize}\setlength\itemsep{0.8em}
+    \item Change one machine variable and rerun HARD
+    \item Keep other initial state, inputs and the observation horizon fixed
+    \item Score predicted support, sign and effect size
+    \item Gradients and boundary predictions are methods under test
+  \end{itemize}
+\end{frame}
+
+% Beamer page 7. Timeline segment 10.
+% Source: manuscript, Section 6.
+\begin{frame}{Why surrogate gradients see little}
+  \begin{itemize}\setlength\itemsep{0.8em}
+    \item Branches: hard instruction selection blocks the program-counter gradient
+    \item Computed addresses: gradients follow the selected memory cell
+    \item Bit operations: integer shifts and masks block value gradients
+    \item Like max-pooling: gradients reach the winner, but not its selection
+  \end{itemize}
+\end{frame}
+
+% Beamer page 8. Timeline segment 11.
+% Source: manuscript, Section 6, Equations 9 and 10.
+\begin{frame}{Differentiating through discrete decisions}
+  \[
+    \widehat{\Delta}_d[o,u]
+    = I_d[o,u]
+      + \sum_{b\in B(u,d)}\bigl(y_o^{(b)}-y_o\bigr)
+  \]
+  \begin{itemize}\setlength\itemsep{0.65em}
+    \item Interior: propagate exact differences along the recorded, fixed path
+    \item Boundary: restore a state, flip one decision, run the hard continuation
+    \item Like edge sampling, add effects across discrete boundaries
+    \item Each flip names ROM code. Nested interactions can still be missed.
+  \end{itemize}
+\end{frame}
+
+% Beamer page 9. Timeline segment 12.
+% Source: manuscript, Section 9, Table 3 and Figure 6.
+\begin{frame}{RAM effects across 30 scenes from 10 games}
+  \small RAM to RAM, excluding self-pairs.
+  Horizons $H=1,4,16,64$ frames.
+  \par\vspace{0.6em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.72\textheight,
+                       keepaspectratio]{p1_gradcal.pdf}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{itemize}\small\setlength\itemsep{0.55em}
+        \item SOFT-STE recall: 3.0\% at $H=1$, 1.9\% at $H=64$.
+              Precision about 92\%.
+        \item Exact differences + boundary recall:
+              64.7\% at $H=1$, 59.5\% at $H=64$.
+        \item At $H=1$, 54.9\% of unit-sensitive pairs are unit-exact.
+              Precision falls from 92.4\% to 83.1\% by $H=64$.
+        \item Every sampled miss explained:
+              $\pm16$ only, nested flips, I/O first,
+              or unsupported decisions.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Beamer page 10. Timeline segment 13.
+% Source: manuscript, Sections 9.1 and 9.2.
+\begin{frame}{The player's control is a cause}
+  \begin{itemize}\setlength\itemsep{0.75em}
+    \item Hold a joystick direction instead of NOOP: 8 games, 24 scenes
+    \item At $H=1$: 88.5\% recall for exact differences + boundary,
+          versus 12.9\% for SOFT-STE-style interior
+    \item At $H=64$: zero surrogate recall in four games
+          whose ports are decoded with shifts and masks
+    \item Space Invaders cannon: exact through 16 frames in all three scenes
+  \end{itemize}
+\end{frame}
+
+% Beamer page 11. Timeline segment 14.
+% Sources: manuscript, Sections 6 and 9.2.
+% FASTHARD name and 64/64 conformance are supplied in the video brief.
+\begin{frame}{Engines and rollout cost}
+  \begin{itemize}\setlength\itemsep{0.75em}
+    \item \textsc{jutari} HARD: about 3.3M instructions/s on one CPU thread
+    \item \textsc{jaxtari} FASTHARD: \texttt{jit}/\texttt{vmap} full-system HARD,
+          bit-exact on 64/64 tested games
+    \item GPU prototype of the CPU part: 352M instructions/s on RTX A6000
+          in one kernel. Rendering and flip rollouts are in progress.
+    \item At $H=64$, boundary rollouts execute
+          $8.6\times$ the intervention oracle's instructions
+  \end{itemize}
+\end{frame}
+
+% Beamer page 12. Timeline segment 15.
+% Source: manuscript, Sections 10 and 11.
+\begin{frame}{Explanations become testable}
+  \begin{itemize}\setlength\itemsep{0.9em}
+    \item SOFT-STE is precise where nonzero, but misses most dependencies
+    \item Exact interior differences plus boundary terms recover most measured dependencies
+    \item Boundary contributions name the responsible ROM code
+    \item Exact interventions test each predicted effect
+  \end{itemize}
+\end{frame}
+
+\end{document}
