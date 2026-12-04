@@ -5,6 +5,9 @@
 # JAX Pallas/Triton needs an Ampere GPU or newer (compute capability >= 8.0): on the LME
 # cluster only the RTX A6000 nodes; GTX 1080 Ti (6.1), V100 (7.0), Quadro RTX (7.5) fail.
 # Needs tools/fasthard/states/{pong,space_invaders}.npz (not in git: ROM bytes).
+# STAGE=full_check / full_bench: the full-system kernel (tools/fasthard/pallas_full, todo.md
+# 6.3); needs tools/fasthard/states/{pong,seaquest}.npz (pallas_full/make_states.py) and
+# tools/fasthard/results/flip62/{seaquest,pong}_fast.npz (flip_vs_jutari.py prepare).
 #SBATCH --job-name=fasthard_pallas
 #SBATCH --partition=main
 #SBATCH --ntasks=1
@@ -32,6 +35,35 @@ done
 # 2. throughput: batch x lanes-per-block x warps (each run capped; every batch size
 #    recompiles, ~2.5 min on an A6000). STAGE=2 runs only the large batches of the best
 #    configuration of the first run (lpb 32, 4 warps).
+F=tools/fasthard/pallas_full
+if [ "${STAGE:-1}" = full_check ]; then
+  # todo.md 6.3 exactness: the full-system kernel (rendering, collisions, frame loop, flips),
+  # compiled, vs the XLA batched engine; then the 6.2 flip runs (seaquest, pong) vs the
+  # fast/flip.py results prepared locally (tools/fasthard/results/flip62, == jutari).
+  for g in pong seaquest; do
+    timeout 1200 python $F/check_full.py --games $g --steps 10 --batch 64 --lanes-per-block 32 \
+      --mode both --compiled --out results/fasthard/full_check_${GPUTYPE}_$g.json | tail -3
+  done
+  for g in seaquest pong; do
+    timeout 900 python $F/flip_kernel.py run $g 4 tools/fasthard/results/flip62 --compiled | tail -1
+  done
+  echo "=== DONE $(date -u +%FT%TZ) ==="
+  exit 0
+fi
+if [ "${STAGE:-1}" = full_bench ]; then
+  # todo.md 6.3 throughput: frames/s and instr/s vs B, hash and fb modes, and the flip
+  # workload of tools/fasthard/jutari_flip_bench.jl (seaquest, 96 lanes x 40 frames).
+  OUTF="results/fasthard/pallas_full_${GPUTYPE}.jsonl"
+  timeout 900 python $F/bench_full.py --game seaquest --workload flip --batches 96,1024 \
+    --frames 40 --lanes-per-block 32 --warps 4 --mode hash | grep '^{' | tee -a $OUTF
+  timeout 1200 python $F/bench_full.py --game seaquest --workload random \
+    --batches 1024,4096,16384,65536 --frames 10 --lanes-per-block 32 --warps 4 --mode hash \
+    | grep '^{' | tee -a $OUTF
+  timeout 600 python $F/bench_full.py --game seaquest --workload random --batches 1024,4096 \
+    --frames 10 --lanes-per-block 32 --warps 4 --mode fb | grep '^{' | tee -a $OUTF
+  echo "=== DONE $(date -u +%FT%TZ) ==="
+  exit 0
+fi
 if [ "${STAGE:-1}" = 0 ]; then
   :   # exactness check only
 elif [ "${STAGE:-1}" = 1 ]; then

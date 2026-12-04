@@ -782,3 +782,49 @@ A6000s qualify. Jobs 782802 / 782811 (throughput) and 782813 (exactness), script
 **Answer: go.** 352M instr/s is 12x the 30M threshold, ~110x the stage-4 XLA engine on a GTX
 1080 Ti (3.2M) and ~37x jutari on 12 M3 Pro threads (9.5M). Caveat: the prototype has no
 TIA rendering, collision catch-up or frame/flip bookkeeping yet (recommendation steps 3-4).
+
+## 6. Full-system single-kernel engine (todo.md section 6, 2026-12-04)
+
+`tools/fasthard/pallas_full/kernel.py`: ONE Pallas call runs a block of L lanes through H
+frames with the whole machine in the kernel — the stage-4 micro-op CPU, all mappers (2K, 4K,
+F8/F6/F4 incl. SC, E0, FE), RIOT, TIA timing, the TIA register writes with the deferred-write
+queue, the scanline renderer, collisions incl. the mid-line catch-up, the frame loop (actions,
+paddles, buffer swap, the 25,000-instruction budget) and the flips of the boundary method.
+`make_kernel_rollout(...)` has the contract of `fast/batch.py make_batched_rollout`; 
+`pallas_full/flip_kernel.py make_kernel_flip_rollouts` that of `fast/flip.py`.
+
+Design (all exact; the XLA engine is the spec):
+- lane state as int32 blocks: scalar fields [L, 128] (uint32 counters bit-cast), RAM / SC RAM
+  [L, 128], TIA registers [L, 64], the write queue as three [L, 64] arrays (capacity 48 as
+  fast/tia.py), small arrays [L, 32]; pixels [L, 256] (160 used);
+- no sort: each render segment takes the smallest remaining key `act * 64 + insertion index`
+  (= the stable argsort order), the segment loop runs max(n) + 1 times with per-lane masks;
+- frames synchronised per block (outer loop over frames, inner loop until every lane ended the
+  frame), so the per-frame records use a uniform frame index;
+- collision catch-up: the instruction is re-executed with the pair masks of the
+  instruction-start state only if some lane read a collision register mid-line (block-level
+  `lax.cond`), as batch.py;
+- screen: per-row hashes in a global scratch ref, each buffer's screen hash kept incrementally
+  (row-hash change x line constant); mode "fb" keeps the pixels in a global scratch ref with
+  per-lane row stores (vector scatter).
+
+Triton constructs, probed by exporting small kernels for CUDA without a device (beyond the
+section-3 rules): vector gathers AND scatters on refs with per-lane indices lower (also 4-D);
+`while_loop` with a data-dependent condition, `lax.cond`, `fori_loop` with a dynamic bound
+lower; the `slice` primitive (taking an element or row of a computed tensor) and `reduce_or`
+(`jnp.any`) do NOT — columns come from refs or one-hot reductions, `any` is `max`.
+`pallas_full/lower_full.py`: the full kernel lowers to ONE Triton custom call for every mapper
+kind and both modes (TTIR ~1.6 MB vs ~0.33 MB for the CPU-only prototype); not compiled here.
+
+**6.1 (interpret mode, CPU), `pallas_full/check_full.py`:** the 12 games of
+`test_fast_stage3.py` (all mappers; paddles incl. pong's swap, pitfall's starting action,
+qbert's grey frame, HMOVE blanks off), 4 lanes in 2 blocks playing different action streams,
+60 env steps, modes fb and hash: RAM, screen hash and instruction count after every env step,
+the full framebuffer and framebuffer_prev after every env step (fb), and every field of the
+final FastState — **bit-exact in 24/24 (game, mode) runs**, 12-16 M instructions in all
+(`tools/fasthard/results/full_check_*.json`).
+
+**6.2 flips:** seaquest and pong, f* = 30, 4 frames, 24 decisions each covering all four kinds
+(branch P, PC move, X, Y): the kernel flip runs are identical to `fast/flip.py` (RAM per frame,
+screen-changed flags) and 24/24 identical to jutari's `flip_runs.jl` (which also asserts the
+state before every decision) (`tools/fasthard/results/flip62/`).

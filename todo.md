@@ -297,11 +297,11 @@ of `jaxtari/jaxtari/fast/flip.py`. The paper states this as ongoing work.
   Triton gotchas already found (FASTHARD.md section 3): power-of-two shapes, no `jnp.select`
   (use nested `where`), no stack of more than 2 arrays, tables must be kernel inputs.
 
-- [ ] **6.1 Rendering + collisions + frame loop in the kernel**, first in interpret mode on
+- [x] **6.1 Rendering + collisions + frame loop in the kernel** (Andreas-iMac-8: 24/24 bit-exact, FASTHARD.md section 6), first in interpret mode on
   the CPU: per env step bit-exact against the XLA batched engine (`fast/batch.py`, fb and
   hash modes) for the 12 games of `test_fast_stage3.py` over 60 env steps (RAM, framebuffer
   or hash, frame counter), all mappers. Pin any divergence precisely; do not weaken tests.
-- [ ] **6.2 Flip API in the kernel** (decision codes of `flip_core.jl`): flip rollouts equal
+- [x] **6.2 Flip API in the kernel** (seaquest + pong, 4 kinds: == fast/flip.py and 24/24 == flip_runs.jl) (decision codes of `flip_core.jl`): flip rollouts equal
   `fast/flip.py` and `tools/p1_gradient_calibration/flip_runs.jl` (as in
   `tools/fasthard/flip_vs_jutari.py`: seaquest + pong, all four decision kinds).
 - [ ] **6.3 GPU: exactness + throughput** on an RTX A6000 (Pallas/Triton needs Ampere or
