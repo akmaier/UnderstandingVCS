@@ -106,7 +106,7 @@ def jutari_seconds(root, scene):
     return float(m.group(1)) if m else None
 
 
-def scene_run(root, scene, hmax_req, lpb, compiled, max_dec, cp):
+def scene_run(root, scene, hmax_req, lpb, compiled, max_dec, cp, chunk=4096, rolls=None):
     game, fstar = re.match(r"(.+)_f(\d+)$", scene).groups()
     fstar = int(fstar)
     B = Path(root) / "boundary"
@@ -140,29 +140,45 @@ def scene_run(root, scene, hmax_req, lpb, compiled, max_dec, cp):
     hf = np.searchsorted(fe, dec_k[:, 0], side="right")                 # frame of i
     start_i = np.where(hf > 0, fe[np.maximum(hf - 1, 0)], 0)
     F = len(dec_k)
-    Fp = -(-F // lpb) * lpb
-    idx = np.concatenate([hf, np.zeros(Fp - F, np.int64)])
-    SB = jax.tree_util.tree_map(lambda *xs: jnp.concatenate(xs)[jnp.asarray(idx)], *snaps)
-    hz = np.concatenate([hmax - hf, np.zeros(Fp - F, np.int64)]).astype(np.int32)
-    pad0 = np.zeros(Fp - F, np.int64)
-    flips = tuple(jnp.asarray(np.concatenate([x, pad0]).astype(np.int32))
-                  for x in (dec_k[:, 1], dec_k[:, 2], dec_k[:, 0] - start_i))
-    roll = jax.jit(K.make_kernel_rollout(rom, kind, cfg, mode="hash", lanes_per_block=lpb,
-                                         interpret=not compiled, compiler_params=cp))
-    acts0 = jnp.zeros((Fp, hmax), jnp.int32)
-    t = time.time()
-    out = roll(SB, acts0, horizon=jnp.asarray(hz), flips=flips)
-    jax.block_until_ready(out["ram"])
-    first = time.time() - t
-    wall = None
-    if compiled:
+    # fixed-size chunks of lanes (padded with horizon-0 lanes): one compile per game
+    C = chunk if max_dec is None else -(-F // lpb) * lpb     # fixed shape (tests: small)
+    key = (game, C, hmax)
+    if rolls is None:
+        rolls = {}
+    if key not in rolls:
+        rolls[key] = jax.jit(K.make_kernel_rollout(rom, kind, cfg, mode="hash", lanes_per_block=lpb,
+                                                   interpret=not compiled, compiler_params=cp))
+    roll = rolls[key]
+    snapS = jax.tree_util.tree_map(lambda *xs: jnp.concatenate(xs), *snaps)
+    acts0 = jnp.zeros((C, hmax), jnp.int32)
+    kram = np.zeros((F, hmax, 128), np.uint8)
+    khash = np.zeros((F, hmax, 2), np.uint32)
+    n_instr, first, wall = 0, 0.0, 0.0
+    for c0 in range(0, F, C):
+        sl = slice(c0, min(c0 + C, F))
+        m = sl.stop - sl.start
+        pad = C - m
+        idx = np.concatenate([hf[sl], np.zeros(pad, np.int64)])
+        SB = jax.tree_util.tree_map(lambda x: x[jnp.asarray(idx)], snapS)
+        hz = jnp.asarray(np.concatenate([hmax - hf[sl], np.zeros(pad, np.int64)]).astype(np.int32))
+        flips = tuple(jnp.asarray(np.concatenate([x[sl], np.zeros(pad, np.int64)]).astype(np.int32))
+                      for x in (dec_k[:, 1], dec_k[:, 2], dec_k[:, 0] - start_i))
         t = time.time()
-        out = roll(SB, acts0, horizon=jnp.asarray(hz), flips=flips)
+        out = roll(SB, acts0, horizon=hz, flips=flips)
         jax.block_until_ready(out["ram"])
-        wall = time.time() - t
-    kram = np.asarray(out["ram"])[:F]
-    khash = np.asarray(out["screen_hash"])[:F]
-    n_instr = int(np.asarray(out["instructions"])[:F].sum())
+        dt = time.time() - t
+        if c0 == 0 and compiled:            # first call may include the compile: time it again
+            first = dt
+            t = time.time()
+            out = roll(SB, acts0, horizon=hz, flips=flips)
+            jax.block_until_ready(out["ram"])
+            dt = time.time() - t
+        wall += dt
+        kram[sl] = np.asarray(out["ram"])[:m]
+        khash[sl] = np.asarray(out["screen_hash"])[:m]
+        n_instr += int(np.asarray(out["instructions"])[:m].sum())
+    if not compiled:
+        first, wall = wall, None
     bad = 0
     for j, k in enumerate(keep):
         h0 = int(hf[j])
@@ -182,6 +198,8 @@ def main():
                     help="write <scene>_gpumeta.npz (local; needs the scenes and the jutari .bin)")
     ap.add_argument("--root", default=str(REPO / "results" / "p1_gradcal"))
     ap.add_argument("--scenes", nargs="*", default=None)
+    ap.add_argument("--games", nargs="*", default=None, help="only the scenes of these games")
+    ap.add_argument("--chunk", type=int, default=4096, help="lanes per kernel call")
     ap.add_argument("--hmax", type=int, default=64)
     ap.add_argument("--lanes-per-block", type=int, default=32)
     ap.add_argument("--max-dec", type=int, default=None)
@@ -195,14 +213,16 @@ def main():
         cp = plgpu.CompilerParams(num_warps=a.warps, num_stages=1)
     scenes = a.scenes or sorted(p.name[:-len("_sflips.req")]
                                 for p in (Path(a.root) / "boundary").glob("*_sflips.req"))
+    if a.games:
+        scenes = [s for s in scenes if re.match(r"(.+)_f\d+$", s).group(1) in a.games]
     if a.make_meta:
         for s in scenes:
             make_meta(a.root, s, a.hmax)
             print(f"{s}: meta written", flush=True)
         return
-    res = []
+    res, rolls = [], {}
     for s in scenes:
-        r = scene_run(a.root, s, a.hmax, a.lanes_per_block, a.compiled, a.max_dec, cp)
+        r = scene_run(a.root, s, a.hmax, a.lanes_per_block, a.compiled, a.max_dec, cp, a.chunk, rolls)
         res.append(r)
         print(json.dumps(r), flush=True)
         if a.out:

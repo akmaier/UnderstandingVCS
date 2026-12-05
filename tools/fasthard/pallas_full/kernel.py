@@ -587,15 +587,14 @@ def tia_read(X, st, a, np_, cx):
     aux = st["aux"]
     end = st["color_clock"] + np_ * 3
     need = (reg < 8) & (end > HB) & (~_b(st["vblank_active"]))
-    if cx is None:
-        miss = need
-    else:
-        miss = need & False
-        L = a.shape[0]
-        x = _io((L, WP))
-        e = jnp.clip(jnp.minimum(end, CLK) - 69, 0, W - 1)
-        by = pair_bytes(cx, x <= e[:, None])
-        aux = or_collisions(aux, by, need)
+    fh, ready = cx
+    miss = need & ~ready
+    e = jnp.clip(jnp.minimum(end, CLK) - 69, 0, W - 1)
+    by = [None] * 8
+    for k, (_, _, byte, bit) in enumerate(TT.PAIRS):        # pair k hit at some pixel <= e
+        v = jnp.where(fh[k] <= e, bit, 0)
+        by[byte] = v if by[byte] is None else (by[byte] | v)
+    aux = or_collisions(aux, by, need & ready)
     coll = ohget(aux, A_COLL + (reg & 7))
     pi = jnp.clip(reg - 8, 0, 3)
     ii = jnp.clip(reg - 8, 0, 5)
@@ -835,7 +834,8 @@ def instruction(X, st, cx):
         xr = (br_base & 0xFF00) != (target & 0xFF00)
         return ptr, lohi, eff, wrong, crossed, target, xr
 
-    for s in range(1, C.N_SLOTS):
+    def slot(s, c):
+        st, miss, t0, t1, lo, hi, v = c
         ptr, lohi, eff, wrong, crossed, target, xr = derived(t0, t1, lo, hi)
         mk, ma, md, mw = (tc(5 + 4 * s + j) for j in range(4))
         kind = _sel([(mk == C.MK_TICK, 1), (mk == C.MK_READ, 2), (mk == C.MK_WRITE, 3),
@@ -855,13 +855,16 @@ def instruction(X, st, cx):
                    (mw == C.MW_V, v), (mw == C.MW_RMW, rmw_v), (mw == C.MW_RETHI, (ret >> 8) & 0xFF),
                    (mw == C.MW_RETLO, ret & 0xFF), (mw == C.MW_PBU, P | C.FLAG_B | C.FLAG_U),
                    (mw == C.MW_PUSH, jnp.where(sub == 0, A, P | C.FLAG_B | C.FLAG_U))], z)
-        val, st, m2 = access(X, st, addr, wv, kind, C.SLOT_CAN_WRITE[s], cx)
+        val, st, m2 = access(X, st, addr, wv, kind, True, cx)
         miss = miss | m2
         t0 = jnp.where(md == C.MD_T0, val, t0)
         t1 = jnp.where(md == C.MD_T1, val, t1)
         lo = jnp.where(md == C.MD_LO, val, lo)
         hi = jnp.where(md == C.MD_HI, val, hi)
         v = jnp.where(md == C.MD_V, val, v)
+        return st, miss, t0, t1, lo, hi, v
+
+    st, miss, t0, t1, lo, hi, v = jax.lax.fori_loop(1, C.N_SLOTS, slot, (st, miss, t0, t1, lo, hi, v))
 
     ptr, lohi, eff, wrong, crossed, target, xr = derived(t0, t1, lo, hi)
     s = sub
@@ -937,10 +940,14 @@ def advance(st, n):
     return out
 
 
-def catch_up_hits(X, st):
-    """The 15 collision pair masks of the instruction-start state (no queued writes)."""
+def first_hits(X, st):
+    """Per collision pair (TT.PAIRS order) the first pixel where it occurs in the
+    instruction-start state without the queued writes (W = none): the prefix table of
+    fast/tia.py catch_up_table, as 15 int32[L] vectors."""
     m = object_masks(X, render_view(st))
-    return m
+    L = st["A"].shape[0]
+    x = _io((L, WP))
+    return [jnp.min(jnp.where(m[a_] & m[b_], x, W), axis=1) for a_, b_, _, _ in TT.PAIRS]
 
 
 def step(X, st, px_ref, rh_ref, lane0):
@@ -953,25 +960,35 @@ def step(X, st, px_ref, rh_ref, lane0):
     sin["P"] = jnp.where(doflip & (fk == 1), fv, st["P"])
     sin["X"] = jnp.where(doflip & (fk == 3), fv, st["X"])
     sin["Y"] = jnp.where(doflip & (fk == 4), fv, st["Y"])
-    s1, delta, miss = instruction(X, sin, None)
-    miss = miss & active
+    L = st["A"].shape[0]
+    fh0 = [jnp.zeros((L,), jnp.int32) + W for _ in TT.PAIRS]
+    z = jnp.zeros((L,), jnp.int32)
+    # pass 0 without the catch-up table; pass 1 (only if a lane read a collision register
+    # mid-line) re-executes with it from the instruction-start state, as batch.py.
+    def ipass(c):
+        k, s_res, d_res, miss0, fh = c
+        s, d, m = instruction(X, sin, (fh, k > 0))
+        m = m & active
+        s_res = tree_where((k == 0) | miss0, s, s_res)
+        d_res = jnp.where((k == 0) | miss0, d, d_res)
+        miss0 = jnp.where(k == 0, m, miss0)
+        fh = jax.lax.cond((k == 0) & anyv(m), lambda: first_hits(X, sin), lambda: fh)
+        return k + 1, s_res, d_res, miss0, fh
 
-    def redo(args):
-        s1, delta = args
-        m = catch_up_hits(X, sin)
-        s2, d2, _ = instruction(X, sin, m)
-        return tree_where(miss, s2, s1), jnp.where(miss, d2, delta)
-    s1, delta = jax.lax.cond(anyv(miss), redo, lambda a: a, (s1, delta))
-    # TIA post-step: render the line the advance completes, advance; WSYNC stall likewise
-    rm = active & ((s1["scanline_cycle"] + delta) // CPL > 0)
-    s1 = jax.lax.cond(anyv(rm), lambda s: render_lines(X, s, rm, px_ref, rh_ref, lane0),
-                      lambda s: s, s1)
-    s1 = advance(s1, delta)
-    stall = jnp.where(_b(s1["wsync_pending"]), (CPL - s1["scanline_cycle"]) % CPL, 0)
-    rm = active & ((s1["scanline_cycle"] + stall) // CPL > 0)
-    s1 = jax.lax.cond(anyv(rm), lambda s: render_lines(X, s, rm, px_ref, rh_ref, lane0),
-                      lambda s: s, s1)
-    s1 = advance(s1, stall)
+    _, s1, delta, _, _ = jax.lax.while_loop(
+        lambda c: (c[0] == 0) | ((c[0] == 1) & anyv(c[3])), ipass,
+        (jnp.int32(0), sin, z, z > 0, fh0))
+
+    # TIA post-step: render the line the advance completes, advance; then the WSYNC stall
+    def phase(p, c):
+        s1, stall = c
+        n = jnp.where(p == 0, delta,
+                      jnp.where(_b(s1["wsync_pending"]), (CPL - s1["scanline_cycle"]) % CPL, 0))
+        rm = active & ((s1["scanline_cycle"] + n) // CPL > 0)
+        s1 = jax.lax.cond(anyv(rm), lambda s: render_lines(X, s, rm, px_ref, rh_ref, lane0),
+                          lambda s: s, s1)
+        return advance(s1, n), jnp.where(p == 0, stall, n)
+    s1, stall = jax.lax.fori_loop(0, 2, phase, (s1, z))
     s1["wsync_pending"] = jnp.zeros_like(stall)
     s1["cycles"] = _s(_u(s1["cycles"]) + _u(stall))
     s1["pending"] = jnp.zeros_like(stall)

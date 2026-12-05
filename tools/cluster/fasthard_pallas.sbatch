@@ -27,11 +27,9 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv || true
 source "$VENV/bin/activate"
 export PYTHONPATH="$PWD/jaxtari${PYTHONPATH:+:$PYTHONPATH}"
 P=tools/fasthard/pallas_proto
-# 1. go/no-go part 1: compiled kernel bit-exact on the GPU (vs the XLA engine)
-for g in pong space_invaders; do
-  timeout 600 python $P/check.py --game $g --n 3000 --batch 8 --lanes-per-block 4 --compiled \
-    --out results/fasthard/pallas_check_${GPUTYPE}_$g.json | tail -2
-done
+# persistent compilation cache: the full kernel compiles for minutes; later jobs reuse it
+export JAX_COMPILATION_CACHE_DIR="${JAX_COMPILATION_CACHE_DIR:-/cluster/maier/UVCS_fasthard/.jax_cache}"
+export JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=1
 # 2. throughput: batch x lanes-per-block x warps (each run capped; every batch size
 #    recompiles, ~2.5 min on an A6000). STAGE=2 runs only the large batches of the best
 #    configuration of the first run (lpb 32, 4 warps).
@@ -41,7 +39,7 @@ if [ "${STAGE:-1}" = full_check ]; then
   # compiled, vs the XLA batched engine; then the 6.2 flip runs (seaquest, pong) vs the
   # fast/flip.py results prepared locally (tools/fasthard/results/flip62, == jutari).
   for g in pong seaquest; do
-    timeout 1200 python $F/check_full.py --games $g --steps 10 --batch 64 --lanes-per-block 32 \
+    timeout 1500 python $F/check_full.py --games $g --steps 10 --batch 64 --lanes-per-block 32 \
       --mode both --compiled --out results/fasthard/full_check_${GPUTYPE}_$g.json | tail -3
   done
   for g in seaquest pong; do
@@ -55,8 +53,10 @@ if [ "${STAGE:-1}" = boundary ]; then
   # compared with jutari (digests in results/p1_gradcal/boundary/<scene>_gpumeta.npz, written
   # locally by boundary_gpu.py --make-meta; needs the *_sflips.req, the states of the 10
   # games and logs/shadow_*.log for the jutari wall times). Results are written per scene.
-  timeout 3300 python $F/boundary_gpu.py --root results/p1_gradcal --compiled \
-    --lanes-per-block 32 --out results/fasthard/boundary_gpu_${GPUTYPE}.json | tail -32
+  # GAMES (space-separated) splits the 10 games over jobs: one compile per game.
+  timeout 3300 python $F/boundary_gpu.py --root results/p1_gradcal --compiled ${GAMES:+--games $GAMES} \
+    --lanes-per-block 32 --chunk 4096 \
+    --out results/fasthard/boundary_gpu_${GPUTYPE}_${SLURM_JOB_ID:-x}.json | tail -32
   echo "=== DONE $(date -u +%FT%TZ) ==="
   exit 0
 fi
@@ -64,16 +64,22 @@ if [ "${STAGE:-1}" = full_bench ]; then
   # todo.md 6.3 throughput: frames/s and instr/s vs B, hash and fb modes, and the flip
   # workload of tools/fasthard/jutari_flip_bench.jl (seaquest, 96 lanes x 40 frames).
   OUTF="results/fasthard/pallas_full_${GPUTYPE}.jsonl"
-  timeout 900 python $F/bench_full.py --game seaquest --workload flip --batches 96,1024 \
+  # every batch size is a separate compile (minutes): few sizes
+  timeout 900 python $F/bench_full.py --game seaquest --workload flip --batches 96 \
     --frames 40 --lanes-per-block 32 --warps 4 --mode hash | grep '^{' | tee -a $OUTF
-  timeout 1200 python $F/bench_full.py --game seaquest --workload random \
-    --batches 1024,4096,16384,65536 --frames 10 --lanes-per-block 32 --warps 4 --mode hash \
+  timeout 1500 python $F/bench_full.py --game seaquest --workload random \
+    --batches 4096,65536 --frames 10 --lanes-per-block 32 --warps 4 --mode hash \
     | grep '^{' | tee -a $OUTF
-  timeout 600 python $F/bench_full.py --game seaquest --workload random --batches 1024,4096 \
+  timeout 800 python $F/bench_full.py --game seaquest --workload random --batches 4096 \
     --frames 10 --lanes-per-block 32 --warps 4 --mode fb | grep '^{' | tee -a $OUTF
   echo "=== DONE $(date -u +%FT%TZ) ==="
   exit 0
 fi
+# prototype stages: 1. go/no-go part 1, compiled kernel bit-exact on the GPU (vs the XLA engine)
+for g in pong space_invaders; do
+  timeout 600 python $P/check.py --game $g --n 3000 --batch 8 --lanes-per-block 4 --compiled \
+    --out results/fasthard/pallas_check_${GPUTYPE}_$g.json | tail -2
+done
 if [ "${STAGE:-1}" = 0 ]; then
   :   # exactness check only
 elif [ "${STAGE:-1}" = 1 ]; then
