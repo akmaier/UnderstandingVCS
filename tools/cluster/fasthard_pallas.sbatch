@@ -38,12 +38,14 @@ if [ "${STAGE:-1}" = full_check ]; then
   # todo.md 6.3 exactness: the full-system kernel (rendering, collisions, frame loop, flips),
   # compiled, vs the XLA batched engine; then the 6.2 flip runs (seaquest, pong) vs the
   # fast/flip.py results prepared locally (tools/fasthard/results/flip62, == jutari).
-  for g in pong seaquest; do
-    timeout 1500 python $F/check_full.py --games $g --steps 10 --batch 64 --lanes-per-block 32 \
+  # CHECK_GAMES / FLIP_GAMES select what to (re)run; one compile is ~15 min on an A6000,
+  # so the per-command timeouts only guard against hangs (the 1 h job limit governs)
+  for g in ${CHECK_GAMES-pong seaquest}; do
+    timeout 3300 python $F/check_full.py --games $g --steps 10 --batch 64 --lanes-per-block 32 \
       --mode both --compiled --out results/fasthard/full_check_${GPUTYPE}_$g.json | tail -3
   done
-  for g in seaquest pong; do
-    timeout 900 python $F/flip_kernel.py run $g 4 tools/fasthard/results/flip62 --compiled | tail -1
+  for g in ${FLIP_GAMES-seaquest pong}; do
+    timeout 3300 python $F/flip_kernel.py run $g 4 tools/fasthard/results/flip62 --compiled | tail -1
   done
   echo "=== DONE $(date -u +%FT%TZ) ==="
   exit 0
@@ -64,14 +66,17 @@ if [ "${STAGE:-1}" = full_bench ]; then
   # todo.md 6.3 throughput: frames/s and instr/s vs B, hash and fb modes, and the flip
   # workload of tools/fasthard/jutari_flip_bench.jl (seaquest, 96 lanes x 40 frames).
   OUTF="results/fasthard/pallas_full_${GPUTYPE}.jsonl"
-  # every batch size is a separate compile (minutes): few sizes
-  timeout 900 python $F/bench_full.py --game seaquest --workload flip --batches 96 \
-    --frames 40 --lanes-per-block 32 --warps 4 --mode hash | grep '^{' | tee -a $OUTF
-  timeout 1500 python $F/bench_full.py --game seaquest --workload random \
-    --batches 4096,65536 --frames 10 --lanes-per-block 32 --warps 4 --mode hash \
-    | grep '^{' | tee -a $OUTF
-  timeout 800 python $F/bench_full.py --game seaquest --workload random --batches 4096 \
-    --frames 10 --lanes-per-block 32 --warps 4 --mode fb | grep '^{' | tee -a $OUTF
+  # every batch size is a separate compile (~15 min each): few sizes. BENCH selects the
+  # runs: flip96 (the jutari flip workload), hash4096, hash65536, fb4096.
+  for b in ${BENCH-flip96 hash4096 hash65536 fb4096}; do
+    case $b in
+      flip96) args="--workload flip --batches 96 --frames 40 --mode hash" ;;
+      hash*)  args="--workload random --batches ${b#hash} --frames 10 --mode hash" ;;
+      fb*)    args="--workload random --batches ${b#fb} --frames 10 --mode fb" ;;
+    esac
+    timeout 3300 python $F/bench_full.py --game seaquest $args --lanes-per-block 32 --warps 4 \
+      | grep '^{' | tee -a $OUTF
+  done
   echo "=== DONE $(date -u +%FT%TZ) ==="
   exit 0
 fi
