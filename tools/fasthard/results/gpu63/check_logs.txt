@@ -1,0 +1,16 @@
+## job 782977
+=== node=lme49 gpu=rtxa6000 commit=217a4604 2026-12-06T10:38:22Z ===
+name, memory.total [MiB], driver_version
+NVIDIA RTX A6000, 49140 MiB, 580.196.07
+NVIDIA RTX A6000, 49140 MiB, 580.196.07
+{"game": "pong", "mode": "fb", "steps": 10, "batch": 64, "lanes_per_block": 32, "ref_s": 107.8, "kernel_s": 1020.3, "per_frame": {"ram": null, "screen_hash": null, "instructions": null, "fb": null, "fb_prev": null}, "final": {"mismatching_fields": []}, "frames_per_lane": 10, "instructions_total": 4246885, "exact": true}
+{"game": "seaquest", "mode": "fb", "steps": 10, "batch": 64, "lanes_per_block": 32, "ref_s": 88.6, "kernel_s": 973.9, "per_frame": {"ram": null, "screen_hash": null, "instructions": null, "fb": null, "fb_prev": null}, "final": {"mismatching_fields": []}, "frames_per_lane": 10, "instructions_total": 3145652, "exact": true}
+seaquest: kernel flips vs fast/flip.py: IDENTICAL (24 decisions, kinds [1, 2, 3, 4], 4 frames)
+## job 783080
+=== node=lme49 gpu=rtxa6000 commit=89fbce30 2026-12-06T12:32:07Z ===
+name, memory.total [MiB], driver_version
+NVIDIA RTX A6000, 49140 MiB, 580.196.07
+NVIDIA RTX A6000, 49140 MiB, 580.196.07
+seaquest: kernel flips vs fast/flip.py: IDENTICAL (24 decisions, kinds [1, 2, 3, 4], 4 frames)
+pong: kernel flips vs fast/flip.py: IDENTICAL (24 decisions, kinds [1, 2, 3, 4], 4 frames)
+=== DONE 2026-12-06T12:39:11Z ===

@@ -828,3 +828,86 @@ final FastState — **bit-exact in 24/24 (game, mode) runs**, 12-16 M instructio
 (branch P, PC move, X, Y): the kernel flip runs are identical to `fast/flip.py` (RAM per frame,
 screen-changed flags) and 24/24 identical to jutari's `flip_runs.jl` (which also asserts the
 state before every decision) (`tools/fasthard/results/flip62/`).
+
+**Compile size.** The first GPU attempt (job 782943) never got past the compiles (> 20 min each).
+The instruction, the bus-slot loop and the line renderer were each emitted several times in
+the Triton IR; restructured so that each is emitted once (`217a4604`), the IR shrank from
+1.56 MB to 0.55 MB and the CPU checks of 6.1/6.2 stayed bit-exact. The sbatch uses a persistent
+JAX compilation cache (`/cluster/maier/UVCS_fasthard/.jax_cache`).
+
+### 6.3 GPU: exactness + throughput (2026-12-06, measured, lme49, 1x RTX A6000, jax 0.10.1)
+
+Jobs 782977, 782978, 783080, 783081 (`tools/cluster/fasthard_pallas.sbatch`, stages
+`full_check` / `full_bench`); raw output in `tools/fasthard/results/gpu63/`.
+
+**Exactness: passes.**
+- `check_full.py --compiled`, pong and seaquest, 64 lanes in 2 blocks, 10 env steps, mode fb:
+  RAM, screen hash, instruction count, framebuffer and framebuffer_prev after every env step and
+  every final field equal the XLA batched engine (`exact: true`, 4.2 M and 3.1 M instructions).
+- `flip_kernel.py run --compiled` (hash mode), seaquest and pong, 24 decisions each, all four
+  kinds, 4 frames: **identical to `fast/flip.py`** (which is 24/24 identical to jutari, 6.2).
+- Not measured on the GPU: `check_full.py` in hash mode (the pong hash run was cut by the old
+  1,500 s per-command timeout during its compile). Hash mode is covered on the GPU only through
+  the flip check above, and on the CPU by 6.1.
+
+**Throughput: far below the target.** Seaquest, 32 lanes per block, 4 warps, wall time of the
+second call (the first includes the compile):
+
+| workload | lanes x frames | wall | frames/s | instr/s | compile |
+|---|---|---|---|---|---|
+| flip (jutari_flip_bench.jl) | 96 x 40 | 369 s | **10.4** | 51 k | ~17 min |
+| random actions, mode fb | 4,096 x 10 | 413 s | **99** | 488 k | ~15 min |
+| jutari, flip workload (M3 Pro) | 96 x 40 | | 665 (1 thread), 1,929 (12) | | |
+| CPU-only prototype (section 5, pong) | 4,096 x 2,000 instr | 0.033 s | | 245 M | 2.3 min |
+
+The full-system kernel is 6-65x slower than jutari on a laptop and ~500x slower per
+instruction than the CPU-only prototype on the same GPU. Hash mode at 4,096 / 65,536 lanes has
+no number (job 782978 still had the 1,500 s timeout; the compile alone took ~14 min). Cause not
+yet measured; see "How to continue" below.
+
+### 6.4 Boundary rollouts on the GPU: not completed
+
+`pallas_full/boundary_gpu.py` (validated on the CPU in interpret mode: pong_f120, base state
+equal to the recording and to jutari, 4/4 sampled flip runs identical to jutari over 64 frames).
+On the A6000, jobs 783082-783085 (two games each) compiled the kernel (~14 min), then ran
+~40 min and hit the 3,300 s limit before finishing the first scene; 783086 was cancelled. With
+255,636 decisions x ~32 frames each (~8 M frames) at ~100 frames/s the 30 scenes would need
+~23 GPU-hours, so 6.4 waits for the throughput fix. No wall-time comparison with jutari or the
+oracle exists yet.
+
+## How to continue with FASTHARD
+
+The full machine runs bit-exactly in one Triton kernel; what is missing is speed. In order:
+
+1. **Find where the time goes (one short GPU job).** Run the prototype and the full kernel
+   on the same workload (pong, 4,096 lanes, a fixed instruction count) and add parts one at a
+   time: CPU only -> + TIA writes/queue -> + renderer -> + collisions -> + frame loop. The first
+   step that costs 10x+ is the target. Dump the Triton/PTX (`XLA_FLAGS=--xla_dump_to=...`) and
+   check register count and local-memory spills (`ptxas -v`); the full lane state (scalars 128,
+   RAM 128, TIA 64, queue 3x64, pixels 256 int32 per lane) cannot live in registers at 32 lanes
+   per block, so every access may go to local memory.
+2. **Suspected costs to test first** (hypotheses, not measured):
+   - *register spills* of the lane state: keep it in global/shared refs explicitly and touch
+     only the columns an instruction needs; try 8-16 lanes per block and 1-2 warps;
+   - *one-hot reductions* used instead of `slice` (each costs O(width) per access): replace by
+     ref gathers wherever the value can be re-read from a ref;
+   - *lockstep waste*: the frame loop runs until the slowest lane of a block ends its frame,
+     and the render segment loop runs `max(n) + 1` times; with many short lanes (flip workload:
+     4 of 96 lanes per block active) most of the work is masked out. Group lanes by expected
+     length, or run the render once per line for all lanes;
+   - *the collision catch-up re-execution* (block-level `lax.cond`): count how often it fires.
+3. **Cut the compile time** (~14-17 min per configuration). A configuration includes the game
+   (ROM, mapper), the mode, the batch and the horizon. Make the ROM and its tables kernel
+   inputs and the mapper a runtime switch so that one compile serves all games; run larger
+   batches as repeated calls of one fixed-size kernel; keep the persistent cache.
+4. **Then re-run 6.3 and 6.4** with `fasthard_pallas.sbatch`: `STAGE=full_check
+   CHECK_GAMES=... FLIP_GAMES=...`, `STAGE=full_bench BENCH="flip96 hash4096 hash65536 fb4096"`,
+   `STAGE=boundary GAMES="..."` (one compile per game; results per scene). Budget one job per
+   two games until the throughput is known; 6.4 is worth running at >= ~5,000 frames/s
+   (then ~30 min for all 30 scenes).
+5. **If the kernel cannot be made fast**, the CPU path stays the practical one: jutari's
+   threaded flip runs (1,929 frames/s on 12 threads) or the XLA batched engine of stage 4.
+
+Cluster notes: only lme49 (2x RTX A6000) is Ampere; other LME GPUs (Quadro RTX, V100,
+Pascal) cannot compile the Pallas/Triton kernel. Jobs under `--qos=miti` are overtaken by
+`turbo` jobs on lme49; chain jobs with `-d afterany:` and expect hours of queueing.

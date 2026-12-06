@@ -14,6 +14,19 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### ⚠️ FASTHARD full-system Pallas kernel: exact on the GPU but ~100 frames/s; 15 min compiles — 2026-12-06
+- **Measured** (lme49, RTX A6000): the compiled full-system kernel (`tools/fasthard/pallas_full`)
+  is bit-exact vs the XLA engine (pong/seaquest, fb) and its flips equal `fast/flip.py`, but runs
+  at 10.4 frames/s (flip workload, 96 lanes) and 99 frames/s (4,096 lanes, fb): slower than
+  jutari on a laptop (665/1,929) and ~500x below the CPU-only prototype per instruction.
+- **Gotchas**: one compile takes ~14-17 min (after cutting the Triton IR 1.56 -> 0.55 MB); every
+  (game, mode, batch, horizon) is a new compile, so per-command `timeout`s of 800-1,500 s killed
+  runs before any output. Only lme49 (Ampere) compiles Pallas/Triton; `miti` jobs are overtaken
+  by `turbo` jobs there.
+- **Open**: cause of the slowdown not measured (suspects: lane-state register spills, one-hot
+  reductions, lockstep waste); plan in `jaxtari/FASTHARD.md` "How to continue with FASTHARD".
+  todo 6.4 (boundary rollouts on the GPU) not run: ~23 GPU-hours at this speed.
+
 ### ✅ jutari relaxed-CPU hook: relaxed branch skipped the dummy reads and the page-cross cycle — 2026-12-03
 - **Symptom**: the manuscript's "delayed divergence" claim (Space Invaders, alpha=20: first
   divergent frame 2365 at every T <= 0.1444) put a divergence inside Proposition 1's sufficient

@@ -304,14 +304,14 @@ of `jaxtari/jaxtari/fast/flip.py`. The paper states this as ongoing work.
 - [x] **6.2 Flip API in the kernel** (seaquest + pong, 4 kinds: == fast/flip.py and 24/24 == flip_runs.jl) (decision codes of `flip_core.jl`): flip rollouts equal
   `fast/flip.py` and `tools/p1_gradient_calibration/flip_runs.jl` (as in
   `tools/fasthard/flip_vs_jutari.py`: seaquest + pong, all four decision kinds).
-- [ ] **6.3 GPU: exactness + throughput** on an RTX A6000 (Pallas/Triton needs Ampere or
+- [x] **6.3 GPU: exactness + throughput** (lme49 A6000: compiled kernel exact in fb mode and in the flip check; only 10-99 frames/s, FASTHARD.md 6.3) on an RTX A6000 (Pallas/Triton needs Ampere or
   newer; on the LME cluster only lme49). Extend `tools/cluster/fasthard_pallas.sbatch`:
   exactness (6.1/6.2 checks compiled), then frames/s and instr/s for B = 1,024 ... 65,536,
   hash and fb modes, and the flip workload of `tools/fasthard/jutari_flip_bench.jl`
   (96 lanes x 40 frames; jutari: 665 frames/s on 1 M3 Pro thread, 1,929 on 12).
   Submit with `--qos=miti --gres=gpu:rtxa6000:1`, at most 1-2 jobs of <= 1 h, never touch
   other jobs; lme49 is often busy with another project, so jobs may queue for hours.
-- [ ] **6.4 Boundary rollouts on the GPU:** run the section-5 flip rollouts of the 30
+- [ ] **6.4 Boundary rollouts on the GPU:** (NOT done: at ~100 frames/s the 30 scenes need ~23 GPU-hours; tooling ready, see FASTHARD.md "How to continue") run the section-5 flip rollouts of the 30
   section-1 scenes through the kernel and compare results and wall time with jutari
   (`flip_runs.jl`); report the cost of interior + boundary relative to the oracle in wall
   time, not only in instructions.
