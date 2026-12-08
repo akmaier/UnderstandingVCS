@@ -14,7 +14,6 @@ submissions until 2027-01-04, so the venue was changed to TPAMI on 2026-12-08.
 
     bash jutari_paper/tpami/build.sh            # main.pdf + supplement.pdf (cross-referenced via xr-hyper)
     bash tools/make_tpami_code_zip.sh            # from the committed HEAD; must print "leak scan CLEAN"
-    python3 tools/p1_gradient_calibration/plot_study.py --ieee   # Fig. 6, one-row two-column layout
 
 Commit the `.tex` files and the rebuilt PDFs together.
 
@@ -25,8 +24,9 @@ Commit the `.tex` files and the rebuilt PDFs together.
   and the restated theorems in the supplement keep the main-text numbers.
 - The Broader Impact statement (a TMLR requirement) became "Code and Data Availability" plus an
   AI-use disclosure under "Acknowledgments", where IEEE policy puts it.
-- Fig. 6 (`p1_gradcal`) is redrawn as one row across both columns from the same scores file.
-  Tables 1-3 use footnote-size type to fit one column, and the intervention equation is split
+- Fig. 6 (`p1_gradcal`) is the TMLR figure unchanged, set at its natural size in a two-column
+  (`figure*`) float.
+- Tables 1-3 use footnote-size type to fit one column, and the intervention equation is split
   over two lines.
 - The video title slide now reads "Supplementary Video" instead of "TMLR Supplementary Video"; see
   `../tmlr/presentation/make_video.md`.

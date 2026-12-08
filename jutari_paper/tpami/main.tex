@@ -45,7 +45,7 @@ Verifying explanations requires a system whose mechanism is both complex and ful
 
 % TODO(authors): confirm Index Terms (IEEE Computer Society taxonomy).
 \begin{IEEEkeywords}
-Explainable artificial intelligence, interpretability, differentiable programming, emulation, Atari 2600, straight-through estimator, causal interventions, gradient-based attribution.
+Atari 2600, causal interventions, differentiable programming, emulation, explainable artificial intelligence, gradient-based attribution, interpretability, straight-through estimator.
 \end{IEEEkeywords}}
 
 \maketitle
@@ -811,7 +811,7 @@ exact differences + boundary  & 59.5 & 83.1 & 26.1 & 77.6 \\
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/p1_gradcal.pdf}
+\includegraphics{figures/p1_gradcal.pdf}  % the TMLR figure at its natural size (8 pt type)
 \caption{(a) Recall, (b) precision and (c) unit-exact agreement of predicted RAM effects against exact interventions across horizons $H\in\{1,4,16,64\}$ for SOFT-STE, one-sided interior + boundary, and exact differences + boundary; (d) recall per game at $H=64$. Scores pool $30$ scenes from $10$ games, all passing the validity gate. Exact differences + boundary improves recall and unit-exact agreement over SOFT-STE; its precision declines at longer horizons. Sign agreement and address relaxation are reported in Table~\ref{tab:gradcal}.}
 \label{fig:gradcal}
 \end{figure*}
