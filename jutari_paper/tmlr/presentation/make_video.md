@@ -55,3 +55,22 @@ Prereqs (already present on the build machine): `ffmpeg`, `ffprobe`,
 - **Slides:** edit `presentation.tex`.
 
 `build/` is git-ignored; `presentation.mp4` and all sources are committed.
+
+## Venue-neutral title (2026-12-08, for the IEEE TPAMI submission)
+
+The title slide read "TMLR Supplementary Video"; `presentation.tex` now says
+"Supplementary Video", so a full `build_video.sh` run reproduces the change. The committed
+MP4 was patched without re-running TTS or the clips (no `build/` on this machine): the new
+beamer page 1 (`pdftoppm -r 200`, white-padded to 1920x1080 as in step 7) replaces the
+first 324 frames, the title segment, and the rest of the video is unchanged:
+
+    ffmpeg -i old.mp4 -loop 1 -framerate 30 -t 10.8 -i title_1080.png -filter_complex \
+      "[1:v]format=yuv420p,setsar=1[t];[0:v]trim=start_frame=324,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[r];[t][r]concat=n=2:v=1:a=0[v]" \
+      -map "[v]" -map 0:a -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 30 \
+      -c:a copy -map_metadata -1 presentation.mp4
+
+Checked: 9,396 frames and 313.2 s as before; frames 0-323 show the new title; frames
+324-end match the old video within re-encoding noise (max mean abs. difference 0.03/255);
+the audio stream is byte-identical (stream copy). Do not gate on the overlay filter's
+`enable='lt(t,...)'` or `lt(n,...)` for this: both left title frames behind or made the
+title flicker into slide 2.
