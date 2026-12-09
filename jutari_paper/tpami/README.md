@@ -50,11 +50,12 @@ Commit the `.tex` files and the rebuilt PDFs together.
 
 - Authors: Maier, Chen, Bayer, Krauss (Siqi Chen added as second author on 2026-12-09). No external
   funding, so no funding statement.
-- Biographies (with photos) are required for the final version and count toward the 12 pages.
-  They are in `main.tex` behind `\biosfalse` (switch to `\biostrue`; then main = 12 pages).
-  Andreas Maier's text and photo come from the known-operator TPAMI paper (git5:
-  `maier/EmpiricalBoundsKnownOperator`); Siqi Chen, Siming Bayer and Patrick Krauss still need
-  to supply a short biography and a photo (`author_photos/<name>.jpg`).
+- Biographies are in `main.tex` behind `\ifbios` (now `\biostrue`: main = 12 pages, the limit;
+  `\biosfalse` -> 11 pages). Sources: Maier from the known-operator TPAMI paper (git5:
+  `maier/EmpiricalBoundsKnownOperator`); Chen, Bayer, Krauss written from public profile pages
+  (lme.tf.fau.de, sites.google.com/view/patrick-krauss); photos of Bayer (lme.tf.fau.de) and
+  Krauss (personal website). No public photo of Siqi Chen was found: add
+  `author_photos/chen.jpg` and switch Chen's entry to `IEEEbiography` with the photo.
 
 ## arXiv
 

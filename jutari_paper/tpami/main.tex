@@ -27,9 +27,9 @@
 \newcommand{\softmax}{\mathrm{softmax}}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 % Author biographies: required for the final version (they count toward the 12 pages);
-% off for the initial submission. Turn on with \biosfalse.
+% on (the limit counts them): main = 12 pages; \biosfalse drops them (11 pages).
 \newif\ifbios
-\biosfalse
+\biostrue
 
 \begin{document}
 
@@ -858,8 +858,11 @@ and results that record how it was actually executed.
 \bibliography{references}
 
 \ifbios
-% --- Author biographies (final version). Maier's text and photo are from the known-operator
-%     TPAMI paper (git5: maier/EmpiricalBoundsKnownOperator, TPAMI_template/tpami_body.tex). ---
+% --- Author biographies (final version). Maier: text and photo from the known-operator TPAMI paper
+%     (git5: maier/EmpiricalBoundsKnownOperator). Chen, Bayer, Krauss: text by ChatGPT from public
+%     facts (lme.tf.fau.de profile/thesis pages, sites.google.com/view/patrick-krauss/cv); photos
+%     from lme.tf.fau.de (Bayer) and sites.google.com/view/patrick-krauss (Krauss); no public photo
+%     of Chen. ---
 \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{author_photos/maier.jpg}}]{Andreas Maier}
 (Senior Member, IEEE) is a full professor at the Pattern Recognition
 Lab, Friedrich--Alexander-Universit\"at Erlangen-N\"urnberg, Germany.
@@ -868,16 +871,16 @@ imaging, and machine learning for signal processing.
 \end{IEEEbiography}
 
 \begin{IEEEbiographynophoto}{Siqi Chen}
-\todo{biography and photo (author\_photos/chen.jpg) from Siqi Chen}
+worked on automated template filling for abdominal CT reports using language models for a master's thesis at the Pattern Recognition Lab, Friedrich-Alexander-Universit{\"a}t Erlangen-N{\"u}rnberg (FAU), Germany, from April to September 2026. Chen also worked on 3D grounding DINO for CT data from November 2025 to May 2026 and was first author of the 2026 BAIOSPHERE contribution CT-3GDINO.
 \end{IEEEbiographynophoto}
 
-\begin{IEEEbiographynophoto}{Siming Bayer}
-\todo{biography and photo (author\_photos/bayer.jpg) from Siming Bayer}
-\end{IEEEbiographynophoto}
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{author_photos/bayer.jpg}}]{Siming Bayer}
+received the B.Sc. and M.Sc. degrees in biomedical engineering from FAU and holds a Dr.-Ing. degree. Bayer was a doctoral researcher at FAU's Pattern Recognition Lab in collaboration with Siemens Healthineers (2015--2019) and worked at Peking University's Molecular Imaging Lab, Department of Biomedical Engineering (September--December 2016). A researcher at the Pattern Recognition Lab since November 2019, Bayer leads a group applying machine learning to power-grid protection and district-heating networks.
+\end{IEEEbiography}
 
-\begin{IEEEbiographynophoto}{Patrick Krauss}
-\todo{biography and photo (author\_photos/krauss.jpg) from Patrick Krauss}
-\end{IEEEbiographynophoto}
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{author_photos/krauss.jpg}}]{Patrick Krauss}
+received B.Sc. (2011) and M.Sc. (2013) degrees in physics, a Ph.D. in neuroscience (2018), and a habilitation in linguistics (2023), all from FAU. Krauss leads the Cognitive Computational Neuroscience Group at FAU's Pattern Recognition Lab (since July 2022) and the Physics and Cognition Group at Heidelberg University's Mannheim Center for Neuromodulation and Neuroprosthetics (since January 2026). Krauss studies substrate-independent principles of cognition in biological and artificial systems.
+\end{IEEEbiography}
 \fi
 
 \end{document}
