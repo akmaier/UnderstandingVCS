@@ -30,26 +30,17 @@ def must(s, old, new, count=1):
 main = must(main, "\\usepackage{xr-hyper}          % cross-references between main.tex and supplement.tex\n", "")
 main = must(main, "\\externaldocument{supplement}\n", "")
 
-# --- named author block (IEEE Computer Society style) + IEEE preprint notice ---
-authors = r"""\author{Andreas~Maier, Siming~Bayer, and~Patrick~Krauss%
-\IEEEcompsocitemizethanks{%
-\IEEEcompsocthanksitem A.~Maier, S.~Bayer, and P.~Krauss are with the Pattern Recognition Lab,
-Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg, Germany.
-\IEEEcompsocthanksitem P.~Krauss is also with the Mannheim Center for Neuromodulation and
-Neuroprosthetics, Heidelberg University, Germany.
-\IEEEcompsocthanksitem This work has been submitted to the IEEE for possible publication.
-Copyright may be transferred without notice, after which this version may no longer be
-accessible.}}"""
-main = must(main, "\\author{Anonymous Authors}", authors)
-main = re.sub(r"\\markboth\{Manuscript submitted to IEEE Transactions on Pattern Analysis and Machine Intelligence\}%\n\{Anonymous Authors:",
-              r"\\markboth{Preprint. Submitted to IEEE Transactions on Pattern Analysis and Machine Intelligence}%\n{Maier \\MakeLowercase{\\textit{et al.}}:", main)
-assert "Anonymous Authors" not in main, "anonymous author string left in main"
+# --- the TPAMI sources are single-anonymous (named); add IEEE's notice for preprints of
+#     submitted work, the preprint running head, and the video link ---
+main = must(main, "Neuroprosthetics, Heidelberg University, Germany.}}",
+            "Neuroprosthetics, Heidelberg University, Germany.\n"
+            "\\IEEEcompsocthanksitem This work has been submitted to the IEEE for possible publication.\n"
+            "Copyright may be transferred without notice, after which this version may no longer be\n"
+            "accessible.}}")
+main = must(main, "\\markboth{Manuscript submitted to IEEE Transactions on Pattern Analysis and Machine Intelligence}",
+            "\\markboth{Preprint. Submitted to IEEE Transactions on Pattern Analysis and Machine Intelligence}")
 main = must(main, "\\IEEEpeerreviewmaketitle\n", "")
-
-# --- code availability: public repository and video ---
-main = must(main, "The public repository\nwill be linked after review.",
-            "The code is public under the MIT license at\n\\url{%s}; the five-minute video is at \\url{%s}." % (repo, video))
-main = must(main, "% Double-blind: funding and personal acknowledgments are added after review.\n", "")
+main = must(main, "\\url{%s}." % repo, "\\url{%s}; the five-minute video is at \\url{%s}." % (repo, video))
 
 # --- append the supplement after the references ---
 body_start = supp.index("\\maketitle") + len("\\maketitle")

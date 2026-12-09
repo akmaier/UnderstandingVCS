@@ -1,4 +1,4 @@
-# Paper 1 for IEEE TPAMI (double-blind)
+# Paper 1 for IEEE TPAMI (single-anonymous)
 
 IEEE Computer Society journal format (`IEEEtran`, `journal,compsoc`), converted from the
 TMLR manuscript in `../tmlr/`. That folder stays as the TMLR/arXiv record. TMLR closed new
@@ -31,10 +31,29 @@ Commit the `.tex` files and the rebuilt PDFs together.
 - The video title slide now reads "Supplementary Video" instead of "TMLR Supplementary Video"; see
   `../tmlr/presentation/make_video.md`.
 
-## Open items for the authors (marked `TODO(authors)` in `main.tex`)
+## Submission rules applied (IEEE Computer Society author guidelines, checked 2026-12-09)
 
-- Single- or double-blind review (TPAMI offers both). This version is double-blind: anonymous
-  author block, no biographies, no repository link.
-- Index Terms (drafted; IEEE Computer Society taxonomy).
-- AI-use disclosure wording in Acknowledgments (names the AI systems, as IEEE requires).
-- After review: names, affiliations, biographies, funding, and the repository link.
+- **Review mode:** single-anonymous (the Computer Society default; double-anonymous needs a written
+  justification and the editor-in-chief's approval, and the paper is on arXiv under the authors'
+  names). Author block with names and affiliations; repository link in Code and Data Availability.
+- **Abstract:** 100-200 words for regular papers, no mathematical expressions or references
+  (now 197 words, no math).
+- **Length:** 12 formatted pages including references and biographies (main text: 11 pages).
+  Appendices are supplemental material in a separate file (`supplement.pdf`).
+- **Keywords:** chosen from the ACM taxonomy in ScholarOne; the printed Index Terms stay as drafted.
+- **AI use:** disclosed in the Acknowledgments with the systems, the affected parts and the level of
+  use (IEEE policy on AI-generated content).
+- **Video:** supplemental videos need a description file: `supplementary_video_description.txt`
+  (also in the code archive).
+
+## Still open for the authors
+
+- Author list (currently Maier, Bayer, Krauss, as on arXiv v1) and a funding statement
+  (`TODO(authors)` in `main.tex`).
+- Biographies (with photos) are required for the final version and count toward the 12 pages.
+
+## arXiv
+
+`bash make_arxiv.sh` builds `arxiv/arxiv_source.zip` and `arxiv/arxiv_preview.pdf` (git-ignored):
+the same paper with IEEE's preprint notice, a "Preprint" running head, the video link, and the
+supplement appended as Sections S1-S7.

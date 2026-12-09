@@ -32,18 +32,23 @@
 \title{A Differentiable Atari VCS: A Complex, Fully Known
 Mechanism for Explainable AI}
 
-% Double-blind review: no names, affiliations, or biographies until acceptance.
-\author{Anonymous Authors}
+% Single-anonymous review (IEEE Computer Society default): names and affiliations shown.
+\author{Andreas~Maier, Siming~Bayer, and~Patrick~Krauss%
+\IEEEcompsocitemizethanks{%
+\IEEEcompsocthanksitem A.~Maier, S.~Bayer, and P.~Krauss are with the Pattern Recognition Lab,
+Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg, Germany.
+\IEEEcompsocthanksitem P.~Krauss is also with the Mannheim Center for Neuromodulation and
+Neuroprosthetics, Heidelberg University, Germany.}}
 
 \markboth{Manuscript submitted to IEEE Transactions on Pattern Analysis and Machine Intelligence}%
-{Anonymous Authors: A Differentiable Atari VCS}
+{Maier \MakeLowercase{\textit{et al.}}: A Differentiable Atari VCS}
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-Verifying explanations requires a system whose mechanism is both complex and fully known. We reimplement the Atari 2600 VCS as two independent differentiable emulators, \textsc{jutari} in Julia and \textsc{jaxtari} in JAX. They run original cartridge ROMs and include the 6507 CPU, TIA graphics, and RIOT RAM, timer, and input. Against \textsc{xitari}, 64/64 games have identical RAM over 30 frames and identical pixels over 60 frames of a fixed action stream after the standard ALE boot. We prove that SOFT-STE preserves exact hard execution while supplying surrogate gradients. Exact interventions on the hard machine provide a reference independent of the backward rule. We score $128\times127$ RAM-to-RAM pairs across 30 scenes from 10 games and horizons of 1 to 64 frames. SOFT-STE has 91.5--94.5\% precision and 97.5--100\% sign agreement but detects only 1.9--3.0\% of RAM dependencies. Branches, computed addresses, and bit operations block these gradients. Changing branch-gate sharpness leaves the scores unchanged. We combine exact difference propagation along a path-locked trace with hard rollouts that flip decisions selected by unit changes. Recall reaches 64.7\% at 1 frame and 59.5\% at 64 frames, with 92.4\% and 83.1\% precision. At 1 frame, 54.9\% of unit-sensitive pairs are predicted exactly. Exact traces explain every sampled remaining miss. Boundary contributions identify responsible ROM decisions. For joystick interventions at 1 frame, recall reaches 88.5\%, compared with 12.9\% for SOFT-STE-style interior. Flip rollouts execute 2.3 times the full intervention oracle's instructions at $H\le16$ frames. The ratio rises to 8.6 at $H=64$.
+We study explanation accuracy with two independent differentiable Atari 2600 emulators: \textsc{jutari} in Julia and \textsc{jaxtari} in JAX. They run original ROMs. After standard ALE boot, both match \textsc{xitari} bit-exactly in all 64 tested games with a fixed action stream. RAM matches over 30 frames and pixels over 60 frames. We prove that SOFT-STE preserves exact forward execution while supplying surrogate gradients. Exact interventions provide an independent reference. We test all ordered pairs of distinct RAM cells across 30 scenes from 10 games. Over horizons of 1 to 64 frames, SOFT-STE achieves about 92 percent precision but only 1.9 to 3.0 percent recall. Branches, computed addresses, and bit operations block these gradients. Exact differences along path-locked traces plus boundary terms reach 64.7 percent recall at 1 frame and 59.5 percent at 64 frames. At 1 frame, predictions are exact for 54.9 percent of unit-sensitive pairs. Exact traces explain every sampled remaining miss. Boundary terms identify the responsible ROM decisions. Joystick recall at 1 frame reaches 88.5 percent, compared with 12.9 percent for SOFT-STE-style interior gradients. Decision-flipping rollouts execute 2.3 times the full intervention oracle's instructions at horizons up to 16 frames and 8.6 times at 64 frames.
 \end{abstract}
 
-% TODO(authors): confirm Index Terms (IEEE Computer Society taxonomy).
+% Index Terms as printed; the ScholarOne keywords are chosen from the ACM taxonomy at submission.
 \begin{IEEEkeywords}
 Atari 2600, causal interventions, differentiable programming, emulation, explainable artificial intelligence, gradient-based attribution, interpretability, straight-through estimator.
 \end{IEEEkeywords}}
@@ -834,24 +839,16 @@ We provide a complex, fully known, differentiable real computer for mechanism-gr
 This work involves no human subjects, personal data, or sensitive information.
 For review, an anonymized archive is provided as supplementary material. It contains the
 code of both ports, the conformance harnesses, the study scripts with their settings, logs,
-and results, the SHA-256 hashes of the ROMs, and a five-minute video. The public repository
-will be linked after review. The commercial Atari ROMs are used only as fixed inputs; they
+and results, the SHA-256 hashes of the ROMs, and a five-minute video. The code is public under the MIT license at
+\url{https://github.com/akmaier/UnderstandingVCS}. The commercial Atari ROMs are used only as fixed inputs; they
 are copyrighted and \emph{not} redistributed---we release SHA-256 hashes for identification
 only. Every experiment is a git-versioned artifact containing the scripts, settings, logs,
 and results that record how it was actually executed.
 
-% Double-blind: funding and personal acknowledgments are added after review.
-% TODO(authors): confirm the AI-use disclosure below (IEEE requires naming the AI systems
-% and the parts of the article they produced, in the Acknowledgments section).
+% TODO(authors): funding statement, if any.
+% AI-use disclosure per the IEEE policy on AI-generated content (systems, parts, level of use).
 \section*{Acknowledgments}
-\emph{Use of AI systems.} Coding agents (Anthropic Claude models) wrote and debugged most
-of the code under the three conformance harnesses (instruction-level, cross-port, and
-screen); the authors inspected its structure, compared bus-level call traces with the reference, and
-reviewed the instruction-level, cross-port, and screen conformance oracle results and run logs.
-Parts of the manuscript text were drafted with ChatGPT (OpenAI) from author-written fact
-sheets; the authors checked every statement and number against the code and the committed
-result files. These practices limit but do not eliminate the risk of AI-written code
-silently diverging from the reference.
+\emph{Use of AI systems.} Anthropic Claude models, used through Claude Code, wrote and debugged most of the source code for \textsc{jutari} and \textsc{jaxtari}. They also wrote and debugged most of the experiment and analysis scripts and the scripts that generate the figures. This code underlies the emulator implementations, experimental results, analyses, and figures presented in this article. ChatGPT (OpenAI) drafted most of the prose in all manuscript sections from fact sheets written by the authors. It was also used for a consistency read-through of the full manuscript. The authors designed the methods and experiments. They inspected the code structure and compared bus-level call traces with the reference. They reviewed the instruction-level, cross-port, and screen conformance oracle results and run logs. They checked every statement and number against the code and the committed result files. Every experiment is a Git-versioned artifact. These practices limit but do not eliminate the risk of AI-written code silently diverging from the reference.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

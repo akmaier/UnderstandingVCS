@@ -39,6 +39,7 @@ rm -f  "$STAGE"/tools/make_supplement_zip.sh "$STAGE"/tools/make_tmlr_code_zip.s
        "$STAGE"/tools/make_tpami_code_zip.sh 2>/dev/null || true
 # the video sits at the top level: no venue-specific paper folder inside the archive
 mv "$STAGE"/jutari_paper/tmlr/presentation/presentation.mp4 "$STAGE"/supplementary_video.mp4
+git show HEAD:jutari_paper/tpami/supplementary_video_description.txt > "$STAGE"/supplementary_video_description.txt   # IEEE: a video needs a description file
 rm -rf "$STAGE"/jutari_paper
 rm -rf "$STAGE"/tools/xai_study 2>/dev/null || true      # companion study (separate paper)
 rm -rf "$STAGE"/tools/comparison_videos "$STAGE"/jaxtari/.venv "$STAGE"/**/__pycache__ 2>/dev/null || true
@@ -101,7 +102,7 @@ Anonymized artifact for double-blind review (IEEE TPAMI). Contents:
   prototype (`tools/fasthard/pallas_proto/`).
 - `results/p1_gradcal/` — the study's scores, reports and small result files (Jacobians,
   boundary-term predictions); `results/gpu/` — GPU throughput measurements.
-- `supplementary_video.mp4` — a ~5-minute narrated walkthrough of the
+- `supplementary_video.mp4` (described in `supplementary_video_description.txt`) — a ~5-minute narrated walkthrough of the
   paper (anonymous synthetic voice), including xitari-vs-port comparison clips.
 - `ROMS.sha256` — SHA-256 of every cartridge used.
 
