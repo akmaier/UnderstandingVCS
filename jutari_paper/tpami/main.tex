@@ -26,6 +26,10 @@
 \newcommand{\sg}{\mathrm{sg}}
 \newcommand{\softmax}{\mathrm{softmax}}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Author biographies: required for the final version (they count toward the 12 pages);
+% off for the initial submission. Turn on with \biosfalse.
+\newif\ifbios
+\biosfalse
 
 \begin{document}
 
@@ -852,5 +856,28 @@ and results that record how it was actually executed.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+
+\ifbios
+% --- Author biographies (final version). Maier's text and photo are from the known-operator
+%     TPAMI paper (git5: maier/EmpiricalBoundsKnownOperator, TPAMI_template/tpami_body.tex). ---
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{author_photos/maier.jpg}}]{Andreas Maier}
+(Senior Member, IEEE) is a full professor at the Pattern Recognition
+Lab, Friedrich--Alexander-Universit\"at Erlangen-N\"urnberg, Germany.
+His research interests include known-operator learning, medical
+imaging, and machine learning for signal processing.
+\end{IEEEbiography}
+
+\begin{IEEEbiographynophoto}{Siqi Chen}
+\todo{biography and photo (author\_photos/chen.jpg) from Siqi Chen}
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Siming Bayer}
+\todo{biography and photo (author\_photos/bayer.jpg) from Siming Bayer}
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{Patrick Krauss}
+\todo{biography and photo (author\_photos/krauss.jpg) from Patrick Krauss}
+\end{IEEEbiographynophoto}
+\fi
 
 \end{document}

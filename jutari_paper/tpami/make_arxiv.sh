@@ -66,11 +66,12 @@ PY
 
 cp references.bib "$STAGE/"
 cp figures/*.pdf "$STAGE/figures/" 2>/dev/null || true
+cp -r author_photos "$STAGE/"   # used when \biostrue (biographies) in main.tex
 ( cd "$STAGE" && latexmk -pdf -interaction=nonstopmode -halt-on-error -silent main.tex >/dev/null 2>&1 ) \
   || { echo "build failed (see $STAGE/main.log)"; exit 1; }
 undef=$(grep -cE "LaTeX Warning: (Reference|Citation) .* undefined" "$STAGE/main.log" || true)
 cp "$STAGE/main.pdf" "$OUT/arxiv_preview.pdf"
 # arXiv source: tex + bbl (arXiv does not run bibtex reliably on every bib) + figures
-( cd "$STAGE" && zip -qr ../arxiv_source.zip main.tex main.bbl references.bib figures )
+( cd "$STAGE" && zip -qr ../arxiv_source.zip main.tex main.bbl references.bib figures author_photos )
 echo "arxiv_preview.pdf: $(pdfinfo "$OUT/arxiv_preview.pdf" | awk '/^Pages/{print $2}') pages, $undef undefined references"
 echo "arxiv_source.zip:  $(du -h "$OUT/arxiv_source.zip" | cut -f1)"
