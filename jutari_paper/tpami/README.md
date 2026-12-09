@@ -48,8 +48,8 @@ Commit the `.tex` files and the rebuilt PDFs together.
 
 ## Still open for the authors
 
-- Author list (currently Maier, Bayer, Krauss, as on arXiv v1) and a funding statement
-  (`TODO(authors)` in `main.tex`).
+- Authors: Maier, Chen, Bayer, Krauss (Siqi Chen added as second author on 2026-12-09). No external
+  funding, so no funding statement.
 - Biographies (with photos) are required for the final version and count toward the 12 pages.
 
 ## arXiv
