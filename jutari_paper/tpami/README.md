@@ -52,10 +52,9 @@ Commit the `.tex` files and the rebuilt PDFs together.
   funding, so no funding statement.
 - Biographies are in `main.tex` behind `\ifbios` (now `\biostrue`: main = 12 pages, the limit;
   `\biosfalse` -> 11 pages). Sources: Maier from the known-operator TPAMI paper (git5:
-  `maier/EmpiricalBoundsKnownOperator`); Chen, Bayer, Krauss written from public profile pages
-  (lme.tf.fau.de, sites.google.com/view/patrick-krauss); photos of Bayer (lme.tf.fau.de) and
-  Krauss (personal website). No public photo of Siqi Chen was found: add
-  `author_photos/chen.jpg` and switch Chen's entry to `IEEEbiography` with the photo.
+  `maier/EmpiricalBoundsKnownOperator`); Chen from facts provided by Chen; Bayer, Krauss written from
+  public profile pages (lme.tf.fau.de, sites.google.com/view/patrick-krauss); photos of Bayer (lme.tf.fau.de) and
+  Krauss (personal website); Chen's photo (`author_photos/chen.jpg`) provided by Chen.
 
 ## arXiv
 
