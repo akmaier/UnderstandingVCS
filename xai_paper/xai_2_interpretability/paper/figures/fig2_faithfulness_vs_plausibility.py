@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Figure 4 — THE HEADLINE: A-C on the shared faithfulness-vs-plausibility plane.
+"""Figure 2 — every method on the shared faithfulness-vs-plausibility plane.
+
+Relabelled 2026-12-11 for the Nature Machine Intelligence version: plain words, no internal
+labels ("oracle" -> "exact intervention reference", "danger zone" -> "convincing but not
+faithful", "Phase A/B/C" -> the three traditions), legends moved to the empty lower-left so
+no point is hidden, bottom margin raised so the axis label is not clipped. Data unchanged.
+The notes below describe the earlier labels.
 
 Every interpretability method from the three traditions (Phase A neuroscience/Kording,
 Phase B attribution/XAI, Phase C mechanistic-interp) placed on the paper's two reporting
@@ -111,13 +117,13 @@ TRAD_COLOR = {
     "oracle":        C_ORACLE,
 }
 TRAD_LABEL = {
-    "causal": "causal mediation / patching",
-    "intervention": "intervention / occlusion",
-    "gradient": "gradient / saliency",
+    "causal": "causal (patching, mediation)",
+    "intervention": "intervention (occlusion, lesions)",
+    "gradient": "attribution: gradients, SHAP, LIME, RISE",
     "correlational": "correlational (tuning, Granger, …)",
     "probing": "linear probing",
-    "dim_reduction": "dimensionality reduction (NMF/PCA/SAE)",
-    "descriptive": "descriptive baseline",
+    "dim_reduction": "dimension reduction, sparse autoencoder",
+    "descriptive": "whole-state recording",
 }
 
 # Marker = experimental PHASE / battery.
@@ -128,9 +134,9 @@ PHASE_MARKER = {
     "ground_truth": "*",        # star     — the oracle ceiling
 }
 PHASE_LABEL = {
-    "phaseA_kording": "Phase A — neuroscience battery (Kording)",
-    "phaseB_attribution": "Phase B — attribution / XAI",
-    "phaseC_mechanistic": "Phase C — mechanistic interpretability",
+    "phaseA_kording": "neuroscience analyses",
+    "phaseB_attribution": "attribution methods",
+    "phaseC_mechanistic": "mechanistic methods",
 }
 
 plt.rcParams.update(
@@ -181,7 +187,7 @@ def pretty(method):
         "attribution patching": "attribution patching",
         "causal scrubbing": "causal scrubbing",
         "interchange interventions das": "interchange / DAS",
-        "linear probing control tasks": "linear probing (+control)",
+        "linear probing control tasks": "linear probing",
         "logit tuned lens": "logit / tuned lens",
         "nmf pca dictionaries": "NMF/PCA dictionaries",
         "path patching": "path patching",
@@ -215,14 +221,14 @@ FIG_W, FIG_H = 10.4, 7.4
 fig = plt.figure(figsize=(FIG_W, FIG_H), facecolor=C_BG)
 # In-image title/subtitle removed (they duplicated the LaTeX caption); the axes
 # top is raised to fill the band the headline used to occupy.
-ax = fig.add_axes([0.082, 0.085, 0.895, 0.875])
+ax = fig.add_axes([0.082, 0.105, 0.895, 0.855])
 ax.set_xlim(-0.02, 1.06)
 ax.set_ylim(0.20, 1.04)
-ax.set_xlabel("FAITHFULNESS  →  recovers the TRUE causes\n"
-              "(vs the exact intervention oracle, §3.2;  1.0 = oracle ceiling)",
+ax.set_xlabel("Faithfulness  (0 = chance, 1 = exact)\n"
+              "agreement with the exact intervention reference",
               fontsize=10.5, labelpad=8)
-ax.set_ylabel("PLAUSIBILITY PROXY  →  how convincing it LOOKS\n"
-              "(documented per-tradition proxy — not a measurement)",
+ax.set_ylabel("Plausibility  (how convincing the tradition's explanations are taken to be)\n"
+              "fixed rubric per tradition, not a human study",
               fontsize=10.5, labelpad=8)
 ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
 ax.set_yticks([0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
@@ -242,10 +248,10 @@ DZ_Y = 0.70   # plausibility floor of the danger zone
 ax.add_patch(Rectangle((-0.02, DZ_Y), DZ_X - (-0.02), 1.04 - DZ_Y,
                         facecolor=C_DANGER, alpha=0.10, edgecolor=C_DANGER,
                         linewidth=1.4, linestyle=(0, (5, 3)), zorder=1))
-ax.text(0.385, 1.012, "DANGER ZONE", ha="right", va="top",
-        fontsize=12.5, fontweight="bold", color=C_DANGER, zorder=6)
-ax.text(0.385, 0.972, "looks convincing  ·  isn't faithful", ha="right", va="top",
-        fontsize=9.0, style="italic", color=C_DANGER, zorder=6)
+ax.text(0.385, 1.012, "CONVINCING, NOT FAITHFUL", ha="right", va="top",
+        fontsize=10.0, fontweight="bold", color=C_DANGER, zorder=6)
+ax.text(0.385, 0.972, "plausibility ≥ 0.7,  faithfulness ≤ 0.4", ha="right", va="top",
+        fontsize=8.3, style="italic", color=C_DANGER, zorder=6)
 
 # faithful corner cue (right side, above the causal ceiling cluster, clear of legends)
 ax.text(1.045, 0.66, "FAITHFUL\nCLUSTER", ha="right", va="bottom",
@@ -287,7 +293,7 @@ for i, m in enumerate(methods):
 # the oracle ceiling — a star at (1,1) that no method reaches
 ax.scatter(oracle["faith"], oracle["plaus"], s=420, marker="*",
            facecolor="#ffffff", edgecolor=C_ORACLE, linewidth=1.8, zorder=7)
-ax.annotate("ORACLE\nceiling (1, 1)", (oracle["faith"], oracle["plaus"]),
+ax.annotate("exact intervention\nreference (1, 1)", (oracle["faith"], oracle["plaus"]),
             xytext=(oracle["faith"] - 0.005, oracle["plaus"] - 0.052),
             ha="center", va="top", fontsize=8.4, fontweight="bold",
             color=C_INK, zorder=8, linespacing=1.0)
@@ -331,7 +337,7 @@ def label(name, dx, dy, ha="left", va="center", col=None, weight="normal",
 # inside the zone. vanilla_saliency remains the contrast-arrow ORIGIN below.)
 # Labels fanned around the upper-left cluster with leader lines; each (F) is the
 # committed record. (5 anchors)
-label("expected_gradients",            dx=-0.022, dy=0.092, ha="center", va="bottom",
+label("expected_gradients",            dx=-0.120, dy=0.060, ha="center", va="bottom",
       weight="bold")
 label("A3_tuning",                      dx=-0.075, dy=0.060, ha="right", va="bottom")
 label("A6_granger",                     dx=-0.060, dy=0.012, ha="right", va="center")
@@ -381,8 +387,8 @@ trad_handles = [
            markeredgewidth=1.0, label=TRAD_LABEL[t])
     for t in trad_present
 ]
-leg1 = ax.legend(handles=trad_handles, title="tradition (colour)",
-                 loc="lower left", bbox_to_anchor=(0.355, 0.005),
+leg1 = ax.legend(handles=trad_handles, title="method type (colour)",
+                 loc="lower left", bbox_to_anchor=(0.005, 0.005),
                  frameon=True, fontsize=8.0, title_fontsize=8.4,
                  handletextpad=0.4, labelspacing=0.45, borderpad=0.7)
 leg1.get_frame().set_edgecolor("#cccccc")
@@ -398,10 +404,10 @@ phase_handles = [
 ] + [
     Line2D([0], [0], marker="*", linestyle="none", markersize=13,
            markerfacecolor="#ffffff", markeredgecolor=C_ORACLE,
-           markeredgewidth=1.4, label="oracle ceiling (unreached)"),
+           markeredgewidth=1.4, label="exact intervention reference"),
 ]
-leg2 = ax.legend(handles=phase_handles, title="experimental battery (marker)",
-                 loc="lower left", bbox_to_anchor=(0.685, 0.005),
+leg2 = ax.legend(handles=phase_handles, title="tradition (marker)",
+                 loc="lower left", bbox_to_anchor=(0.405, 0.005),
                  frameon=True, fontsize=8.0, title_fontsize=8.4,
                  handletextpad=0.4, labelspacing=0.45, borderpad=0.7)
 leg2.get_frame().set_edgecolor("#cccccc")

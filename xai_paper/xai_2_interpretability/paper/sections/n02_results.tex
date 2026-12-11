@@ -63,6 +63,89 @@ followed by a 15-frame analysis window.
   \label{fig:platform}
 \end{figure}
 
+% R2, rewritten 2026-12-11: text and Fig. 2 legend by ChatGPT from a fact sheet (one round),
+% checked by Claude Code. Text 663 words, legend 149 words (texcount). Numbers:
+% ../../NUMBERS_OF_RECORD.md (headline, per-method table); tools/xai_study/compare/out/
+% position_bootstrap.json (95% intervals), aggregation_robustness.csv (game weighting, without
+% the methods at 1.000, value outputs), plausibility_sensitivity.csv (Spearman -0.50, range
+% -0.82 to -0.10, 12 methods in the box); phaseB_attribution/out/saliency_qbert_content.json
+% (0.999); 04_results_A.tex (connectomics 46/60, 46/409); 06_results_C.tex (deviation 0.0).
+% Extended Data Tables 1-4 are named in plain text until they exist (step F).
+% Fig. 2 was relabelled the same day (figures/fig2_faithfulness_vs_plausibility.py).
+\subsection{Causal methods are faithful, gradient methods often are not}\label{sec:faithful}
+
+Across the 44 games, causal and intervention methods have higher average faithfulness than
+gradient and correlation methods (Fig.~\ref{fig:faithfulness}). Of the 30 methods, 11 belong
+to the former group, 14 to the latter, and five to neither. The grouping follows the
+tradition of each method rather than whether it re-runs the program. The average scores are
+0.709 and 0.384, respectively. The difference is 0.324. The 95\% confidence interval of the
+difference (0.297 to 0.351), from resampling games, does not include zero. Activation
+patching and interchange interventions, which transfer internal values between runs, both
+score 1.000. At the lower end of the ranking, Granger causality, which tests whether past
+values help predict later ones, scores 0.157. Per-method results are given in Extended Data
+Tables 1 to 3. Weighting games equally rather than methods gives a similar difference of
+0.329 (Extended Data Table 4). Excluding methods whose operation matches that of the exact
+intervention reference lowers the causal and intervention group's average to 0.507. The
+difference falls to 0.122, but its confidence interval (0.082 to 0.159) still excludes zero.
+
+The difference between the groups depends on the type of output. On value outputs, causal
+and intervention methods average 0.637, and gradient and correlation methods average 0.642.
+The difference of minus 0.005 has a 95\% confidence interval of minus 0.056 to 0.050, which
+includes zero. Here, saliency, which uses gradients to identify influential inputs, can
+agree closely with the true effects, scoring 0.999 on Q*bert. On the on-screen positions of
+moving objects, the groups average 0.560 and 0.222, respectively. The difference is 0.338,
+with a 95\% confidence interval of 0.293 to 0.383. The gradient methods were scored on
+positions with a smooth position read-out switched on. Without it, the gradient is exactly
+zero for positions (Methods). Re-running the program instead of differentiating it can
+improve faithfulness on positions. Occlusion, which sets a candidate cause to a fixed value
+and re-runs the program, scores 0.619 on positions. Its overall score of 0.685 is the
+highest among the attribution methods. Extremal perturbation and the on-distribution
+counterfactual, which keep the changed values realistic, score 0.342 and 0.280 on positions.
+The clearest contrast is between activation patching (1.000) and saliency (0.092) on
+positions, although saliency has higher plausibility (0.9 against 0.5).
+
+We can also score the neuroscience analyses that Jonas and Kording applied to a
+microprocessor \cite{jonas2017could}. Across eight analyses, faithfulness ranges from 0.157
+to 1.000 and averages 0.46. The single-unit lesion, which disables individual units to test
+their effects, is itself a causal intervention and scores 0.964. Connectomics, which maps
+links between units, reports 60 links, of which 46 are real. It finds only 46 of the 409
+true links, with a faithfulness of 0.21. These scores quantify the difficulties identified
+by Jonas and Kording. Activation patching recovers the true table of causal effects exactly.
+On the six running examples, its effects match the reference to the last bit (largest
+deviation 0.0). Its faithfulness is 1.000 on all 44 games. On this fully observable machine,
+copying a memory cell's value from another run and re-running the program is the reference's
+own operation.
+
+Methods whose explanations look convincing are not necessarily faithful. Plausibility is a
+fixed rubric for how convincing a tradition's explanations are taken to be, not a measure
+from human participants (Methods). We set the rubric from published evidence before
+computing any faithfulness scores. Across the 30 methods, faithfulness and plausibility are
+negatively correlated in rank (Spearman correlation minus 0.50). This relationship remains
+negative under 14 alternative plausibility assignments, with correlations ranging from minus
+0.82 to minus 0.10. Twelve of the 30 methods are convincing but not faithful, with
+plausibility of at least 0.7 and faithfulness of at most 0.4. Linear probing, which reads
+information using a simple linear model, has a plausibility of 0.85 but a faithfulness of
+0.211. Expected gradients, which average gradient-based attributions over reference inputs,
+score 0.9 and 0.186, respectively. Tuning curves, which relate a unit's activity to a
+variable, score 0.8 and 0.207, respectively.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_faithfulness_vs_plausibility.pdf}
+\caption{\textbf{Convincing explanations need not be faithful.} The horizontal axis shows
+faithfulness (0, chance; 1, exact), or agreement with the exact intervention reference. The
+vertical axis shows plausibility (a fixed rubric per tradition, not a human study). Each of
+the 30 points represents a method averaged over the games where it applies (up to 44).
+Colours distinguish method types. Circles indicate neuroscience analyses, squares
+attribution methods and triangles mechanistic methods. The open star at (1, 1) marks the
+exact intervention reference, which no method reaches. The shaded box marks methods that are
+convincing but not faithful (plausibility at least 0.7, faithfulness at most 0.4). Labels
+identify selected methods and their faithfulness scores. A dashed arrow connects saliency to
+activation patching. Points with identical coordinates are spread by less than 0.012 for
+visibility. Per-method 95\% confidence intervals are not shown here but are given in
+Extended Data Tables 1 to 3.}\label{fig:faithfulness}
+\end{figure}
+
 % TRANSITIONAL: the old Results files follow until the other three subsections are rewritten.
 
 \input{sections/04_results_A}
