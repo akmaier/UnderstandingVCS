@@ -1,8 +1,53 @@
 % n01_intro.tex — Introduction (NMI Article format: no heading; it follows the abstract).
-% Target: ~550 words, four paragraphs, at most ~10 citations (long citation lists go to
-% the Methods, "Methods under test").
-%
-% TRANSITIONAL (NMI restructure): until this file is rewritten it pulls in the old
-% Introduction. 01_intro.tex stays unchanged for comparison and is deleted only after the
-% final read-through.
-\input{sections/01_intro}
+% Rewritten 2026-12-11: text by ChatGPT from a fact sheet (two rounds), checked by Claude Code.
+% 437 words (texcount), four paragraphs: the problem; Jonas and Kording and the three
+% traditions; the known machine, exact intervention and the three tests; findings and limits.
+% Numbers: 30 methods, 44 games, 0.709 / 0.384 and the 95% interval 0.297-0.351 of the
+% difference (../../NUMBERS_OF_RECORD.md, headline); "2 of the 6 games" = Pong and Q*bert in
+% tools/xai_study/phaseB_attribution/sampler_on/out/; "35 of the 44 games" = end-to-end
+% gradient control (NUMBERS_OF_RECORD.md; 05_results_B.tex). Zero gradient: Prop. prop:zero.
+% The old Introduction stays unchanged in 01_intro.tex for comparison. Its long citation lists
+% go to the Methods ("Methods under test"), its external-labels paragraph to the Results.
+% Fig. 1 (fig:platform) is now placed in n02_results.tex.
+
+Can methods for explaining artificial intelligence reveal how a computer works? A saliency
+map, a heat map showing which input pixels matter, can look convincing, as in Atari
+game-playing agents \cite{greydanus2018visualizing}. Yet it may identify the wrong causes.
+The field judges explanations by their faithfulness, or how well they identify the true
+causes of an output \cite{jacovi2020towards}. These causes are unknown in real neural
+networks. Sanity checks can expose failures but cannot establish correctness without a known
+reference \cite{adebayo2018sanity}.
+
+Jonas and Kording applied standard neuroscience methods to a microprocessor with every
+transistor known while it ran Atari games \cite{jonas2017could}. They found rich structure
+but did not recover how the chip computes. Three traditions of interpretability rarely cite
+one another. Neuroscience methods record and perturb systems through lesions, tuning curves,
+correlations and Granger causality. Attribution methods identify relevant inputs using
+saliency maps \cite{simonyan2014deep}, integrated gradients (accumulating gradients along a
+path between inputs) \cite{sundararajan2017axiomatic} and Shapley-value attributions
+\cite{lundberg2017unified}. Mechanistic interpretability seeks internal circuits through
+automated circuit discovery (identifying connections that contribute to an output)
+\cite{conmy2023towards} and sparse autoencoders (separating internal activity into distinct
+features) \cite{cunningham2023sparse}. All three mostly validate methods against one another
+or human intuition rather than the true mechanism \cite{atrey2020exploratory}.
+
+We previously built a software copy of the Atari 2600, a home video game console from 1977,
+identical in every byte and pixel to the reference emulator and able to compute gradients
+\cite{maier2025vcs}. Its program and hardware are fully known. Exact intervention gives us
+the exact causes by changing one memory value, re-running the program and measuring the
+output change (Fig.~\ref{fig:platform}). We test whether explanations identify the true
+causes (faithfulness), predict effects of interventions not used to build them (sufficiency)
+and name no more causes than needed (minimality).
+
+We score 30 interpretability methods on 44 games, with faithfulness from 0 (chance) to 1
+(exact). Causal and intervention methods average 0.709, compared with 0.384 for gradient and
+correlation methods. The 95\% confidence interval of the difference (0.297 to 0.351) does
+not include zero. For on-screen positions of moving objects, the gradient of the exact
+program is exactly zero (Methods). A smooth position read-out restores a gradient, but
+faithfulness rises on only 2 of the 6 games tested. Gradients through the whole running
+program give the same map as a single read on 35 of the 44 games. Faithful methods identify
+which signals matter, not what they mean. We call this the semantic gap. Repairing the
+gradient does not close it. Plausibility scores reflect how convincing each tradition's
+explanations are considered, using a fixed rubric, not a human study. No method recovered
+meaning, algorithm or design from scratch. We define and measure the semantic gap but do not
+close it.

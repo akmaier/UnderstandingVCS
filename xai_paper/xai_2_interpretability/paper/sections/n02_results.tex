@@ -10,6 +10,33 @@
 % TRANSITIONAL (NMI restructure): until this file is rewritten it pulls in the old Results
 % files. They stay unchanged for comparison and are deleted only after the final read-through.
 \section{Results}\label{sec:results}
+% Fig. 1, copied unchanged from 01_intro.tex when the Introduction was rewritten; its legend
+% is shortened (about 120 words, no formulas) when the subsection "A computer whose causes are
+% known" is written.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig1_platform_oracle.pdf}
+  \caption{\textbf{The measurement platform and its ground-truth oracle.} A
+  differentiable, bit-exact port of the Atari VCS (left), realized as two cross-checked
+  implementations, \texttt{jutari} (Julia) and \texttt{jaxtari} (JAX), gives four capabilities
+  no neural network grants for free: exact forward, exact interventions $\mathrm{do}(u)$ (force
+  a cause to a value and re-run), full state observability, and content-path gradients (through
+  the smoothly varying values, not the discrete position read). On it we build the oracle (centre): the primary
+  intervention oracle of \Sectionname\ref{sec:oracle}, $\mathrm{do}(u{:=}v')\!\to\!\Delta y(u)$
+  by bit-exact re-run, with a content-path gradient $\partial y/\partial u$ as a companion on
+  the content path only. Any explanation $\hat{E}$ is scored by the correctness triad (right),
+  $\text{right}=\mathrm{F}\wedge\mathrm{S}\wedge\mathrm{M}$, and reported on two axes,
+  faithfulness against the oracle versus a plausibility proxy. Faithfulness aggregates
+  correlation, sign and magnitude agreement, deletion/insertion area-under-curve, and
+  precision at $k$ against the true causal top-$k$ (\Sectionname\ref{sec:triad}). A discrete index --- a
+  sprite's position, set by strobe timing --- has a naive gradient that is zero under the hard
+  forward map (Prop.~\ref{prop:zero}); for position, index, and event outputs the intervention
+  oracle is the \emph{sole} ground truth and gradient methods are scored as methods under test.
+  The schematic draws no experiment data. Data and oracle: see Supplement; oracle defined in
+  \Sectionname\ref{sec:oracle}.}
+  \label{fig:platform}
+\end{figure}
+
 \input{sections/04_results_A}
 \input{sections/05_results_B}
 \input{sections/06_results_C}
