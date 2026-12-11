@@ -7,35 +7,63 @@
 % The three per-tradition tables become Extended Data (n05_extended_data.tex); method-by-
 % method detail goes to the Supplementary Information.
 %
-% TRANSITIONAL (NMI restructure): until this file is rewritten it pulls in the old Results
-% files. They stay unchanged for comparison and are deleted only after the final read-through.
+% TRANSITIONAL (NMI restructure): until each subsection is rewritten, the old Results files
+% stay pulled in below. They stay unchanged for comparison and are deleted only after the
+% final read-through.
 \section{Results}\label{sec:results}
-% Fig. 1, copied unchanged from 01_intro.tex when the Introduction was rewritten; its legend
-% is shortened (about 120 words, no formulas) when the subsection "A computer whose causes are
-% known" is written.
+% R1, rewritten 2026-12-11: text and Fig. 1 legend by ChatGPT from a fact sheet (two rounds
+% for the text, one for the legend), checked by Claude Code. Text 336 words, legend 108 words
+% (texcount). Numbers: 64 games (Paper 1, maier2025vcs); 44 games and frame 105
+% (03_methods.tex sec:substrate; supplement S3); 128 cells, faithfulness 1.0 and minimality
+% 0.075 (../../NUMBERS_OF_RECORD.md, row A8_wholestate); threshold 0.5 (sec:triad); 90 + 15
+% frames (supplement S3). Fig. 1 was relabelled the same day (figures/fig1_platform_oracle.py).
+\subsection{A computer whose causes are known}\label{sec:machine}
+
+We study the Atari 2600 home video game console of 1977, not a game-playing agent. Its
+cartridge holds the program; the machine is fully known. The software copy has two
+independent implementations, checked against the reference emulator on all 64 games
+\cite{maier2025vcs}. Identical inputs give identical outputs. Any memory cell, register,
+program byte or joystick input can be set to any value. Every memory cell and register is
+recorded. Surrogate gradients leave the exact outputs unchanged. For all 44 scored games,
+the copy matched the reference emulator in memory and on screen on every frame from start-up
+to frame 105. Each scored state was run twice from start-up and checked to be identical
+before any effect was trusted.
+
+The exact intervention reference maps each candidate cause's effect on each output
+(Fig.~\ref{fig:platform}, centre). We can set values the running program never writes. No
+world model or smoothness assumption is needed. Outputs include values that flow smoothly
+into the picture, such as colours (value outputs), on-screen positions of moving objects,
+game events, scores and individual pixels. Positions depend on whole-number timing counts.
+The gradient of the exact program is exactly zero for positions and events (Methods).
+Gradients are informative only for smoothly varying outputs. Each gradient method is a
+method under test, never part of the reference.
+
+All tests use the exact intervention reference. Faithfulness ranges from 0 (chance) to 1
+(exact), usually as correlation between attributed and known effects, with negative values
+counted as 0. Sufficiency measures correlation between predicted and observed effects of
+interventions not used to build the explanation. Minimality divides the size of the smallest
+set of causes that produces the output by the number of causes named; 1 denotes the smallest
+set. Correct explanations score at least 0.5 on each test. Naming all 128 memory cells gives
+faithfulness of 1.0 but minimality of 0.075, because few cells matter. All methods are
+scored at the same state of each game, reached after 90 frames of random joystick inputs and
+followed by a 15-frame analysis window.
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{fig1_platform_oracle.pdf}
-  \caption{\textbf{The measurement platform and its ground-truth oracle.} A
-  differentiable, bit-exact port of the Atari VCS (left), realized as two cross-checked
-  implementations, \texttt{jutari} (Julia) and \texttt{jaxtari} (JAX), gives four capabilities
-  no neural network grants for free: exact forward, exact interventions $\mathrm{do}(u)$ (force
-  a cause to a value and re-run), full state observability, and content-path gradients (through
-  the smoothly varying values, not the discrete position read). On it we build the oracle (centre): the primary
-  intervention oracle of \Sectionname\ref{sec:oracle}, $\mathrm{do}(u{:=}v')\!\to\!\Delta y(u)$
-  by bit-exact re-run, with a content-path gradient $\partial y/\partial u$ as a companion on
-  the content path only. Any explanation $\hat{E}$ is scored by the correctness triad (right),
-  $\text{right}=\mathrm{F}\wedge\mathrm{S}\wedge\mathrm{M}$, and reported on two axes,
-  faithfulness against the oracle versus a plausibility proxy. Faithfulness aggregates
-  correlation, sign and magnitude agreement, deletion/insertion area-under-curve, and
-  precision at $k$ against the true causal top-$k$ (\Sectionname\ref{sec:triad}). A discrete index --- a
-  sprite's position, set by strobe timing --- has a naive gradient that is zero under the hard
-  forward map (Prop.~\ref{prop:zero}); for position, index, and event outputs the intervention
-  oracle is the \emph{sole} ground truth and gradient methods are scored as methods under test.
-  The schematic draws no experiment data. Data and oracle: see Supplement; oracle defined in
-  \Sectionname\ref{sec:oracle}.}
+  \caption{\textbf{The machine, reference and scoring procedure.} MACHINE (left): the software copy
+  of the Atari 2600 provides exact re-runs, exact interventions, full observability and
+  surrogate gradients. REFERENCE (centre): the solid box shows how changing a value,
+  re-running exactly and measuring the output change reveals the known causes. Dashed
+  outlines mark methods under test. The gradient of the exact program is zero for positions
+  of moving objects and events. SCORE (right): each explanation is tested for faithfulness,
+  sufficiency and minimality against the known causes. Correct explanations pass all tests.
+  Faithfulness is reported against plausibility, scored using a fixed rubric, to flag
+  convincing but unfaithful explanations. The schematic shows no data.}
   \label{fig:platform}
 \end{figure}
+
+% TRANSITIONAL: the old Results files follow until the other three subsections are rewritten.
 
 \input{sections/04_results_A}
 \input{sections/05_results_B}

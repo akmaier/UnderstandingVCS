@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Figure 1 — measurement platform & ground-truth oracle schematic.
+"""Figure 1 — measurement platform schematic.
+
+Relabelled 2026-12-11 for the Nature Machine Intelligence version: plain words, no
+internal or software names, "oracle"/"ground truth" -> "exact intervention reference",
+and the gradient box drawn dashed as a method under test (no longer a "companion");
+the positions/events box is solid, since dashed outlines mark methods under test only.
+The layout is unchanged; the notes below describe the earlier labels.
 
 A publication-quality, vector-PDF schematic of Paper-2's measurement platform,
 redrawn for the revision (P2-R-F1) per the figure_detail_pass "Fig. 1" notes and
@@ -148,8 +154,8 @@ def arrow(x0, y0, x1, y1, col=C_INK, lw=1.8, rad=0.0, ls="-", z=4,
 # Three column backplates. Tabs carry the colour key (no separate legend).
 # (In-image title/subtitle removed — the LaTeX caption owns that prose.)
 # ---------------------------------------------------------------------------
-panel(1.0, 3.5, 31.0, 51.0, "1  SUBSTRATE", C_SUBSTRATE)
-panel(34.5, 3.5, 33.0, 51.0, "2  ORACLE  (§3.2)", C_ORACLE)
+panel(1.0, 3.5, 31.0, 51.0, "1  MACHINE", C_SUBSTRATE)
+panel(34.5, 3.5, 33.0, 51.0, "2  REFERENCE", C_ORACLE)
 panel(70.0, 3.5, 29.0, 51.0, "3  SCORE", C_SCORE)
 
 # ===========================================================================
@@ -157,20 +163,20 @@ panel(70.0, 3.5, 29.0, 51.0, "3  SCORE", C_SCORE)
 # ===========================================================================
 # central substrate block
 box(3.5, 41.5, 26.0, 7.6, C_SUBSTRATE_FILL, C_SUBSTRATE, lw=1.8, rad=1.2)
-txt(16.5, 46.7, "Differentiable VCS", size=11.5, weight="bold", col=C_SUBSTRATE)
-txt(16.5, 43.7, "jutari (Julia) · jaxtari (JAX)", size=9.0, col=C_INK)
+txt(16.5, 46.7, "Atari 2600 (1977)", size=11.5, weight="bold", col=C_SUBSTRATE)
+txt(16.5, 43.7, "software copy, two implementations", size=9.0, col=C_INK)
 
 # Paper-1 conformance badge (kept — it is the load-bearing fact)
 box(3.5, 36.6, 26.0, 3.8, "#ffffff", C_SUBSTRATE, lw=1.1, rad=0.7)
-txt(16.5, 38.5, "bit-exact to xitari · 64/64 games", size=8.6, col=C_SUBSTRATE,
+txt(16.5, 38.5, "identical to reference · 64/64 games", size=8.6, col=C_SUBSTRATE,
     weight="bold")
 
 # the four capabilities the substrate grants — short labels, no prose paragraphs
 caps = [
-    ("Exact forward", "deterministic re-run"),
-    ("Exact interventions", "do(u) on RAM / register / ROM / input"),
-    ("Full observability", "every cell, register, opcode, pixel"),
-    ("Content-path gradients", "∂y/∂u via SOFT-STE"),
+    ("Exact re-runs", "same output every time"),
+    ("Exact interventions", "set any memory cell, register or input"),
+    ("Full observability", "every memory cell, register and pixel"),
+    ("Gradients", "surrogate; the outputs stay exact"),
 ]
 cy = 31.0
 for i, (h, sub) in enumerate(caps):
@@ -188,8 +194,8 @@ arrow(32.2, 35.0, 34.3, 35.0, col=C_INK, lw=2.4, mut=18)
 # ===========================================================================
 # (2a) the PRIMARY intervention oracle — vermillion, solid, heavy (= "the oracle")
 box(36.0, 35.5, 30.0, 13.6, C_ORACLE_FILL, C_ORACLE, lw=2.2, rad=1.2)
-txt(51.0, 46.8, "Exact intervention oracle", size=10.8, weight="bold", col=C_ORACLE)
-txt(51.0, 44.4, "PRIMARY ground truth", size=8.4, col=C_MUTE, style="italic")
+txt(51.0, 46.8, "Exact intervention reference", size=10.8, weight="bold", col=C_ORACLE)
+txt(51.0, 44.4, "the known causes of every output", size=8.4, col=C_MUTE, style="italic")
 
 
 # the do -> re-run -> Δy mini-pipeline inside the oracle (short labels)
@@ -199,22 +205,22 @@ def chip(x, w, top, bot, ec=C_ORACLE):
     txt(x + w / 2, 38.9, bot, size=8.0, col=C_MUTE)
 
 
-chip(37.0, 8.6, "do(u:=v')", "occlude")
-chip(46.8, 8.6, "Exact re-run", "bit-exact")
-chip(56.6, 8.6, "Δy", "= y' − y₀")
+chip(37.0, 8.6, "Change", "one value")
+chip(46.8, 8.6, "Re-run", "exactly")
+chip(56.6, 8.6, "Measure", "output change")
 arrow(45.6, 40.3, 46.8, 40.3, col=C_ORACLE, lw=1.7, mut=12)
 arrow(55.4, 40.3, 56.6, 40.3, col=C_ORACLE, lw=1.7, mut=12)
-txt(51.0, 36.6, "true causal map { Δy(u) } · no world model assumed",
+txt(51.0, 36.6, "true causal map · no model assumed",
     size=8.0, col=C_ORACLE, weight="bold")
 
 # (2b) the GRADIENT companion (content path only) — green, secondary
-box(36.0, 22.5, 30.0, 11.0, C_GRAD_FILL, C_GRAD, lw=1.5, rad=1.1)
-txt(51.0, 31.4, "Content-path gradient companion", size=9.6, weight="bold",
+box(36.0, 22.5, 30.0, 11.0, C_GRAD_FILL, C_GRAD, lw=1.5, rad=1.1, ls="--")
+txt(51.0, 31.4, "Gradient methods: under test", size=9.6, weight="bold",
     col=C_GRAD)
-txt(51.0, 29.0, "∂y/∂u via SOFT-STE · raw grad · IG", size=8.4, col=C_INK)
-txt(51.0, 26.7, "secondary check — cross-validates the oracle", size=8.0,
+txt(51.0, 29.0, "saliency · integrated gradients · ...", size=8.4, col=C_INK)
+txt(51.0, 26.7, "scored against the reference", size=8.0,
     col=C_MUTE, style="italic")
-txt(51.0, 24.4, "valid for CONTENT (colour / graphics-bit) outputs", size=8.0,
+txt(51.0, 24.4, "useful only where outputs vary smoothly", size=8.0,
     col=C_GRAD, weight="bold")
 
 # arrows from substrate's two output kinds INTO the two oracle constructions
@@ -222,14 +228,14 @@ arrow(34.3, 42.3, 36.0, 42.3, col=C_ORACLE, lw=1.7, rad=0.0, mut=13)
 arrow(34.3, 28.0, 36.0, 28.0, col=C_GRAD, lw=1.7, rad=0.0, mut=13)
 
 # the single discrete-index caveat callout (separate, under the oracle column)
-box(36.0, 5.0, 30.0, 15.5, C_CAVEAT_FILL, C_CAVEAT, lw=1.5, rad=0.9, ls="--")
-txt(51.0, 18.2, "Caveat — discrete-index outputs", size=9.0, col=C_CAVEAT,
+box(36.0, 5.0, 30.0, 15.5, C_CAVEAT_FILL, C_CAVEAT, lw=1.5, rad=0.9)  # solid: dashed is reserved for methods under test
+txt(51.0, 18.2, "Positions of moving objects, events", size=9.0, col=C_CAVEAT,
     weight="bold")
-txt(51.0, 15.6, "sprite position / index / event", size=8.2, col=C_INK)
-txt(51.0, 13.2, "naive gradient = 0  ✗", size=8.8, col=C_CAVEAT, weight="bold")
-txt(51.0, 10.4, "→ the intervention oracle is the SOLE", size=8.0, col=C_INK)
-txt(51.0, 8.6, "ground truth there; gradient methods", size=8.0, col=C_INK)
-txt(51.0, 6.8, "are scored AS methods under test.", size=8.0, col=C_INK)
+txt(51.0, 15.6, "set by whole-number counts", size=8.2, col=C_INK)
+txt(51.0, 13.2, "gradient of the program = 0  ✗", size=8.8, col=C_CAVEAT, weight="bold")
+txt(51.0, 10.4, "→ only exact intervention reveals", size=8.0, col=C_INK)
+txt(51.0, 8.6, "their causes; gradient methods are", size=8.0, col=C_INK)
+txt(51.0, 6.8, "scored like any other method.", size=8.0, col=C_INK)
 
 # oracle -> score arrow (clean lane)
 arrow(66.2, 42.3, 69.8, 42.3, col=C_INK, lw=2.4, mut=18)
@@ -239,16 +245,16 @@ arrow(66.2, 42.3, 69.8, 42.3, col=C_INK, lw=2.4, mut=18)
 # ===========================================================================
 # the candidate explanation entering (grey/dashed = "method under test")
 box(71.5, 44.5, 26.0, 5.0, "#ffffff", C_MUTE, lw=1.4, rad=0.8, ls="--")
-txt(84.5, 47.7, "any XAI method → explanation Ê", size=9.0, col=C_INK,
+txt(84.5, 47.7, "any explanation method", size=9.0, col=C_INK,
     weight="bold")
 txt(84.5, 45.6, "method under test", size=8.0, col=C_MUTE, style="italic")
 arrow(84.5, 44.5, 84.5, 43.1, col=C_SCORE, lw=1.7, mut=13)
 
 # the triad — short labels (no internal prose paragraphs)
 triad = [
-    ("F: causes", "claimed causes = TRUE causes"),
-    ("S: behavior", "predicts y under held-out do(u)"),
-    ("M: parsimony", "minimal, right level of state"),
+    ("F: faithful", "names the true causes"),
+    ("S: sufficient", "predicts new interventions"),
+    ("M: minimal", "no more causes than needed"),
 ]
 ty = 39.8
 for i, (h, mid) in enumerate(triad):
@@ -257,20 +263,20 @@ for i, (h, mid) in enumerate(triad):
     txt(73.4, y + 0.9, h, ha="left", size=9.8, col=C_SCORE, weight="bold")
     txt(73.4, y - 1.3, mid, ha="left", size=8.0, col=C_INK)
     if i < 2:
-        txt(95.6, y - 3.3, "∧", ha="center", size=13, col=C_SCORE, weight="bold")
+        pass  # (the logical-and glyphs between the tests were removed in the NMI relabel)
 
 # the verdict
 box(71.5, 13.0, 26.0, 5.4, C_SCORE, "none", lw=0, rad=0.9)
-txt(84.5, 16.4, "right = F ∧ S ∧ M", size=11.0, col="white", weight="bold")
-txt(84.5, 14.1, "verified against the true causes", size=8.2, col="#f0e6df",
+txt(84.5, 16.4, "Correct = passes all three", size=11.0, col="white", weight="bold")
+txt(84.5, 14.1, "each test against the known causes", size=8.2, col="#f0e6df",
     style="italic")
 arrow(84.5, 20.2, 84.5, 18.4, col=C_SCORE, lw=1.7, mut=13)
 
 # the two reporting axes / danger-zone callout (plausibility PROXY)
 box(71.5, 5.0, 26.0, 6.6, C_CAVEAT_FILL, C_CAVEAT, lw=1.5, rad=0.8)
-txt(84.5, 9.6, "axes: faithfulness vs plausibility proxy", size=8.2,
+txt(84.5, 9.6, "reported: faithfulness vs plausibility", size=8.2,
     col=C_INK, weight="bold")
-txt(84.5, 6.8, "danger zone: convincing but not faithful", size=8.2,
+txt(84.5, 6.8, "flags: convincing but not faithful", size=8.2,
     col=C_CAVEAT, weight="bold")
 
 # ---------------------------------------------------------------------------
