@@ -64,7 +64,8 @@ followed by a 15-frame analysis window.
 \end{figure}
 
 % R2, rewritten 2026-12-11: text and Fig. 2 legend by ChatGPT from a fact sheet (one round),
-% checked by Claude Code. Text 663 words, legend 149 words (texcount). Numbers:
+% checked by Claude Code; two hand edits by Siqi Chen ("still does not include zero"; Fig. 2
+% cited at the start of paragraph 4). Text 666 words, legend 149 words (texcount). Numbers:
 % ../../NUMBERS_OF_RECORD.md (headline, per-method table); tools/xai_study/compare/out/
 % position_bootstrap.json (95% intervals), aggregation_robustness.csv (game weighting, without
 % the methods at 1.000, value outputs), plausibility_sensitivity.csv (Spearman -0.50, range
@@ -86,7 +87,8 @@ values help predict later ones, scores 0.157. Per-method results are given in Ex
 Tables 1 to 3. Weighting games equally rather than methods gives a similar difference of
 0.329 (Extended Data Table 4). Excluding methods whose operation matches that of the exact
 intervention reference lowers the causal and intervention group's average to 0.507. The
-difference falls to 0.122, but its confidence interval (0.082 to 0.159) still excludes zero.
+difference falls to 0.122, but its confidence interval (0.082 to 0.159) still does not
+include zero.
 
 The difference between the groups depends on the type of output. On value outputs, causal
 and intervention methods average 0.637, and gradient and correlation methods average 0.642.
@@ -116,18 +118,19 @@ deviation 0.0). Its faithfulness is 1.000 on all 44 games. On this fully observa
 copying a memory cell's value from another run and re-running the program is the reference's
 own operation.
 
-Methods whose explanations look convincing are not necessarily faithful. Plausibility is a
-fixed rubric for how convincing a tradition's explanations are taken to be, not a measure
-from human participants (Methods). We set the rubric from published evidence before
-computing any faithfulness scores. Across the 30 methods, faithfulness and plausibility are
-negatively correlated in rank (Spearman correlation minus 0.50). This relationship remains
-negative under 14 alternative plausibility assignments, with correlations ranging from minus
-0.82 to minus 0.10. Twelve of the 30 methods are convincing but not faithful, with
-plausibility of at least 0.7 and faithfulness of at most 0.4. Linear probing, which reads
-information using a simple linear model, has a plausibility of 0.85 but a faithfulness of
-0.211. Expected gradients, which average gradient-based attributions over reference inputs,
-score 0.9 and 0.186, respectively. Tuning curves, which relate a unit's activity to a
-variable, score 0.8 and 0.207, respectively.
+Methods whose explanations look convincing are not necessarily faithful
+(Fig.~\ref{fig:faithfulness}). Plausibility is a fixed rubric for how convincing a
+tradition's explanations are taken to be, not a measure from human participants (Methods).
+We set the rubric from published evidence before computing any faithfulness scores. Across
+the 30 methods, faithfulness and plausibility are negatively correlated in rank (Spearman
+correlation minus 0.50). This relationship remains negative under 14 alternative
+plausibility assignments, with correlations ranging from minus 0.82 to minus 0.10. Twelve of
+the 30 methods are convincing but not faithful, with plausibility of at least 0.7 and
+faithfulness of at most 0.4. Linear probing, which reads information using a simple linear
+model, has a plausibility of 0.85 but a faithfulness of 0.211. Expected gradients, which
+average gradient-based attributions over reference inputs, score 0.9 and 0.186,
+respectively. Tuning curves, which relate a unit's activity to a variable, score 0.8 and
+0.207, respectively.
 
 \begin{figure}[t]
 \centering
