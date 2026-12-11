@@ -85,26 +85,29 @@
 \maketitle
 
 %%=============================================================%%
-%% Body — one \input per section (Nature Article order):
-%% Introduction (unnumbered lead, with Related work folded in) ->
-%% Results (A, B, C, comparison) -> Discussion -> Methods -> End-matter.
-%% Related work (02_related) is folded into the Introduction (01_intro)
-%% and is no longer \input here.
+%% Body — NMI Article order: Introduction (no heading) -> Results ->
+%% Discussion -> Methods -> end matter.
+%% NMI restructure: the n0* files are the new layout. Until a part is
+%% rewritten, its n0* file \input{}s the old section file(s) (01_intro,
+%% 04-07 results, 08_discussion, 03_methods), which stay unchanged for
+%% comparison and are deleted only after the final read-through.
+%% Related work (02_related) was folded into the Introduction earlier.
 %%=============================================================%%
-\input{sections/01_intro}
-\section{Results}\label{sec:results}
-\input{sections/04_results_A}
-\input{sections/05_results_B}
-\input{sections/06_results_C}
-\input{sections/07_results_compare}
-\input{sections/08_discussion}
-\input{sections/03_methods}
+\input{sections/n01_intro}
+\input{sections/n02_results}
+\input{sections/n03_discussion}
+\input{sections/n04_methods}
 \input{sections/09_endmatter}
 
 %%=============================================================%%
 %% Bibliography — existing references.bib, sn-nature style.
 %%=============================================================%%
 \bibliography{references}
+
+%%=============================================================%%
+%% Extended Data (NMI: at most 10 items), after the references.
+%%=============================================================%%
+\input{sections/n05_extended_data}
 
 %%=============================================================%%
 %% Supplementary Information (S1–S6 + full SI figures).
