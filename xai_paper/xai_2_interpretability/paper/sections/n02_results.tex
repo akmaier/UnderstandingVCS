@@ -149,7 +149,62 @@ visibility. Per-method 95\% confidence intervals are not shown here but are give
 Extended Data Tables 1 to 3.}\label{fig:faithfulness}
 \end{figure}
 
-% TRANSITIONAL: the old Results files follow until the other three subsections are rewritten.
+% R3, rewritten 2026-12-12: text and Fig. 3 legend by ChatGPT from a fact sheet (one round),
+% checked by Claude Code. Text 435 words, legend 91 words (texcount). Numbers: six-game test =
+% tools/xai_study/phaseB_attribution/sampler_on/out/sampler_*.json (30 records: read-out off
+% 0.000 everywhere; Pong 0.7906, Q*bert 0.5289; best six-game mean 0.2199; Pong cause = cell 54)
+% and its runner (150 no-op frames, frame 120, 30-frame window); whole-program gradient =
+% ../../NUMBERS_OF_RECORD.md (35/44 same map, 8 vanish, value outputs 0.631 -> 0.598).
+% Fig. 3 (file fig7_...) was relabelled the same day.
+\subsection{Repairing the gradient does not change the picture}\label{sec:repair}
+
+The smooth position read-out replaces the whole-number position read with an interpolation
+\cite{maier2025vcs}. The screen column of a moving object then varies smoothly with the
+memory value that holds its position, without changing the program's outputs. We tested five
+gradient methods with the read-out off and on, scoring each against the exact intervention
+reference. This test covers only 6 games and uses a separate game state. The games ran for
+150 frames without joystick input, with scoring at frame 120 and a 30-frame analysis window.
+With the read-out off, faithfulness was 0.000 in all 30 cases. With it on, faithfulness rose
+only on Pong and Q*bert, reaching 0.791 and 0.529, respectively (Fig.~\ref{fig:sampler}).
+The highest mean faithfulness across the games was about 0.22. Integrated gradients, when
+started from an all-zero input, still gave no gradient on Pong. In some games, the tracked
+object did not move in this state, so there was no change in position to recover. On Space
+Invaders, the restored gradient pointed to a memory cell that did not affect the output.
+
+On Pong, the restored gradient falls entirely on memory cell 54. An external annotation
+identifies this cell as holding the paddle position, and the exact intervention reference
+confirms that it is a true cause. The method therefore finds the right cause. But an
+attribution is a list of weights over causes. It does not say that the cell holds the paddle
+position, that reading it tracks the paddle, or that a routine computes a bounce. We use the
+annotation to check where the attribution lands, but the method under test does not produce
+this label. None of the methods named a game concept in any of the 30 cases, with the
+read-out off or on. On Pong, the attribution tells us which signals matter, not what they
+mean.
+
+We also tested the gradient through the whole running program on all 44 games (Methods). We
+traced the gradient from the output at the end of the 15-frame window back to memory at its
+start, through every intervening instruction. The program's outputs remained exact. For 35
+of the 44 games, the resulting attribution map matched that of the single read, for value
+outputs and positions alike. On 8 games, the gradient vanished. Mean faithfulness for value
+outputs fell from 0.631 to 0.598. The gradient follows values that are copied or added, but
+not paths through branches or reads from computed memory addresses or hardware. This agrees
+with our earlier findings \cite{maier2025vcs}. These repairs restore gradients in some
+games, but they do not make gradient methods faithful in general or reveal what the causes
+mean.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig7_sampler_faithful_no_semantics.pdf}
+\caption{\textbf{The smooth position read-out rarely improves faithfulness.} Top: mean faithfulness
+for on-screen positions of moving objects (0 = chance, 1 = exact), with the read-out off
+(grey) and on (blue). Dots show scores for individual games with the read-out on. Labels on
+the blue bars give the number of games with non-zero faithfulness. The test covers n = 6
+games. Each ran for 150 frames without joystick input, with scoring at frame 120 over a
+30-frame window. Bottom: whether each method names a game concept, with the read-out off and
+on. No method does.}\label{fig:sampler}
+\end{figure}
+
+% TRANSITIONAL: the old Results files follow until the last subsection are rewritten.
 
 \input{sections/04_results_A}
 \input{sections/05_results_B}

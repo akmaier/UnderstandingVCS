@@ -179,6 +179,9 @@ carries no meaning. This result sets up the rest of the section: the gap we meas
 is not the unfaithful methods' deficit, because restoring the gradient does not close it
 (Fig.~\ref{fig:sampler}).
 
+% NMI restructure: Fig. 3 now lives in n02_results.tex (R3). The old float is kept here for
+% comparison but not typeset.
+\iffalse
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig7_sampler_faithful_no_semantics.pdf}
@@ -201,6 +204,7 @@ exists: integrated gradients with a zeros baseline vanishes on Pong, static-spri
 no position to restore, and Space Invaders' restored gradient lands on a non-active cell.
 Values read from the committed sampler record; none re-run.}\label{fig:sampler}
 \end{figure}
+\fi
 
 \subsubsection*{Where the leaderboard stops --- the semantic gap}
 

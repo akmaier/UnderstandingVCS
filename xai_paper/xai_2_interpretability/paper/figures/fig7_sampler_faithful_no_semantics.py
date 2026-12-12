@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Figure 7 — the keystone: the bilinear sampler makes the gradient methods FAITHFUL
+"""Figure 3 (file name kept from the earlier numbering).
+
+Relabelled 2026-12-11 for the Nature Machine Intelligence version: plain words, no
+internal labels; the banner that repeated the group comparison of the Results and the
+data footer (which overlapped the legend) are no longer drawn; the stray LaTeX label
+"Prop. prop:zero" is gone. Data unchanged. The notes below describe the earlier figure.
+
+Original title: Figure 7 — the keystone: the bilinear sampler makes the gradient methods FAITHFUL
 on the position/index regime, yet none of them names a game concept (semantic recovery is yes/no; the answer is no).
 
 This is the sharpened thesis's foreclosing experiment (plan.md storyline step 4;
@@ -86,11 +93,11 @@ plt.rcParams.update(
 )
 
 PRETTY = {
-    "vanilla_saliency": "Vanilla saliency",
-    "gradxinput": "Grad×Input",
+    "vanilla_saliency": "Saliency",
+    "gradxinput": "Gradient × input",
     "smoothgrad": "SmoothGrad",
-    "integrated_gradients": "Integrated Gradients",
-    "expected_gradients": "Expected Gradients",
+    "integrated_gradients": "Integrated gradients",
+    "expected_gradients": "Expected gradients",
 }
 METHOD_ORDER = [
     "vanilla_saliency", "gradxinput", "smoothgrad",
@@ -247,7 +254,7 @@ def main():
         axF.text(xi, v + 0.018, f"{v:.2f}", ha="center", va="bottom",
                  fontsize=FS_MIN, color=C_INTERV_or_mute(v))
     for xi, v, nr in zip(x + w / 2 + 0.02, sampler_mean, n_rose):
-        txt = f"{v:.2f}" + (f"\n(≠0 in {nr}/6)" if nr else "")
+        txt = f"{v:.2f}" + (f"\n(non-zero in {nr} of 6)" if nr else "")
         axF.text(xi, v + 0.018, txt, ha="center", va="bottom",
                  fontsize=FS_MIN, color=C_MUTE, linespacing=1.05)
 
@@ -255,9 +262,9 @@ def main():
     axF.set_xticklabels(labels, fontsize=8.4)
     # Headroom above 1.0 for the honest aggregate-contrast banner (drawn in the
     # 1.0–1.25 band so it never overlaps the bars or the per-game points).
-    axF.set_ylim(0, 1.25)
+    axF.set_ylim(0, 1.0)
     axF.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    axF.set_ylabel("faithfulness vs intervention oracle\n(Pearson corr, 0–1)",
+    axF.set_ylabel("Faithfulness\n(0 = chance, 1 = exact)",
                    fontsize=9.0)
     axF.yaxis.grid(True, color=C_GRID, linewidth=0.6, zorder=0)
     axF.set_axisbelow(True)
@@ -266,8 +273,8 @@ def main():
 
     # the §1 floor line at 0 with a label
     axF.axhline(0.0, color=C_NAIVE, linewidth=1.0, zorder=2)
-    axF.text(-0.35, 0.86,
-             "naive-gradient floor = 0  (Prop. prop:zero — the position gradient vanishes)",
+    axF.text(-0.35, 0.92,
+             "read-out off: the gradient of the exact program is 0 on every game (Methods)",
              ha="left", va="bottom", fontsize=FS_MIN, color=C_MUTE, style="italic")
 
     # (Panel (a) sub-title removed for decluttering — meaning lives in caption.)
@@ -285,7 +292,7 @@ def main():
     axS.set_xticklabels(labels, fontsize=8.4)
     axS.set_ylim(0, 1.0)
     axS.set_yticks([])
-    axS.set_ylabel("names a\nconcept?", fontsize=9.0)
+    axS.set_ylabel("names a game\nconcept?", fontsize=9.0)
     for s in ("top", "right", "left"):
         axS.spines[s].set_visible(False)
     # (Panel (b) sub-title removed for decluttering — meaning lives in caption.)
@@ -300,16 +307,15 @@ def main():
     # =======================================================================
     handles = [
         Patch(facecolor=C_NAIVE, edgecolor=C_INK, linewidth=0.4,
-              label="naive gradient (sampler off) — the §1 floor = 0"),
+              label="smooth read-out off (gradient of the exact program = 0)"),
         Patch(facecolor=C_SAMPLER, edgecolor=C_INK, linewidth=0.4,
-              label="bilinear sampler ON — gradient restored (nonzero), "
-                    "faithfulness low/mixed"),
+              label="smooth read-out on (mean over the 6 games)"),
         plt.Line2D([0], [0], marker="o", color="none",
                    markerfacecolor=C_POINT, markeredgecolor="white",
-                   markersize=6, label="per-game sampler faithfulness (all 6 games)"),
+                   markersize=6, label="single games, read-out on (6 games)"),
         plt.Line2D([0], [0], marker="$\\mathsf{no}$", color="none",
                    markerfacecolor=C_SEM, markeredgecolor=C_SEM, markersize=12,
-                   label="names no game concept (every method, both conditions)"),
+                   label="no method names a game concept, in either condition"),
     ]
     leg = fig.legend(
         handles=handles, loc="lower left", bbox_to_anchor=(0.115, 0.012),
@@ -327,7 +333,7 @@ def main():
     ag = headline_gaps.get("all_regime_gap")
     pos_pb = pos_boot.get("position") if pos_boot else None
     all_pb = pos_boot.get("all_regime") if pos_boot else None
-    if pos_pb:
+    if pos_pb and False:  # NMI relabel: banner not drawn (it repeated the Results numbers)
         ag_txt = None
         if all_pb:
             ag_txt = (f"{all_pb['family_mean_gap']:.3f}, 95% CI "
@@ -351,7 +357,8 @@ def main():
                       edgecolor=C_GRID, linewidth=0.6),
         )
 
-    fig.text(
+    if False:  # NMI relabel: data footer not drawn (it overlapped the legend)
+      fig.text(
         0.965, 0.058,
         "Data: sampler_faithfulness.csv (6 core games, 120+30-frame state) + the "
         "44-game aggregate contrast (leaderboard_ci.csv + position_bootstrap.json); "
