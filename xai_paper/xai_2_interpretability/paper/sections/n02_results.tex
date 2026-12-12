@@ -153,6 +153,9 @@ Extended Data Tables 1 to 3.}\label{fig:faithfulness}
 % R3, rewritten 2026-12-12: text and Fig. 3 legend by ChatGPT from a fact sheet (one round),
 % checked by Claude Code; two hand edits by Siqi Chen ("at most"; the earlier finding named
 % as an independent check on different outputs). Text 452 words, legend 91 words (texcount).
+% Correction 2026-12-12: Pong cell 54 is the ball's vertical position (AtariARI and OCAtari
+% label it ball_y; t3/out/verified_pong.json), not the paddle as the old text said; it is one of
+% two true causes (cell 49 is the other), so "one of the true causes", not "the right cause".
 % Numbers: six-game test =
 % tools/xai_study/phaseB_attribution/sampler_on/out/sampler_*.json (30 records: read-out off
 % 0.000 everywhere; Pong 0.7906, Q*bert 0.5289; best six-game mean 0.2199; Pong cause = cell 54)
@@ -176,14 +179,14 @@ position to recover. On Space Invaders, the restored gradient pointed to a memor
 did not affect the output.
 
 On Pong, the restored gradient falls entirely on memory cell 54. An external annotation
-identifies this cell as holding the paddle position, and the exact intervention reference
-confirms that it is a true cause. The method therefore finds the right cause. But an
-attribution is a list of weights over causes. It does not say that the cell holds the paddle
-position, that reading it tracks the paddle, or that a routine computes a bounce. We use the
-annotation to check where the attribution lands, but the method under test does not produce
-this label. None of the methods named a game concept in any of the 30 cases, with the
-read-out off or on. On Pong, the attribution tells us which signals matter, not what they
-mean.
+identifies this cell as holding the ball's vertical position, and the exact intervention
+reference confirms that it is a true cause. The method therefore finds one of the true
+causes. But an attribution is a list of weights over causes. It does not say that the cell
+holds the ball's vertical position, that reading it tracks the ball, or that a routine
+computes a bounce. We use the annotation to check where the attribution lands, but the
+method under test does not produce this label. None of the methods named a game concept in
+any of the 30 cases, with the read-out off or on. On Pong, the attribution tells us which
+signals matter, not what they mean.
 
 We also tested the gradient through the whole running program on all 44 games (Methods). We
 traced the gradient from the output at the end of the 15-frame window back to memory at its
