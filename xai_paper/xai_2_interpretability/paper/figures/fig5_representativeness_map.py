@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""Figure: the VCS<->neural-network failure-mode map.
+"""Figure 5 (file name kept): the machine <-> neural-network failure-mode map.
+
+Revised 2026-12-12 for the Nature Machine Intelligence version: plain words, no internal
+labels or section numbers; every row re-checked against the records. Row 2 now reports the
+program-randomization test over all games (the figure used to show only the first game of
+the summary); row 4 separates the single-cell lesion from the connectome built from
+single-cell changes (46 of 409 true links, read from A1_connectomics.json); row 5 no longer
+sets the 79 unused cells next to the probe accuracy as if all were decodable (17 are);
+rows without a CI say how many games they cover; the header and status texts no longer
+overlap. The notes below describe the earlier figure.
 
 (In the compiled paper this file is embedded in sections/08_discussion.tex and
 renders as the **VCS<->neural-network failure-mode map** — the figure whose
@@ -189,10 +198,12 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
     grad_bucket_pos = hc["gradient_correlational_faithfulness_mean"]
 
     # (2) Adebayo model-invariance (per-game block of the sanity summary)
-    ade = gbp["adebayo_sanity_summary"]["per_game"][0]
-    ade_cos = ade["mean_cosine_to_real_map"]
-    ade_ram = ade["mean_ram_at_frame_bytes_changed"]
-    ade_pass = ade["passed"]
+    ade_rows = gbp["adebayo_sanity_summary"]["per_game"]
+    ade_cos = min(r["mean_cosine_to_real_map"] for r in ade_rows)
+    ade_ram_lo = min(r["mean_ram_at_frame_bytes_changed"] for r in ade_rows)
+    ade_ram_hi = max(r["mean_ram_at_frame_bytes_changed"] for r in ade_rows)
+    ade_games = len({r["game"] for r in ade_rows})
+    ade_pass = any(r["passed"] for r in ade_rows)
 
     # (3) correlation != causation
     granger = R["A6_granger"]["faithfulness"]
@@ -201,6 +212,11 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
     # (4) interaction blind-spot of single-unit ablation
     lesion = R["A2_lesions"]["faithfulness"]
     connect = R["A1_connectomics"]["faithfulness"]
+    a1 = _load(os.path.join(REPO_ROOT, "tools", "xai_study", "phaseA_kording", "out",
+                            "A1_connectomics.json"))
+    a1_g = [g["extra"]["graph"] for g in a1["per_game"].values()]
+    a1_tp = int(sum(g["tp"] for g in a1_g))
+    a1_true = int(sum(g["n_true_edges"] for g in a1_g))
     sae_moved = sum(g.get("n_causal_use_moved", 0) for g in sae["games"]
                     if g.get("game") in {"pong", "space_invaders"})
 
@@ -212,6 +228,8 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
     probe_F = R["linear_probing_control_tasks"]["faithfulness"]
     probe_acc = prb["mean_probe_acc"]
     probe_notcausal = prb["total_not_causally_used"]
+    probe_dec_notcausal = prb["total_decodable_not_causal"]
+    grad_n_games = R["vanilla_saliency"]["n_games"]
 
     # (6) baseline-sensitivity of IG/EG
     eg_F = R["expected_gradients"]["faithfulness"]
@@ -226,11 +244,12 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
     data = [
         dict(
             n=1,
-            mode="Gradient vanishes on\ndiscrete / index outputs",
-            vcs_main=("The NAIVE position gradient is\n"
-                      "provably zero at a strobe-timed\nargmax (§3.2); the whole "
-                      f"gradient\nbucket stays low, {grad_bucket_pos:.3f}, on the\n"
-                      "position regime."),
+            mode="Gradient vanishes\non positions",
+            vcs_main=("The gradient of the exact program\n"
+                      "is zero on positions (Methods).\n"
+                      "Even with the smooth read-out,\n"
+                      "gradient and correlation methods\n"
+                      f"average {grad_bucket_pos:.3f} on positions."),
             vcs_full=("The NAIVE position gradient is provably\n"
                       "zero at a strobe-timed argmax readout\n"
                       "(§3.2 oracle). The whole gradient/\n"
@@ -238,115 +257,130 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
                       "(n=9) on the position regime; even the\n"
                       "best gradient method does not clear it."),
             vcs_score=grad_bucket_pos,
-            score_label="gradient bucket F (position)",
+            score_label="gradient, positions",
             score_ci=None,  # position-specific number has no CI in the records
-            nn_main=("Shattered / saturated gradients;\n"
-                     "non-differentiable argmax & index\nreadouts."),
+            score_note=f"{grad_n_games} games",
+            nn_main=("Shattered or saturated gradients;\n"
+                     "non-differentiable argmax and\nindex read-outs."),
             nn_full=("Shattered / saturated gradients; non-\n"
                      "differentiable argmax & index readouts\n"
                      "(analogue refs G1, G2)."),
         ),
         dict(
             n=2,
-            mode="Saliency is model-invariant\n(sanity-check fails)",
-            vcs_main=("Program-randomization: saliency\ncosine = "
-                      f"{ade_cos:.3f} while {ade_ram:.0f}/128 RAM bytes\nchanged "
-                      f"-> sanity check {'PASSES' if ade_pass else 'FAILS'}."),
+            mode="Saliency ignores\nthe program\n(sanity check fails)",
+            vcs_main=("Scrambling the program changes\n"
+                      f"{ade_ram_lo:.0f} to {ade_ram_hi:.0f} of 128 memory bytes,\n"
+                      "yet the saliency map stays\n"
+                      f"identical (cosine {ade_cos:.3f}) in all\n"
+                      f"{ade_games} games."),
             vcs_full=("Program-randomization test: saliency\n"
                       f"cosine = {ade_cos:.3f} to the real map while\n"
-                      f"{ade_ram:.0f}/128 RAM bytes changed -> sanity check\n"
+                      f"{ade_ram_lo:.0f}-{ade_ram_hi:.0f}/128 RAM bytes changed -> sanity check\n"
                       f"{'PASSED' if ade_pass else 'FAILS'}. Constant Jacobian on the\n"
                       "content path, no ReLU."),
             vcs_score=1.0 - ade_cos,  # 0 = fully invariant (failed)
-            score_label="sanity-check margin",
+            score_label="change in the map",
             score_ci=None,            # derived margin, no CI in the records
-            nn_main=("Saliency unchanged under model- &\n"
-                     "label-randomization; behaves like\nan edge detector."),
+            score_note=f"{ade_games} games",
+            nn_main=("Saliency unchanged under model\n"
+                     "and label randomization; behaves\nlike an edge detector."),
             nn_full=("Saliency unchanged under model- & label-\n"
                      "randomization; behaves like an edge\n"
                      "detector (analogue ref S1)."),
         ),
         dict(
             n=3,
-            mode="Correlation ≠ causation\n(Granger & tuning trap)",
-            vcs_main=("Granger-edge faithfulness = "
-                      f"{granger:.3f}\n(false edges vs the true data-flow);\n"
-                      f"game-variable tuning = {tuning:.3f}."),
+            mode="Correlation taken\nfor cause",
+            vcs_main=("Granger causality reports false\n"
+                      f"links (faithfulness {granger:.3f});\n"
+                      "tuning curves pick variables that\n"
+                      f"are not the causes ({tuning:.3f})."),
             vcs_full=("Granger-edge faithfulness = "
                       f"{granger:.3f}\n(false edges vs the true data-flow);\n"
                       f"game-variable tuning = {tuning:.3f}\n"
                       "(spurious) -- vs the exact §3.2 oracle."),
             vcs_score=granger,
-            score_label="Granger F",
+            score_label="Granger causality",
             score_ci=cifor("A6_granger"),
-            nn_main=("Spurious Granger edges; 'present ≠\n"
-                     "used' tuning & attention read as\nexplanation."),
+            nn_main=("Spurious Granger links; tuning\n"
+                     "and attention read as\nexplanations."),
             nn_full=("Spurious Granger edges; 'present ≠ used'\n"
                      "tuning & attention-as-explanation\n"
                      "(analogue refs C1, C2)."),
         ),
         dict(
             n=4,
-            mode="Single-unit ablation has an\ninteraction blind-spot",
-            vcs_main=("Single-unit lesion is faithful "
-                      f"({lesion:.3f})\nyet misses the wiring: connectome\n"
-                      f"recovered at only {connect:.3f}."),
+            mode="Single-site analysis\nmisses interactions",
+            vcs_main=("Single-cell lesions rank cells\n"
+                      f"well ({lesion:.3f}), but a wiring diagram\n"
+                      "built from single-cell changes\n"
+                      f"finds only {a1_tp} of {a1_true} true links."),
             vcs_full=("Single-unit lesion importance is\n"
                       f"faithful ({lesion:.3f}) yet MISSES wiring:\n"
                       f"the connectome graph is recovered at\n"
                       f"only {connect:.3f}; SAE ablations move y\n"
                       f"in {sae_moved} of the audited cells."),
             vcs_score=connect,
-            score_label="connectome F",
+            score_label="wiring diagram",
             score_ci=cifor("A1_connectomics"),
-            nn_main=("Single-unit ablation misleading;\n"
-                     "computation is distributed across\nmany units."),
+            nn_main=("Single-unit ablation misleads;\n"
+                     "computation is spread over\nmany units."),
             nn_full=("Single-unit ablation misleading;\n"
                      "computation distributed across units\n"
                      "(analogue refs D1, D2)."),
         ),
         dict(
             n=5,
-            mode="SAE/probe:\npresent-not-used",
-            vcs_main=("SAEs match a variable, yet score\n"
-                      f"{sae_F:.3f} on causal use; probes decode at\n"
-                      f"{probe_acc:.3f} acc but {probe_notcausal} cells are not causal."),
+            mode="Features and probes:\npresent but not used",
+            vcs_main=("Sparse-autoencoder features match\n"
+                      f"the variables, yet score {sae_F:.3f}.\n"
+                      f"Of {probe_notcausal} cells the program does\n"
+                      f"not use, probes decode {probe_dec_notcausal}."),
             vcs_full=("SAEs match a variable (100% of\n"
                       f"candidates in {sae_match_games_full}/{len(sae['games'])} games, min "
                       f"{sae_match_min*100:.0f}%)\nyet score {sae_F:.3f} on causal use; "
                       "probes\n"
-                      f"decode at {probe_acc:.3f} acc but {probe_notcausal} cells are\n"
-                      f"decodable-not-causal -> selectivity\nF = {probe_F:.3f}."),
+                      f"decode at {probe_acc:.3f} acc; of {probe_notcausal} unused cells\n"
+                      f"{probe_dec_notcausal} are decodable -> probing\nfaithfulness = {probe_F:.3f}."),
             vcs_score=probe_F,
-            score_label="selectivity F",
+            score_label="probing",
             score_ci=cifor("linear_probing_control_tasks"),
-            nn_main=("Control-task selectivity gap;\n"
-                     "superposition / polysemantic\nneurons."),
+            nn_main=("Probes read information that is\n"
+                     "not used; units shared by many\nconcepts (superposition)."),
             nn_full=("Control-task selectivity gap;\n"
                      "superposition / polysemantic neurons\n"
                      "(analogue refs P1, P2)."),
         ),
         dict(
             n=6,
-            mode="IG/EG baseline\nsensitivity",
-            vcs_main=("IG magnitude is baseline-sensitive\n"
-                      f"(up to {bl_sens_max:.3f} across games);\n"
-                      f"a content-byte baseline kills IG;\nEG lands at {eg_F:.3f}."),
+            mode="Attribution depends\non the baseline",
+            vcs_main=("Changing the baseline of\n"
+                      "integrated gradients moves its\n"
+                      f"faithfulness by up to {bl_sens_max:.2f};\n"
+                      f"expected gradients scores {eg_F:.3f}."),
             vcs_full=("IG magnitude is baseline-sensitive\n"
                       f"(corr. sens. up to {bl_sens_max:.3f} across\n"
                       "games); a baseline = the content\n"
                       "byte kills IG entirely; Expected\n"
                       f"Gradients lands at {eg_F:.3f}."),
             vcs_score=eg_F,
-            score_label="EG F (all-regime)",
+            score_label="expected gradients",
             score_ci=cifor("expected_gradients"),
-            nn_main=("Attribution depends on the (arbitrary)\n"
-                     "baseline choice; no canonical\nreference input."),
+            nn_main=("Attribution depends on an\n"
+                     "arbitrary baseline; no canonical\nreference input."),
             nn_full=("Attribution depends on the (arbitrary)\n"
                      "baseline choice; no canonical reference\n"
                      "input (analogue refs B1, B2)."),
         ),
     ]
+    # NMI revision: the supplement variant reuses the checked main-figure texts, adding only
+    # the analogue reference tags (the key under the table names the works).
+    import re as _re
+    for d in data:
+        tags = _re.search(r"\(analogue refs? ([^)]*)\)", d["nn_full"])
+        d["vcs_full"] = d["vcs_main"]
+        d["nn_full"] = d["nn_main"] + (f"\n(analogue refs {tags.group(1)})" if tags else "")
     return data, hc
 
 
@@ -382,7 +416,7 @@ def draw(data, hc, full=False):
     # The in-image title/subtitle were removed (they duplicated the LaTeX
     # caption); the row block top is raised to fill that band, leaving only a
     # small margin above the column headers.
-    TOP = 92.5 if not full else 93.5       # top of the row block
+    TOP = 91.0 if not full else 92.0       # top of the row block (room for 2-line headers)
     # Bottom of the row block lowered after the footer block was removed: the
     # main figure now has no below-table text, and the supplement keeps only the
     # analogue-reference key + provenance line just under the rows.
@@ -396,7 +430,7 @@ def draw(data, hc, full=False):
     # replacing the six repeated per-row green/orange badges.
     # =====================================================================
     HDR_Y = TOP + 1.4
-    HDR_H = 3.0
+    HDR_H = 4.8
 
     def header(cx0, cx1, line1, line2, fill, edge, tcol=C_INK):
         h = FancyBboxPatch(
@@ -406,14 +440,14 @@ def draw(data, hc, full=False):
         )
         ax.add_patch(h)
         cx = (cx0 + cx1) / 2
-        ax.text(cx, HDR_Y + HDR_H * 0.66, line1, ha="center", va="center",
+        ax.text(cx, HDR_Y + HDR_H * 0.70, line1, ha="center", va="center",
                 fontsize=9.2, fontweight="bold", color=tcol, zorder=3)
-        ax.text(cx, HDR_Y + HDR_H * 0.26, line2, ha="center", va="center",
+        ax.text(cx, HDR_Y + HDR_H * 0.28, line2, ha="center", va="center",
                 fontsize=MIN_FONT, color=C_MUTE, zorder=3)
 
-    header(*COL_MODE, "Failure mode", "measured on the VCS", C_HEAD, C_MUTE)
-    header(*COL_VCS, "VCS measured evidence",
-           "proven in this benchmark", C_VCS_FILL, C_VCS, C_VCS)
+    header(*COL_MODE, "Failure mode", "measured on the machine", C_HEAD, C_MUTE)
+    header(*COL_VCS, "Evidence on the machine",
+           "proven in this study", C_VCS_FILL, C_VCS, C_VCS)
     header(*COL_NN, "Neural-network analogue",
            "documented, not proven here", C_NN_FILL, C_NN, C_NN)
     header(*COL_BND, "Status", "here → there", C_HEAD, C_MUTE)
@@ -478,7 +512,7 @@ def draw(data, hc, full=False):
                     va="center", fontsize=MIN_FONT - 0.5, color=C_MUTE,
                     zorder=4, linespacing=1.15)
         else:
-            ax.text(sb_cx, y_mid - bh * 0.27, "single\nrecord", ha="center",
+            ax.text(sb_cx, y_mid - bh * 0.27, d.get("score_note", ""), ha="center",
                     va="center", fontsize=MIN_FONT - 0.5, color=C_MUTE,
                     zorder=4, linespacing=1.15)
         txt = d["vcs_full"] if full else d["vcs_main"]
@@ -506,14 +540,14 @@ def draw(data, hc, full=False):
 
         # ---- boundary-of-inference (status) column ----
         bnd_cx = (COL_BND[0] + COL_BND[1]) / 2
-        ax.text(bnd_cx, y_mid + 1.2, "proven here", ha="center", va="center",
+        ax.text(bnd_cx, y_mid + 2.2, "proven here", ha="center", va="center",
                 fontsize=MIN_FONT, fontweight="bold", color=C_PROVE, zorder=4)
         ax.annotate(
-            "", xy=(bnd_cx, y_mid - 0.55), xytext=(bnd_cx, y_mid + 0.55),
+            "", xy=(bnd_cx, y_mid - 0.9), xytext=(bnd_cx, y_mid + 0.9),
             arrowprops=dict(arrowstyle="-|>", color=C_MUTE, lw=1.0,
                             shrinkA=0, shrinkB=0), zorder=4,
         )
-        ax.text(bnd_cx, y_mid - 1.2, "analogue there", ha="center",
+        ax.text(bnd_cx, y_mid - 2.2, "analogue there", ha="center",
                 va="center", fontsize=MIN_FONT, fontweight="bold",
                 color=C_SUSPECT, zorder=4)
 
@@ -544,10 +578,10 @@ def draw(data, hc, full=False):
         )
         ax.text(
             X0, 2.6,
-            "All VCS numbers read from committed records (leaderboard.json, "
+            "All numbers read from committed records (leaderboard.json, "
             "leaderboard_ci.csv, faithful_demo.json, guided_backprop / "
             "ig_baseline_sweep / sae / linear_probing core summaries); 95% CIs "
-            "are bootstrap-over-games (P2-R-UNC). No experiment re-run. "
+            "come from resampling games. No experiment re-run. "
             "Provenance: see Supplement.",
             ha="left", va="top", fontsize=MIN_FONT - 0.8, color=C_MUTE,
             linespacing=1.3,
@@ -623,11 +657,14 @@ def main():
         hc["gradient_correlational_faithfulness_mean"] < 0.35,
         f"grad bucket position={hc['gradient_correlational_faithfulness_mean']:.3f}",
     )
-    ade = gbp["adebayo_sanity_summary"]["per_game"][0]
+    ade_rows = gbp["adebayo_sanity_summary"]["per_game"]
     check(
-        "row2 Adebayo sanity FAILS (cosine==1.0, not passed)",
-        ade["mean_cosine_to_real_map"] == 1.0 and ade["passed"] is False,
-        f"ram_changed={ade['mean_ram_at_frame_bytes_changed']:.1f}/128 bytes",
+        "row2 Adebayo sanity FAILS in every game (cosine==1.0, none passed)",
+        all(r["mean_cosine_to_real_map"] == 1.0 for r in ade_rows)
+        and not any(r["passed"] for r in ade_rows),
+        f"{len({r['game'] for r in ade_rows})} games, ram changed "
+        f"{min(r['mean_ram_at_frame_bytes_changed'] for r in ade_rows):.1f}-"
+        f"{max(r['mean_ram_at_frame_bytes_changed'] for r in ade_rows):.1f}/128 bytes",
     )
     check(
         "row3 correlation!=causation (Granger<0.25 & tuning<0.25)",

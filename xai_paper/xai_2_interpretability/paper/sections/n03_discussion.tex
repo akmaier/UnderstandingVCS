@@ -1,7 +1,89 @@
 % n03_discussion.tex — Discussion (NMI Article format: no subheadings).
-% Target: ~750 words, five paragraphs; cites Fig. 5 (representativeness map).
-%
-% TRANSITIONAL (NMI restructure): until this file is rewritten it pulls in the old
-% Discussion, which brings its own \section heading. 08_discussion.tex stays unchanged for
-% comparison and is deleted only after the final read-through.
-\input{sections/08_discussion}
+% Rewritten 2026-12-12: text and Fig. 5 legend by ChatGPT from a fact sheet (one round),
+% checked by Claude Code. Text 705 words in five paragraphs (what we measured, with the answer
+% to the title question; why faithfulness stops short of meaning; why a 1977 computer is a fair
+% test; three recommendations; limits and outlook); legend 134 words (texcount).
+% Numbers: 0.709 / 0.384 (../../NUMBERS_OF_RECORD.md); 6 games and their own state (sampler_on
+% records); 407 of 625 labelled cells pass the label check (tools/xai_study/t3/out/verified_*);
+% 15 frames (end-to-end control). Fig. 5 was revised the same day (figures/fig5_...).
+% The old Discussion stays unchanged in 08_discussion.tex for comparison.
+\section{Discussion}\label{sec:discussion}
+
+On a machine whose causes are known exactly, we scored each method under test for
+faithfulness against an exact intervention reference. Causal and intervention methods scored
+higher on average than gradient and correlation methods, with mean faithfulness scores of
+0.709 and 0.384, respectively. Yet even a method that recovers the true causes exactly
+returns a wiring diagram, not an account of what the program computes. Jonas and Kording
+demonstrated this problem qualitatively on a microprocessor \cite{jonas2017could}. Our
+answer to the corresponding question about interpretability is that methods can find the
+causes, but not what the causes mean. Faithfulness establishes which signals matter, not
+what they mean. Unlike benchmarks with answers built in or curated in advance
+\cite{lindner2023tracr,gupta2024interpbench,yang2019bim,m4_2023,mib2025}, our reference
+comes from a human-written program that was never designed to be interpretable.
+
+The distinction between causal structure and meaning follows from Marr's levels of analysis
+\cite{marr1982vision}: how a system is wired is distinct from what it computes. A faithful
+explanation can identify the memory cells that carry a signal without identifying the
+function that the signal serves. As Lazebnik argued, a complete description of a mechanism
+need not amount to an understanding of the system \cite{lazebnik2002can}. This distinction
+is explicit in the IEEE definition of software, which includes programs, their documentation
+and data \cite{ieee610}. The meaning of a variable depends on the behaviour the program was
+written to produce. That behaviour is described outside the code, in manuals, specifications
+and data. A method that reads only the mechanism has access to the causes but lacks this
+external reference. In our study, meaning was supplied through external labels. We checked
+those labels rather than discovering them through the methods.
+
+The computer from 1977 provides a necessary-condition test, not a predictor of performance
+on neural networks. Here, every memory cell can be observed, interventions can be exact and
+the true causes are known. There is no learning. A method that fails under these conditions
+should not be trusted to recover mechanisms in harder systems. Passing this test is
+necessary but not sufficient. Despite its age, the machine poses problems that also arise in
+neural networks. Different routines reuse the same memory cells for different purposes, much
+as a neural-network unit can carry several concepts. Computation is timed to the moving
+electron beam that draws the picture and is therefore spread over time. Registers also have
+different meanings in different contexts. Fig.~\ref{fig:representativeness} pairs the six
+failure modes measured on the machine with documented counterparts in neural networks. These
+parallels do not establish that the same methods will fail in the same ways in neural
+networks. The machine lacks learned features, scale and randomness.
+
+These findings suggest three recommendations. First, prefer causal to correlational
+evidence. The methods the field reaches for first have the highest plausibility on our
+rubric but are among the least faithful. Plausibility alone is therefore a poor basis for
+choosing a method. Second, test interpretability methods on systems whose causes are known
+before trusting them on systems whose causes are not. We release the machine and its exact
+causes as a benchmark for such tests. Third, do not treat faithfulness as understanding.
+Even a faithful explanation must be related to what the system was designed to do. This
+requires an external reference, namely the documented behaviour of the system. No method
+that reads only the mechanism supplies that reference.
+
+Our study has several limits. Plausibility was scored using a fixed rubric for each
+tradition of methods, not by human participants. We studied one machine without learning and
+44 deterministic games. The smooth position read-out was tested on 6 games at a separate
+game state. Gradients were followed through the program for only 15 frames. The meaning
+labels came from outside the machine, and 407 of the 625 labelled memory cells passed our
+check (Methods). None of the methods recovered the meaning of the program, its algorithm,
+the meanings of its variables or its design from scratch. We define and measure the semantic
+gap (the distance between causal structure and meaning), but do not close it. The next step
+is to recover a program's documentation and design from the bare machine. The longer-term
+challenge is to do the same for learned agents, for which there is no program listing to
+check against.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig5_representativeness_map.pdf}
+\caption{\textbf{Failure modes on the machine and their neural-network counterparts.} The first two
+columns identify each measured failure mode and present evidence, including 95\% confidence
+intervals from resampling games where available. The third gives a documented neural-network
+analogue, and the fourth distinguishes findings proven here from analogues. The rows pair
+vanishing gradients on positions with shattered gradients \cite{balduzzi2017shattered}, and
+saliency maps insensitive to program scrambling with maps insensitive to network
+randomization \cite{adebayo2018sanity}. Correlation mistaken for cause is paired with
+attention mistaken for explanation \cite{jain2019attention}, and missed interactions with
+limitations of removing individual units \cite{morcos2018single,leavitt2020falsifiable}.
+Features and information that can be read but need not be used are paired with probes
+reading unused information and units carrying several concepts
+\cite{hewitt2019designing,elhage2022toy}. Baseline dependence is paired with the same
+problem in neural networks
+\cite{sundararajan2017axiomatic,kindermans2019unreliability,sturmfels2020baselines}. The
+analogues are documented in the literature, not proven here.}\label{fig:representativeness}
+\end{figure}
