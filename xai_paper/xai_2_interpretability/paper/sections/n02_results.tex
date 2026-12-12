@@ -12,7 +12,8 @@
 % final read-through.
 \section{Results}\label{sec:results}
 % R1, rewritten 2026-12-11: text and Fig. 1 legend by ChatGPT from a fact sheet (two rounds
-% for the text, one for the legend), checked by Claude Code. Text 336 words, legend 108 words
+% for the text, one for the legend), checked by Claude Code; one hand edit by Siqi Chen on
+% 2026-12-12 ("In the 44-game ranking, ..."). Text 340 words, legend 108 words
 % (texcount). Numbers: 64 games (Paper 1, maier2025vcs); 44 games and frame 105
 % (03_methods.tex sec:substrate; supplement S3); 128 cells, faithfulness 1.0 and minimality
 % 0.075 (../../NUMBERS_OF_RECORD.md, row A8_wholestate); threshold 0.5 (sec:triad); 90 + 15
@@ -44,9 +45,9 @@ counted as 0. Sufficiency measures correlation between predicted and observed ef
 interventions not used to build the explanation. Minimality divides the size of the smallest
 set of causes that produces the output by the number of causes named; 1 denotes the smallest
 set. Correct explanations score at least 0.5 on each test. Naming all 128 memory cells gives
-faithfulness of 1.0 but minimality of 0.075, because few cells matter. All methods are
-scored at the same state of each game, reached after 90 frames of random joystick inputs and
-followed by a 15-frame analysis window.
+faithfulness of 1.0 but minimality of 0.075, because few cells matter. In the 44-game
+ranking, all methods are scored at the same state of each game, reached after 90 frames of
+random joystick inputs and followed by a 15-frame analysis window.
 
 \begin{figure}[t]
   \centering
@@ -150,7 +151,9 @@ Extended Data Tables 1 to 3.}\label{fig:faithfulness}
 \end{figure}
 
 % R3, rewritten 2026-12-12: text and Fig. 3 legend by ChatGPT from a fact sheet (one round),
-% checked by Claude Code. Text 435 words, legend 91 words (texcount). Numbers: six-game test =
+% checked by Claude Code; two hand edits by Siqi Chen ("at most"; the earlier finding named
+% as an independent check on different outputs). Text 452 words, legend 91 words (texcount).
+% Numbers: six-game test =
 % tools/xai_study/phaseB_attribution/sampler_on/out/sampler_*.json (30 records: read-out off
 % 0.000 everywhere; Pong 0.7906, Q*bert 0.5289; best six-game mean 0.2199; Pong cause = cell 54)
 % and its runner (150 no-op frames, frame 120, 30-frame window); whole-program gradient =
@@ -165,11 +168,12 @@ gradient methods with the read-out off and on, scoring each against the exact in
 reference. This test covers only 6 games and uses a separate game state. The games ran for
 150 frames without joystick input, with scoring at frame 120 and a 30-frame analysis window.
 With the read-out off, faithfulness was 0.000 in all 30 cases. With it on, faithfulness rose
-only on Pong and Q*bert, reaching 0.791 and 0.529, respectively (Fig.~\ref{fig:sampler}).
-The highest mean faithfulness across the games was about 0.22. Integrated gradients, when
-started from an all-zero input, still gave no gradient on Pong. In some games, the tracked
-object did not move in this state, so there was no change in position to recover. On Space
-Invaders, the restored gradient pointed to a memory cell that did not affect the output.
+only on Pong and Q*bert, reaching at most 0.791 and 0.529, respectively
+(Fig.~\ref{fig:sampler}). The highest mean faithfulness across the games was about 0.22.
+Integrated gradients, when started from an all-zero input, still gave no gradient on Pong.
+In some games, the tracked object did not move in this state, so there was no change in
+position to recover. On Space Invaders, the restored gradient pointed to a memory cell that
+did not affect the output.
 
 On Pong, the restored gradient falls entirely on memory cell 54. An external annotation
 identifies this cell as holding the paddle position, and the exact intervention reference
@@ -187,10 +191,11 @@ start, through every intervening instruction. The program's outputs remained exa
 of the 44 games, the resulting attribution map matched that of the single read, for value
 outputs and positions alike. On 8 games, the gradient vanished. Mean faithfulness for value
 outputs fell from 0.631 to 0.598. The gradient follows values that are copied or added, but
-not paths through branches or reads from computed memory addresses or hardware. This agrees
-with our earlier findings \cite{maier2025vcs}. These repairs restore gradients in some
-games, but they do not make gradient methods faithful in general or reveal what the causes
-mean.
+not paths through branches or reads from computed memory addresses or hardware. This
+independent check, on different outputs, agrees with our earlier finding that branches,
+computed addresses and bit operations block the gradient \cite{maier2025vcs}. These repairs
+restore gradients in some games, but they do not make gradient methods faithful in general
+or reveal what the causes mean.
 
 \begin{figure}[t]
 \centering
