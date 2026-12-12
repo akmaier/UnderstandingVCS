@@ -212,7 +212,84 @@ games. Each ran for 150 frames without joystick input, with scoring at frame 120
 on. No method does.}\label{fig:sampler}
 \end{figure}
 
-% TRANSITIONAL: the old Results files follow until the last subsection are rewritten.
+% R4, rewritten 2026-12-12: text and Fig. 4 legend by ChatGPT from a fact sheet (one round),
+% checked by Claude Code. Text 631 words, legend 126 words (texcount). Numbers:
+% phaseC_mechanistic/out/acdc_qbert.json (F 1.0, M 1.0, S 0.10); compare/out/leaderboard_ci.csv
+% (ACDC S 0.314 over 38 games); sae_pong.json (held-out variance 0.995, 4/4 matched at |r| >= 0.7,
+% F 0.0408, S -0.4577, ball-feature ablation 0 px); SAE matched fraction mean 0.883 over the 42
+% scored games (recomputed); linear_probing_<game>.json (six games: accuracy 0.951, 14 unused,
+% 2 decodable; Pong cell 50: 0.822 vs control 0.389; 44 games: 17 decodable but unused).
+% Fig. 4 (file fig6_...) was relabelled and its row alignment fixed the same day.
+\subsection{Faithful methods return wiring, not meaning}\label{sec:meaning}
+
+Even a method that recovers the causal structure exactly need not explain what the program
+does. It returns a map of causal effects or a wiring diagram, not the meaning of a memory
+cell or the algorithm of a routine. It shows which signals matter, not what they mean. Three
+separations, each checked against the exact intervention reference, show this distinction
+(Fig.~\ref{fig:taxonomy}). Correct wiring need not reproduce behaviour. Features can match
+named variables without being used by the program. A value can be read from memory even when
+the program does not use it.
+
+Automated circuit discovery identifies the connections that matter for an output
+\cite{conmy2023towards}. On Q*bert, the recovered wiring diagram matches the true data flow
+exactly, with faithfulness 1.0 and minimality 1.0. Yet when everything outside the circuit
+is scrambled, the circuit reproduces the effects of new interventions poorly, with a
+sufficiency of 0.10. Across its 38 scored games, the method achieves a mean sufficiency of
+0.314. A correct diagram of which memory cells feed which is not the function those cells
+compute. Activation patching, which copies internal values between runs, already recovers
+the table of causal effects exactly. No further tuning can improve that agreement. Yet the
+table does not explain the routine that computes, for example, the bounce of the ball.
+
+A sparse autoencoder is a network that splits the machine's memory into a small set of
+features \cite{cunningham2023sparse}. On Pong, it reconstructs more than 0.99 of the
+variance in memory values on held-out frames. Each of the 4 changing game variables has a
+feature that tracks it, with a correlation of at least 0.7. Across 42 games, the share of
+changing variables with a matching feature averages 0.88. By this measure, the features
+match the named game concepts well. Yet on Pong, their faithfulness is 0.04 and their
+sufficiency is minus 0.46, worse than making no prediction. Removing the feature that tracks
+the ball and re-running the program changes 0 pixels on the screen. Interchange
+interventions with alignment search, which matches a supplied variable to the program,
+scores 1.0 by construction. It confirms the variable supplied to the method rather than
+discovering it.
+
+Linear probes are simple classifiers that read a value from the rest of the memory. We test
+them against control tasks to check that they are not simply memorising
+\cite{hewitt2019designing}. Their mean accuracy is 0.95 across the six running examples,
+showing that information about game concepts is present. The exact intervention reference
+instead tests whether changing a memory cell changes the output. It identifies 14 concept
+cells that the program does not use within the analysis window, of which 2 are decodable.
+One is memory cell 50 in Pong, which the external labels identify as the opponent's vertical
+position. The probe reads it with an accuracy of 0.82, against 0.39 for its control. Yet
+changing that cell leaves the output unchanged. Across the 44 games, 17 cells are decodable
+but unused. The ability to read a game concept does not establish that the program uses it.
+
+Every meaning label in the study comes from two existing annotation sets for Atari games
+\cite{anand2019unsupervised,delfosse2023ocatari}. We verify each label by setting the
+corresponding memory cell and checking that the named object moves on screen (Methods). Each
+label is therefore verified, not discovered by the method under test. The gap cannot be
+explained simply by saying that the methods need further tuning. Wiring can be exactly right
+yet fail to reproduce behaviour, while features and probes identify variables the program
+does not use. The gap remains even when the table of causal effects is already exact. None
+of the methods recovered the program's meaning, algorithm, variables or design from scratch.
+We measure the distance between causal structure and meaning. We do not claim that no method
+could ever close it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig6_failure_taxonomy.pdf}
+\caption{\textbf{Failure mechanisms of explanation methods.} The five coloured boxes on the left
+group failures by mechanism: gradient failures, sampling and approximation error,
+correlation taken for cause, non-unique decompositions and missed interactions. A grey box
+marks methods that do not apply. The middle shows the 20 methods assigned to failure groups,
+one per row, connected to their respective groups. On the right, each row shows the mean
+faithfulness as a number, shaded from pale (low) to dark (high), and as a bar from 0 to 1.
+Whiskers indicate the 95\% confidence intervals obtained by resampling games. Means are
+calculated over the games to which each method applies (up to 44). The three non-applicable
+methods are marked ``does not apply''. The most faithful causal methods are not shown.}\label{fig:taxonomy}
+\end{figure}
+
+% TRANSITIONAL: the old Results files are still input below, for the labels other sections
+% still reference; they are removed when the Extended Data and Methods are rebuilt.
 
 \input{sections/04_results_A}
 \input{sections/05_results_B}

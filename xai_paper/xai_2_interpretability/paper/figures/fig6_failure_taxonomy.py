@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Figure 6 — the failure taxonomy.
+"""Figure 4 (file name kept from the earlier numbering) — the failure taxonomy.
+
+Relabelled 2026-12-11/12 for the Nature Machine Intelligence version: plain words, no
+internal labels (phase codes, "oracle", "N/A ... control"); method rows now line up with
+their branch (rows used to be placed by index without the gaps between branches, so each
+group sat one slot too high and the last branch looked empty). Data unchanged. The notes
+below describe the earlier labels.
 
 Every distinct way an interpretability method goes wrong on the VCS, observed
 across Phases A (neuroscience battery), B (attribution / XAI) and C (mechanistic
@@ -166,26 +172,26 @@ def load_records(leaderboard_path):
 
 # Publication labels for the leaf methods (machine name -> short label).
 PRETTY = {
-    "vanilla_saliency": "Vanilla saliency",
+    "vanilla_saliency": "Saliency",
     "smoothgrad": "SmoothGrad",
     "guided_backprop": "Guided backprop",
-    "gradxinput_deeplift": "Grad×Input / DeepLIFT",
-    "integrated_gradients": "Integrated Gradients",
-    "expected_gradients": "Expected Gradients",
+    "gradxinput_deeplift": "Gradient × input",
+    "integrated_gradients": "Integrated gradients",
+    "expected_gradients": "Expected gradients",
     "lime": "LIME",
     "kernelshap": "KernelSHAP",
     "rise": "RISE",
-    "A3_tuning": "Tuning curves (A3)",
-    "A4_spike_word": "Spike-word / pairwise (A4)",
-    "A6_granger": "Granger causality (A6)",
-    "linear_probing_control_tasks": "Linear probing + control (C)",
-    "sparse_autoencoder": "Sparse autoencoder (C)",
-    "nmf_pca_dictionaries": "NMF/PCA dictionaries (C)",
-    "A7_dim_reduction": "Dim-reduction NMF (A7)",
-    "A2_lesions": "Single-unit lesions (A2)",
-    "attribution_patching": "Attribution patching (C)",
-    "ACDC": "ACDC circuit disc. (C)",
-    "path_patching": "Path patching (C)",
+    "A3_tuning": "Tuning curves",
+    "A4_spike_word": "Spike-word correlations",
+    "A6_granger": "Granger causality",
+    "linear_probing_control_tasks": "Linear probing (with control tasks)",
+    "sparse_autoencoder": "Sparse autoencoder",
+    "nmf_pca_dictionaries": "Dictionaries (NMF, PCA)",
+    "A7_dim_reduction": "Dimension reduction",
+    "A2_lesions": "Single-unit lesions",
+    "attribution_patching": "Attribution patching",
+    "ACDC": "Automated circuit discovery",
+    "path_patching": "Path patching",
 }
 
 
@@ -195,40 +201,40 @@ PRETTY = {
 TAXONOMY = [
     (
         "grad",
-        "1  Gradient pathologies",
-        "vanishing on the index · saturation · model-invariance",
+        "1  Gradient failures",
+        "zero on positions · blind to the program",
         ["vanilla_saliency", "smoothgrad", "guided_backprop",
          "gradxinput_deeplift", "integrated_gradients", "expected_gradients"],
-        "naive position gradient = 0 (§3.2)",
+        "gradient of the exact program = 0 on positions",
     ),
     (
         "sample",
-        "2  Sampling / approximation error",
-        "surrogate variance · baseline sensitivity",
+        "2  Sampling and approximation error",
+        "random masks · choice of baseline",
         ["lime", "kernelshap", "rise"],
-        "IG baseline-sweep → branch 1",
+        "baseline of integrated gradients: see branch 1",
     ),
     (
         "corr",
-        "3  Correlational confounds",
-        "present ≠ used · spurious tuning · spurious edges",
+        "3  Correlation taken for cause",
+        "readable but unused · spurious tuning and links",
         ["A3_tuning", "A4_spike_word", "A6_granger",
          "linear_probing_control_tasks"],
-        "Hewitt & Liang control-task gap",
+        "decodable is not the same as used",
     ),
     (
         "decomp",
-        "4  Decomposition non-identifiability",
-        "polysemantic / rotated atoms ≠ true variables",
+        "4  Decompositions that are not unique",
+        "features match variables, not how they are used",
         ["sparse_autoencoder", "nmf_pca_dictionaries", "A7_dim_reduction"],
-        "factorisation atoms not unique",
+        "many equally good decompositions",
     ),
     (
         "comp",
-        "5  Compositional blind-spots",
-        "single-site misses distributed / interacting structure",
+        "5  Blind to interactions",
+        "single-site or greedy analyses miss joint effects",
         ["A2_lesions", "attribution_patching", "ACDC", "path_patching"],
-        "1st-order / greedy-edge approx.",
+        "first-order or greedy approximations",
     ),
 ]
 
@@ -236,10 +242,10 @@ TAXONOMY = [
 # that DO NOT APPLY to a non-neural artifact (experiment_design.md §5/§7 N/A row).
 NA_LEAF = {
     "branch": "na",
-    "title": "0  Architecture-specific N/A  (control — not a failure of method)",
-    "subtitle": "needs conv maps / attention / a learned policy — does not apply",
+    "title": "0  Not applicable",
+    "subtitle": "the machine has no convolution maps, attention or policy",
     "methods": ["Grad-CAM / Grad-CAM++", "Attention rollout", "VIPER"],
-    "note": "recorded finding (§5) — nothing to score; the subject lacks the substrate",
+    "note": "recorded finding: nothing to score",
 }
 
 
@@ -260,6 +266,7 @@ def build(lb, demo, ci, out_path, variant="simple"):
 
     # Geometry: one row per leaf; branches stacked top->bottom (+ N/A control).
     leaf_rows = []   # (branch_key, method_machine, label, F-or-None)
+    leaf_y = []      # y centre of each leaf, in the same coordinates as the branch boxes
     branch_spans = []  # (branch_key, title, subtitle, note, y_top, y_bot)
     y = 0.0
     ROW_H = 1.0
@@ -269,6 +276,7 @@ def build(lb, demo, ci, out_path, variant="simple"):
         y_top = y
         for m in methods:
             leaf_rows.append((bkey, m, PRETTY[m], F[m]))
+            leaf_y.append(y + ROW_H / 2.0)
             y += ROW_H
         branch_spans.append((bkey, btitle, bsub, bnote, y_top, y))
         y += GAP_BRANCH
@@ -277,6 +285,7 @@ def build(lb, demo, ci, out_path, variant="simple"):
     na_top = y
     for m in NA_LEAF["methods"]:
         leaf_rows.append((NA_LEAF["branch"], None, m, None))
+        leaf_y.append(y + ROW_H / 2.0)
         y += ROW_H
     branch_spans.append((NA_LEAF["branch"], NA_LEAF["title"],
                          NA_LEAF["subtitle"], NA_LEAF["note"], na_top, y))
@@ -293,7 +302,7 @@ def build(lb, demo, ci, out_path, variant="simple"):
     top = 0.945 if full else 0.955
     ax = fig.add_axes([0.005, bottom, 0.99, top])
     ax.set_xlim(0, 13.2)
-    ax.set_ylim(-1.4, total_h + 0.4)
+    ax.set_ylim(-1.4, total_h + 1.5)  # room for the legend below the last row
     ax.invert_yaxis()  # branch 1 at the top
     ax.axis("off")
 
@@ -308,7 +317,7 @@ def build(lb, demo, ci, out_path, variant="simple"):
     X_BAR_W = 1.85       # F mini-bar full width (F=1.0)
 
     def yc(i):
-        return i + 0.5
+        return leaf_y[i]
 
     # --- root spine + title ---------------------------------------------------
     y_first = branch_spans[0][4] + 0.5
@@ -316,7 +325,7 @@ def build(lb, demo, ci, out_path, variant="simple"):
     ax.plot([X_ROOT, X_ROOT], [y_first, y_last], color=C_INK, lw=1.6,
             solid_capstyle="round", zorder=2)
     ax.text(X_ROOT - 0.07, (y_first + y_last) / 2.0,
-            "INTERPRETABILITY\nFAILURE MODES\non the VCS",
+            "HOW METHODS\nFAIL ON THE\nMACHINE",
             rotation=90, ha="center", va="center", fontsize=8.6,
             fontweight="bold", color=C_INK, linespacing=1.18)
 
@@ -422,14 +431,14 @@ def build(lb, demo, ci, out_path, variant="simple"):
 
     # --- column headers -------------------------------------------------------
     head_y = -1.05
-    ax.text(X_BRANCH + 0.10, head_y, "MECHANISM BRANCH", ha="left",
+    ax.text(X_BRANCH + 0.10, head_y, "HOW IT FAILS", ha="left",
             va="center", fontsize=8.4, fontweight="bold", color=C_MUTE)
-    ax.text(X_LEAF + 0.10, head_y, "METHOD EXHIBITING IT (phase)", ha="left",
+    ax.text(X_LEAF + 0.10, head_y, "METHOD", ha="left",
             va="center", fontsize=8.4, fontweight="bold", color=C_MUTE)
     ax.text(X_CHIP, head_y, "F", ha="center", va="center",
             fontsize=8.4, fontweight="bold", color=C_MUTE)
     ax.text(X_BAR0, head_y,
-            "faithfulness F vs intervention oracle (0–1, ± 95% CI)", ha="left",
+            "faithfulness, 95% CI", ha="left",
             va="center", fontsize=8.0, color=C_MUTE, style="italic")
 
     # faint reference grid on the bar axis (0 / 0.5 / 1.0)
@@ -447,31 +456,31 @@ def build(lb, demo, ci, out_path, variant="simple"):
     # --- legend (outside the axes, top-right) ---------------------------------
     leg_handles = [
         Patch(facecolor=BRANCH_COLORS["grad"], alpha=0.45,
-              edgecolor=BRANCH_COLORS["grad"], label="(1) gradient pathologies"),
+              edgecolor=BRANCH_COLORS["grad"], label="(1) gradient failures"),
         Patch(facecolor=BRANCH_COLORS["sample"], alpha=0.45,
               edgecolor=BRANCH_COLORS["sample"],
-              label="(2) sampling / approximation"),
+              label="(2) sampling and approximation"),
         Patch(facecolor=BRANCH_COLORS["corr"], alpha=0.45,
               edgecolor=BRANCH_COLORS["corr"],
-              label="(3) correlational confound"),
+              label="(3) correlation taken for cause"),
         Patch(facecolor=BRANCH_COLORS["decomp"], alpha=0.45,
               edgecolor=BRANCH_COLORS["decomp"],
-              label="(4) decomposition non-id."),
+              label="(4) decompositions not unique"),
         Patch(facecolor=BRANCH_COLORS["comp"], alpha=0.45,
               edgecolor=BRANCH_COLORS["comp"],
-              label="(5) compositional blind-spot"),
+              label="(5) blind to interactions"),
         Patch(facecolor="#f4f4f4", edgecolor=C_GRID,
-              label="(0) N/A — does not apply (control)"),
+              label="(0) not applicable"),
         Line2D([0], [0], marker="s", color="none",
                markerfacecolor=FAITH_CMAP(FAITH_NORM(0.15)),
                markeredgecolor=C_MUTE, markersize=9,
-               label="low F (pale chip)"),
+               label="low faithfulness (pale)"),
         Line2D([0], [0], marker="s", color="none",
                markerfacecolor=FAITH_CMAP(FAITH_NORM(0.95)),
                markeredgecolor=C_MUTE, markersize=9,
-               label="high F (dark chip)"),
+               label="high faithfulness (dark)"),
         Line2D([0], [0], color=C_INK, lw=1.0, marker="|", markersize=8,
-               label="95% bootstrap CI (whisker)"),
+               label="95% confidence interval"),
     ]
     # Legend moved to the BOTTOM-RIGHT corner so it no longer overlaps the
     # column headings at the top of the tree.  (In the FULL variant the
