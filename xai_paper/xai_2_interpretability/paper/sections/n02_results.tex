@@ -220,6 +220,9 @@ on. No method does.}\label{fig:sampler}
 % scored games (recomputed); linear_probing_<game>.json (six games: accuracy 0.951, 14 unused,
 % 2 decodable; Pong cell 50: 0.822 vs control 0.389; 44 games: 17 decodable but unused).
 % Fig. 4 (file fig6_...) was relabelled and its row alignment fixed the same day.
+% Correction 2026-12-12 (paragraph 5): the label check is passed by 407 of 625 labelled cells in
+% the 44 scored games (tools/xai_study/t3/out/verified_<game>.json: 218 unverified_inert, e.g.
+% Pong cells 50 and 51), so "each label is verified" was wrong.
 \subsection{Faithful methods return wiring, not meaning}\label{sec:meaning}
 
 Even a method that recovers the causal structure exactly need not explain what the program
@@ -264,15 +267,15 @@ changing that cell leaves the output unchanged. Across the 44 games, 17 cells ar
 but unused. The ability to read a game concept does not establish that the program uses it.
 
 Every meaning label in the study comes from two existing annotation sets for Atari games
-\cite{anand2019unsupervised,delfosse2023ocatari}. We verify each label by setting the
-corresponding memory cell and checking that the named object moves on screen (Methods). Each
-label is therefore verified, not discovered by the method under test. The gap cannot be
-explained simply by saying that the methods need further tuning. Wiring can be exactly right
-yet fail to reproduce behaviour, while features and probes identify variables the program
-does not use. The gap remains even when the table of causal effects is already exact. None
-of the methods recovered the program's meaning, algorithm, variables or design from scratch.
-We measure the distance between causal structure and meaning. We do not claim that no method
-could ever close it.
+\cite{anand2019unsupervised,delfosse2023ocatari}. We check each label by setting its memory
+cell and seeing whether the named object moves on screen; 407 of the 625 labelled memory
+cells in the 44 games pass this check (Methods). No label is discovered by a method under
+test. The gap cannot be explained simply by saying that the methods need further tuning.
+Wiring can be exactly right yet fail to reproduce behaviour, while features and probes
+identify variables the program does not use. The gap remains even when the table of causal
+effects is already exact. None of the methods recovered the program's meaning, algorithm,
+variables or design from scratch. We measure the distance between causal structure and
+meaning. We do not claim that no method could ever close it.
 
 \begin{figure}[t]
 \centering
