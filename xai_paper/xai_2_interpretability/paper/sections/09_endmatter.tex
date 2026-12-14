@@ -1,96 +1,71 @@
-% 09_endmatter.tex — End matter (data/code availability, author contributions,
-% competing interests, ethics/broader impact, acknowledgements). Drafted by item
-% P2-E8-9 (P2 Sprint 7); revised by P2-R-S09-endmatter (P2 Revision Sprint R5).
-% Voice: ../STYLE.md (Andreas Maier). Requirements: document_check.md §D.
-% Availability statements kept consistent with the repro bundle (REPRODUCIBILITY.md
-% §0). Per revision_plan.md PO decision #3 (verified against NMI policy 2026-06):
-% the XAI benchmark/scoring suite is "available for review" NOW (single-blind, public
-% GitHub link), with a Zenodo DOI snapshot for the published Code Availability statement
-% and an optional Code Ocean capsule for code peer review — NOT "released upon
-% acceptance". The companion emulator substrate is already public (arXiv:2606.22447;
-% github.com/akmaier/UnderstandingVCS). ROMs are not redistributed (SHA-256 hashes define them;
-% 53/64 identical to AutoROM 0.6.1, 11 other releases, checked 2026-12-14; SHA-256
-% hash table in the SI). The companion-paper roadmap is a brief forward pointer only
-% and does not lean on unpublished Papers 4/5 (improvement P3#37).
-%
-% P2-E9-1 (P2 Sprint 8) document_check pass: verified that every NMI-required
-% back-matter statement is present here as flowing \bmhead prose with NO \paragraph
-% run-in labels (STYLE.md §1/§3) — Data availability, Code availability, Author
-% contributions, Competing interests (none), Ethics/broader impact. The Limitations
-% paragraph is NOT duplicated here; it lives in 08_discussion.tex (the "several
-% limits bound what we may conclude" paragraph, as ordinary prose per STYLE.md §5).
-% Per-requirement mapping recorded in ../document_check.md.
+% 09_endmatter.tex: end matter (Data availability, Code availability, Acknowledgements, Funding,
+% Author contributions, Competing interests). Rewritten 2026-12-14 for the NMI submission: text by
+% ChatGPT from a fact sheet (one round), checked by Claude Code; on insertion the repository URL
+% was restored from a Markdown link (copy-paste artefact) and two clauses of the earlier draft were
+% restored in Author contributions at Siqi Chen's request (P.K.: framing in terms of
+% differentiability; all authors: interpretation of the gap between causal structure and meaning).
+% Author order Chen, Bayer, Krauss, Maier (Siqi Chen, 2026-12-14); A.M. corresponding author.
+% The contributions of A.M., S.B. and P.K. follow the earlier draft until Andreas confirms them.
+% NMI and Nature Portfolio rules read on 2026-12-14: Data availability mandatory (third-party data:
+% restrictions and provider stated); Code availability as a separate section; code archived with a
+% DOI (Zenodo, [DOI to be added] when Andreas makes the release); separate Funding statement; LLM
+% use documented in the Methods. The earlier "Ethics and broader impact" paragraph is dropped (not
+% requested). Facts: records at commit 56e3a03 (Supplementary Note 8), LICENSE (MIT), Supplementary
+% Tables 8 and 9 (cartridge files), REPRODUCIBILITY.md.
 
 \backmatter
 
-\bmhead{Data availability} The interpretability scores reported here come from the committed
-analysis records in the repository. These records hold the per-method, per-game §R results
-and the aggregated cross-tradition leaderboard~\cite{leaderboardP2,faithfuldemoP2}. Every
-quantitative claim in the Article reads from one of these committed artifacts. No number is
-re-run or estimated. The game cartridges used as the subject are third-party Atari~2600 ROMs
-that we do \emph{not} redistribute. A SHA-256 hash for each ROM in the Supplementary
-Information defines the exact binaries, so others can verify that they run the same
-programs. For 53 of the 64 games, including all six running examples, these binaries are the
-files installed by the \texttt{AutoROM} tool (version 0.6.1). For the other 11 games, nine
-of them in the scored set, they are other releases of the same games, which the
-Supplementary Information lists with their sources. The recorded state trajectories used to
-train the sparse autoencoders and to run the patching and probing experiments are
-regenerated deterministically from those ROMs and the published action streams.
+\bmhead{Data availability}
+All 1,906 records analysed (JSON files, often with array files) and the files combining them are in
+the public repository \url{https://github.com/akmaier/UnderstandingVCS}, under
+\texttt{tools/xai\_study}. A versioned archive will be deposited on Zenodo [DOI to be added].
+
+The study involves no human participants, animals or personal data. All data were produced by
+running the software copy of the console.
+
+The cartridge programs (ROMs) of the 64 games are third-party software and are not redistributed.
+For 53 games, our files match those installed by AutoROM (version 0.6.1) exactly. For 11 games, they
+are other releases of the same games. Supplementary Tables 8 and 9 give each file's SHA-256 hash and
+the sources of the 11 other releases, allowing readers to verify their copies. These files and the
+fixed joystick action streams allow exact regeneration of every state and recording.
+
+The external labels come from the public AtariARI and OCAtari
+projects~\cite{anand2019unsupervised,delfosse2023ocatari}.
 
 \bmhead{Code availability}
-The interpretability benchmark introduced here is available for review at
-\url{https://github.com/akmaier/UnderstandingVCS}. It comprises the scoring suite, the
-F\,$\wedge$\,S\,$\wedge$\,M triad metrics, the intervention oracle, and the per-phase
-method implementations. The repository also holds the
-reproducibility appendix that maps every reported number to its committed record and run
-command. A versioned snapshot will be archived on Zenodo with a minted DOI. An optional
-Code Ocean capsule reproduces the leaderboard and the figures from the committed result
-records alone. The benchmark rests on a differentiable, bit-exact emulator. It has two
-interchangeable versions (\texttt{jutari} in Julia, \texttt{jaxtari} in JAX/Python), and
-both are already public. The emulator is described in the companion port
-paper~\cite{maier2025vcs} (arXiv:2606.22447), and its source is openly available at the
-same repository. The companion paper supplies the bit-exactness validation and the
-gradient caveat that the present work imports. What is new here is the interpretability
-benchmark, the oracle scoring, and the semantic-gap diagnosis. We release the code
-under a permissive open-source licence so that a third party can score a new method
-against the same ground-truth oracle.
+All code is available under the MIT License in the public repository
+\url{https://github.com/akmaier/UnderstandingVCS}. It contains the two software copies of the
+console in Julia and JAX~\cite{maier2025vcs}, the exact intervention reference and the 30 methods
+under test. It also contains the scripts for scoring, statistics and figures.
+
+The file \texttt{REPRODUCIBILITY.md} gives the commands for every step. Supplementary Note 8 links
+each reported number to its file and script. The version of the code described here will be archived
+on Zenodo [DOI to be added].
+
+Re-running the methods requires the cartridge files (see Data availability). Recomputing the scores,
+statistics and figures from the records does not.
+
+\bmhead{Acknowledgements}
+We thank the maintainers of the AtariARI~\cite{anand2019unsupervised} and
+OCAtari~\cite{delfosse2023ocatari} projects, whose labels we imported and checked. We also thank the
+maintainers of the reference emulator xitari~\cite{xitari}. The experiments ran on local computers
+and on the computing cluster of the Pattern Recognition Lab, Friedrich-Alexander-Universit{\"a}t
+Erlangen-N{\"u}rnberg.
+
+\bmhead{Funding}
+This work received no specific external funding.
 
 \bmhead{Author contributions}
-A.M. conceived the study, designed the ground-truth audit and the
-F\,$\wedge$\,S\,$\wedge$\,M triad, implemented the benchmark and oracle scoring, and
-wrote the manuscript. S.B. contributed to the method design and the analysis and
-revised the manuscript. P.K. contributed to the differentiable substrate and oracle
-and to the gradient-faithfulness analysis, and helped develop the differentiability
-framing. All authors discussed the results, interpreted the semantic-gap finding, and
-approved the final manuscript.
+A.M. conceived the study, designed the benchmark and the exact intervention reference, directed
+their implementation, ran the experiments and wrote the first manuscript version. S.C. restructured
+and rewrote the manuscript for this journal and checked every reported number and method description
+against the code and records. This included two reviews of all 30 method implementations. S.C.
+re-ran six games on the computing cluster to confirm the records and prepared the Extended Data and
+Supplementary Information. S.B. contributed to method design and analysis and revised the
+manuscript. P.K. contributed to the software copy of the console, the exact intervention reference
+and the analysis of gradient faithfulness, and helped to frame the study in terms of
+differentiability. All authors discussed the results, interpreted the gap between causal structure
+and meaning, and approved the final manuscript.
 
 \bmhead{Competing interests}
 The authors declare no competing interests.
-
-\bmhead{Ethics and broader impact}
-This study uses no human-subjects data; the plausibility axis is a documented
-plausibility proxy by method tradition rather than a measurement, and we report it as
-such. The subject is a fully deterministic, hand-coded program with no learned policy, so no
-agent is trained. Interpretability methods are dual-use: a tool that audits a
-system can also be used to probe it. Our contribution is a calibration that makes
-explanation claims more trustworthy, and we release it openly to that end.
-The game cartridges are not redistributed.
-
-\bmhead{Acknowledgements}
-The authors thank the maintainers of the AtariARI~\cite{anand2019unsupervised} and
-OCAtari~\cite{delfosse2023ocatari} projects, whose game-concept labels we imported as
-external candidates and only causally verified, and the maintainers of the
-\texttt{xitari} reference emulator~\cite{xitari} against which the substrate is
-validated bit-for-bit. The pilots were run locally; the full sweeps used the
-institutional high-performance compute cluster of Friedrich-Alexander-Universit\"at
-Erlangen-N\"urnberg. This work received no specific external funding.
-
-% =====================================================================
-% BIBTEX-NEEDED: this section introduces NO new keys. Every key cited above is
-% already declared in a sibling section's BIBTEX-NEEDED block (SM to merge):
-%   leaderboardP2          -> 04_results_A.tex
-%   faithfuldemoP2         -> 07_results_compare.tex
-%   maier2025vcs, xitari   -> 03_methods.tex
-%   anand2019unsupervised  -> 03_methods.tex
-%   delfosse2023ocatari    -> 03_methods.tex
-% =====================================================================
