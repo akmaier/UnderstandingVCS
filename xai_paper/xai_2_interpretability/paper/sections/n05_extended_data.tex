@@ -3,10 +3,27 @@
 % slot stays free for a reviewer request. Each item gets its own legend and is cited in the
 % main text as "Extended Data Fig. N" or "Extended Data Table N".
 %
-% Step F, 2026-12-14: Extended Data Tables 1 to 6 are built from the committed records by
+% Step F, 2026-12-14: Extended Data Figs. 1 and 2 come from figures/ed_fig{1,2}_*.py and
+% Extended Data Tables 1 to 6 are built from the committed records by
 % extended_data/make_ed_tables.py (pure read; self-checks the numbers the main text quotes).
 % Do not edit the *_body.tex files by hand; rerun the script. LEGENDS PENDING: the captions
 % below are placeholders until the legends come back from ChatGPT (step F fact sheet).
+
+\clearpage
+\setcounter{figure}{0}
+\renewcommand{\figurename}{Extended Data Fig.}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{ed_fig1_neuroscience.pdf}
+\caption{[Legend to follow (step F).]}\label{fig:ed1}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{ed_fig2_attribution_mechanistic.pdf}
+\caption{[Legend to follow (step F).]}\label{fig:ed2}
+\end{figure}
 
 \clearpage
 \setcounter{table}{0}

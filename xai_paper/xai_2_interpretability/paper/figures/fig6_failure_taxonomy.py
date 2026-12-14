@@ -243,10 +243,15 @@ TAXONOMY = [
 NA_LEAF = {
     "branch": "na",
     "title": "0  Not applicable",
-    "subtitle": "the machine has no convolution maps, attention or policy",
-    "methods": ["Grad-CAM / Grad-CAM++", "Attention rollout", "VIPER"],
+    "subtitle": "no convolution maps, attention, learned channels or policy",
+    # the six methods of the not-applicable records (phaseB_attribution/out/na_audit_<game>.json),
+    # Grad-CAM and Grad-CAM++ sharing one row; checked against the record in main()
+    "methods": ["Grad-CAM / Grad-CAM++", "Class activation mapping", "Attention rollout",
+                "VIPER", "Feature visualisation / concept vectors"],
     "note": "recorded finding: nothing to score",
 }
+NA_RECORD_NAMES = {"Grad-CAM", "Grad-CAM++", "CAM (class activation mapping)", "Attention rollout",
+                   "VIPER (policy distillation to a decision tree)", "Feature visualisation / CAV"}
 
 
 def faith_lookup(lb):
@@ -600,6 +605,12 @@ def main():
         sys.exit(f"ERROR: leaderboard not found: {args.leaderboard}")
 
     lb, demo, ci = load_records(args.leaderboard)
+
+    # the not-applicable rows must cover the six methods of the not-applicable record
+    na_rec = json.load(open(os.path.join(REPO_ROOT, "tools/xai_study/phaseB_attribution/out/na_audit_pong.json")))
+    rec_names = {m["name"] for m in na_rec["extra"]["methods_not_applicable"]}
+    if rec_names != NA_RECORD_NAMES:
+        sys.exit(f"ERROR: not-applicable record lists {sorted(rec_names)}, figure expects {sorted(NA_RECORD_NAMES)}")
 
     # Simplified main-text version + full supplementary version (PO #4).
     rows_s, F = build(lb, demo, ci, args.out, variant="simple")

@@ -150,6 +150,26 @@ def full_precision(lb_mod):
     return out
 
 
+def per_game(lb_mod):
+    """Per-game faithfulness by method and output type ({method: {"all"|"content"|"position":
+    {game: value}}}), with the rules of full_precision(); used by the Extended Data figures."""
+    acc = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    for _phase, _path, rec in lb_mod.load_per_game_records():
+        m = lb_mod.method_key(rec)
+        if m == "na_audit":
+            continue
+        F, _S, _M = lb_mod.triad_of(rec)
+        faith = lb_mod.clip01(F) if F is not None else lb_mod.orient_faithfulness(
+            rec.get("metric_name"), rec.get("value"))[0]
+        if faith is None or faith != faith:
+            continue
+        game = rec.get("game") or "unknown"
+        acc[m]["all"][game].append(faith)
+        acc[m][lb_mod.output_regime(rec)][game].append(faith)
+    return {m: {k: {g: sum(v) / len(v) for g, v in d.items()} for k, d in a.items()}
+            for m, a in acc.items()}
+
+
 def half_up(x, nd=3):
     from decimal import Decimal, ROUND_HALF_UP
     return Decimal(str(x)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP)
