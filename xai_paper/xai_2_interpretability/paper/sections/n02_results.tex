@@ -10,6 +10,13 @@
 % TRANSITIONAL (NMI restructure): until each subsection is rewritten, the old Results files
 % stay pulled in below. They stay unchanged for comparison and are deleted only after the
 % final read-through.
+% Step G part 2a (2026-12-14), second runner audit, ChatGPT text (items L1-L4) with hand edits
+% approved by Siqi Chen: occlusion's setting a cell to 0 equals the reference's change to 0, so its
+% attribution equals the true effect on those causes (1,250 of 1,250; 38 to 48% of the causes per
+% game); circuit discovery's sufficiency test overwrites every cell without a kept outgoing link and
+% counts the overwritten cells (acdc.jl scrubbing_preserved; score >= untouched share in 38/38;
+% Q*bert 19 of 20 overwritten), so R4's first separation now reads 'need not explain what the cells
+% compute'; activation patching writes values (does not copy them between runs).
 \section{Results}\label{sec:results}
 % R1, rewritten 2026-12-11: text and Fig. 1 legend by ChatGPT from a fact sheet (two rounds
 % for the text, one for the legend), checked by Claude Code; one hand edit by Siqi Chen on
@@ -108,9 +115,7 @@ moving objects, the groups average 0.560 and 0.222, respectively. The difference
 with a 95\% confidence interval of 0.293 to 0.383. The gradient methods were scored on
 positions with a smooth position read-out switched on. Without it, the gradient is exactly
 zero for positions (Methods). Re-running the program instead of differentiating it can
-improve faithfulness on positions. Occlusion, which sets a candidate cause to a fixed value
-and re-runs the program, scores 0.619 on positions. Its overall score of 0.685 is the
-highest among the attribution methods. Extremal perturbation and the on-distribution
+improve faithfulness on positions. Occlusion sets a memory cell or the background colour to 0 and re-runs the program. Setting a cell to 0 is also a reference intervention, so for every cause that sets a cell to 0 (38 to 48\% of the candidate causes), the attribution equals the true effect. Its score of 0.619 on positions and its overall score of 0.685 therefore hold partly by construction. The overall score is the highest among the attribution methods. Extremal perturbation and the on-distribution
 counterfactual, which keep the changed values realistic, score 0.342 and 0.280 on positions.
 The clearest contrast is between activation patching (1.000) and saliency (0.092) on
 positions, although saliency has higher plausibility (0.9 against 0.5).
@@ -236,18 +241,13 @@ Even a method that recovers the causal structure exactly need not explain what t
 does. It returns a map of causal effects or a wiring diagram, not the meaning of a memory
 cell or the algorithm of a routine. It shows which signals matter, not what they mean. Three
 separations, each checked against the exact intervention reference, show this distinction
-(Fig.~\ref{fig:taxonomy}). Correct wiring need not reproduce behaviour. Features can match
+(Fig.~\ref{fig:taxonomy}). Correct wiring need not explain what the cells compute. Features can match
 named variables without being used by the program. A value can be read from memory even when
 the program does not use it.
 
 Automated circuit discovery identifies the connections that matter for an output
-\cite{conmy2023towards}. On Q*bert, the recovered wiring diagram matches the true data flow
-exactly, with faithfulness 1.0 and minimality 1.0. Yet when everything outside the circuit
-is scrambled, the circuit reproduces the effects of new interventions poorly, with a
-sufficiency of 0.10. Across its 38 scored games, the method achieves a mean sufficiency of
-0.314. A correct diagram of which memory cells feed which is not the function those cells
-compute. Activation patching, which copies internal values between runs, already recovers
-the table of causal effects exactly. No further tuning can improve that agreement. Yet the
+\cite{conmy2023towards}. On Q*bert, the method finds the single true link (faithfulness 1.0, minimality 1.0). Its sufficiency test adds 17 to the values of the 19 of 20 cells without a kept outgoing link, including the receiving cell; 2 of the 20 cells remain unchanged at frame 105 (sufficiency 0.10). In all 38 games, sufficiency (mean 0.314) is at least the share of cells not overwritten, so low scores mainly reflect overwriting, not failure to reproduce behaviour. A correct diagram of which memory cells feed which is not the function those cells
+compute. Activation patching, which writes values into memory cells and re-runs the program, already recovers the table of causal effects exactly. No further tuning can improve that agreement. Yet the
 table does not explain the routine that computes, for example, the bounce of the ball.
 
 A sparse autoencoder is a network that splits the machine's memory into a small set of

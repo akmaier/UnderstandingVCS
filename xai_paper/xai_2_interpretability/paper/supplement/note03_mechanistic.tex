@@ -7,6 +7,10 @@
 % (discriminates_true_from_wrong = true preserved share > wrong; Private Eye 0.890 vs 0.066);
 % linear probing undefined in 18 games (Enduro, Skiing: no interchange record; 16: every probeable
 % cell used); dictionaries 352 atoms, 156 matched, 149 structural, 7 game variables.
+% Step G part 2a (2026-12-14): items L27-L32 (ChatGPT) with one hand edit approved by Siqi Chen
+% (L32 deleted: the failed self-check for Kung-Fu Master is not recorded): attribution patching's
+% differences, circuit-discovery thresholds and sufficiency, causal-scrubbing outputs, lens runs,
+% dictionaries' scored method.
 
 \section*{Supplementary Note 3: Mechanistic methods}\label{supp:note-mechanistic}
 
@@ -20,8 +24,7 @@ with the same writes repeated from a fresh start. It is 1 in all 88 records, a d
 Sufficiency is 0.996. Minimality is below 1 in 24 of the method's 44 own records because effects
 retain their signs and only increases count.
 
-\textbf{Attribution patching.} A one-step finite difference on the actual program estimates the
-output slope with respect to the patched cell. Multiplying this slope by the patch size estimates
+\textbf{Attribution patching.} The method estimates the output slope from two re-runs of the program, with the patched cell's value raised and lowered by 1. At 0 and 255, the estimate uses a change in only one direction. Multiplying this slope by the patch size estimates
 the effect. Faithfulness is the Pearson correlation with the exact effects: 0.482. Before setting
 negative correlations to 0 in 7 games, the mean is 0.446. Alien has the lowest correlation (minus
 0.684).
@@ -40,15 +43,10 @@ is undefined in 23 games where no link is recovered.
 
 \textbf{Automated circuit discovery.} The method measures each cell's effect on every other cell,
 retaining links above a threshold. It uses writes of the cell's value plus 17 because the
-replacement run never differs from the original. It reports the F1 score at the threshold that best
-matches the true links. No false link is retained in any of its 38 games, so the F1 score depends
-only on the share of true links recovered. Faithfulness is 0.648. Sufficiency measures the share of
-candidate cells unchanged at frame 105 after setting every parent outside the circuit to its value
-plus 17 (mean 0.314). In Q*bert, the method finds the single true link (faithfulness 1.0, minimality
-1.0). Yet only 2 of 20 cells remain unchanged (sufficiency 0.10).
+replacement run never differs from the original. The method reports the F1 score at the threshold that best matches the true links. Each game has 2 to 10 candidate thresholds. The best threshold is the lowest in 35 of 38 games. No false link is retained in any of its 38 games, so the F1 score depends
+only on the share of true links recovered. Faithfulness is 0.648. The sufficiency test adds 17 to the value of every candidate cell without a kept outgoing link. It measures the share of all candidate cells unchanged at frame 105, including the overwritten cells (mean 0.314). In every game, this score is at least the share of cells not overwritten. In Q*bert, the method finds the single true link (faithfulness 1.0, minimality 1.0). The test overwrites 19 of 20 cells, including the cell that receives the link. Only 2 of 20 cells remain unchanged (sufficiency 0.10). The low score mainly reflects how many cells the test overwrites.
 
-\textbf{Causal scrubbing.} The hypothesis comes from the true causal map and contains the output
-cells and all cells upstream of them. The method sets every outside cell to other values (0, plus
+\textbf{Causal scrubbing.} The hypothesis comes from the true cell-to-cell data flow. Its outputs are the cells at the end of this flow (1 to 18 per game), not the value or position output. The hypothesis contains these cells and all cells upstream of them. The method sets every outside cell to other values (0, plus
 17, plus 37) and checks whether outputs remain unchanged. Faithfulness equals sufficiency in all 44
 games (mean 0.997, lowest 0.890 in Private Eye). The true hypothesis passes in 43 of 44 games. A
 wrong hypothesis replaces one upstream cell with an outside cell and passes in 10 of 44 games. In 34
@@ -70,8 +68,7 @@ undefined in 18 games: 2 lack the record and 16 lack unused probeable cells. It 
 remaining 26 games.
 
 \textbf{Logit and tuned lens.} Ridge maps predict each variable's final value from the 128 memory
-cells. They are fitted at each of the 16 frames from 90 to 105, using 34 of 48 runs. Each run shifts
-one cell or action. With 34 runs and 129 inputs, the fit is underdetermined. Faithfulness measures
+cells. The maps are ridge regressions with a fixed penalty. They are fitted at each of the 16 frames from 90 to 105, using 34 of 48 runs. Of the 48 runs, 1 is unchanged and 1 changes the joystick action at frame 90. The remaining 46 runs each raise one cell's value by 17, 34, 64, 128 or 200. In 14 games with few candidate cells, some runs repeat, so a test run can duplicate a training run. With 34 runs and 129 inputs, the fit is underdetermined. Faithfulness measures
 the share of read-out weight on true causes at the first frame where the map explains at least 0.9
 of the variance. Only 369 of 625 variables reach this threshold; faithfulness over these variables
 is 0.793.
@@ -82,12 +79,10 @@ size and sparsity from 9 settings. On Pong, it explains 0.995 of the variance on
 matches all 4 varying candidate cells (correlation at least 0.7), yet faithfulness is 0.041 and
 sufficiency is minus 0.458. Removing the feature tracking the ball changes 0 pixels relative to the
 reconstruction. Across 42 games, the matched share of variables is 0.883, while faithfulness is
-0.147. Gopher and Kung-Fu Master fail the method's self-check and have no record. In Kung-Fu Master,
-all candidate cells remain constant throughout the recording. Each game has one record, so the means
+0.147. Gopher and Kung-Fu Master fail the method's self-check and have no record. Each game has one record, so the means
 over games and records coincide.
 
-\textbf{Dictionaries.} The method factorizes raw memory recordings at rank 8 (also tested at ranks 4
-and 12). It measures an atom's causal effect by removing it, writing the reconstruction back and
+\textbf{Dictionaries.} The method applies non-negative matrix factorization, principal component analysis and a small autoencoder to raw memory recordings at 8 factors (also tested at 4 and 12). Only non-negative matrix factorization with 8 factors is scored. It measures an atom's causal effect by removing it, writing the reconstruction back and
 rerunning the program. Faithfulness is the Spearman correlation between the strength of an atom's
 match to a variable and its causal effect (0.129). Of 352 atoms, 156 match something: 149 match the
 frame clock or other structural signals and only 7 match a game variable. In 40 of 44 games, no atom

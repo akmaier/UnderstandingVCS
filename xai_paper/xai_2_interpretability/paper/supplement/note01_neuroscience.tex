@@ -5,6 +5,10 @@
 % Checked: connectomics 46 of 60 reported links true, 409 true links (38 games); lesions Space
 % Invaders 8 of 55 pairs missed, deviation 40 below tolerance 124.8; Granger Pong one false link;
 % skipped games as in bug_fix_log.md (battery of 2026-10-26).
+% Step G part 2a (2026-12-14): items L16-L20 (ChatGPT, as received): lesion tolerance, tuning
+% score cell and spurious rate, spike-word signature over all varying cells, local field potentials'
+% failed negative control (A5_lfp.jl), dimension reduction's known signals and its comparison with
+% true causes.
 
 \section*{Supplementary Note 1: Neuroscience analyses}\label{supp:note-neuro}
 
@@ -31,25 +35,19 @@ Enduro scores lowest (0.50); 26 of 44 games score at least 0.99. Lesion values a
 reference values, and both measures take maxima. Thus minimality is 1 in all 44 games and
 faithfulness is favoured by construction.
 
-The interaction test flips pairs among the 11 most important cells (at most 60 pairs). A pair is
-missed if its joint effect differs from the sum of single effects by more than 5\% of the game's
-mean single effect. In Space Invaders, 8 of 55 pairs are missed (0.145); the mean across 44 games is
+The interaction test flips pairs among the 11 most important cells (at most 60 pairs). A pair is missed if its joint effect differs from the sum of single effects by more than the tolerance. The tolerance is 5\% of the mean effect of flipping one of the 11 cells, with a minimum of 1. In Space Invaders, 8 of 55 pairs are missed (0.145); the mean across 44 games is
 0.190. The largest super-additive deviation in Space Invaders (40) falls below tolerance (124.8), so
 it is not among the 8 missed pairs. The importance measure mixes value changes with pixel counts.
 
-\textbf{Tuning curves.} Selectivity is the largest absolute Pearson correlation of a cell with
-another candidate cell or the game score over a 150-frame recording. True importance is the maximum
+\textbf{Tuning curves.} Selectivity is the largest absolute Pearson correlation of a cell with another candidate cell or the game score over a 150-frame recording. The game score is the value of the first cell labelled as a score. True importance is the maximum
 pixel change at frame 105 over writes of 0, plus 17 and plus 37. Faithfulness, their Spearman
-correlation, averages 0.207 (0.117 before setting negative correlations to 0). The spurious-tuning
-rate is the share of strongly tuned cells (absolute correlation at least 0.7) whose tuning does not
-match their causal role. It is 0.50 on Pong (2 of 4). In five games, all selectivities and
+correlation, averages 0.207 (0.117 before setting negative correlations to 0). The spurious-tuning rate is the share of strongly tuned cells (absolute correlation at least 0.7) that have no true effect on the screen. It is 0.50 on Pong (2 of 4). In five games, all selectivities and
 faithfulness are 0.
 
 \textbf{Spike-word correlations.} Pairwise correlations use 150 frames (200 for Q*bert). True
 coupling measures changes at frame 105 when the other cell is set to 0 or plus 17. Faithfulness is
 the Spearman correlation of absolute pairwise correlations with true coupling: 0.251 (0.242 before
-setting negative correlations to 0). In 24 of 36 games, median absolute correlation is below 0.5,
-yet the three largest components explain at least 0.6 of the variance. Sufficiency is correlation
+setting negative correlations to 0). This analysis includes all memory cells that vary in the recording, not just the candidate cells. In 24 of 36 games, median absolute correlation is below 0.5, yet the three largest components explain at least 0.6 of the variance. Sufficiency is correlation
 with coupling under the unseen value plus 37 (0.147). Eight games lack coupled pairs and have no
 record: the six excluded from connectomics, Ms. Pac-Man and Pac-Man.
 
@@ -58,7 +56,7 @@ memory cells over 256 frames (400 for Ms. Pac-Man). The clock basis contains the
 of the window and harmonics of detected counters or periodic cells. It explains a mean share of
 spectral energy of 0.606 (above 0.5 in 29 of 42 games). Faithfulness is 1 minus this share (mean
 0.394). Without detected clock cells, Q*bert and Video Pinball use only the slowest periods.
-Carnival and H.E.R.O. have no record because the basis explains all variance.
+Before scoring, the method checks that a synthetic sinusoid that is not a clock signal projects less than 0.5 onto the game's clock basis. In Carnival and H.E.R.O., the projection is at least 0.5, so the check fails and no record is written.
 
 \textbf{Granger causality.} Pairwise tests between candidate-cell series use lag 2 and significance
 0.05 without multiple-test correction or a parameter sweep. Recordings span 150 frames (200 for
@@ -71,11 +69,9 @@ Kangaroo and Pac-Man). Only the cell-to-cell graph is scored.
 \textbf{Dimension reduction.} Non-negative matrix factorization (rank 8) and principal component
 analysis use 150 frames (200 for Q*bert, 400 for Ms. Pac-Man). The top 5 components are matched to
 known signals or game variables. Matching requires purity of at least 0.5 and at least a quarter of
-loading on candidate cells. Alternatively, correlation with the frame clock, read-write activity or
-vertical sync phase must reach 0.5. The matched share for factorization is 0.600 across the six
+loading on candidate cells. Alternatively, correlation with a known signal must reach 0.5. The known signals are the frame number, the number of memory cells that change in each frame and a sine wave fitted to that count. The matched share for factorization is 0.600 across the six
 running examples (principal components 0.567). Across 44 games, it is 0.523 (principal components
-0.341). Of 115 matches, 99 concern the frame clock and 6 game variables. This score does not compare
-the components with the true causes (Methods).
+0.341). Of 115 matches, 99 concern the frame clock and 6 game variables. The records also compare each method's per-cell recovery score with true importance. The Spearman correlation is 0.183 for non-negative matrix factorization and 0.191 for principal component analysis. The ranking uses the matched share instead (Methods).
 
 \textbf{Whole-state recording.} Recording all 128 memory cells includes every causal cell
 (faithfulness 1). Restoring the recorded state reproduces the machine (sufficiency 1), an identity

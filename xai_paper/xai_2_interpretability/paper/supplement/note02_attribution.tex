@@ -7,6 +7,10 @@
 % (counterfactual) of 44 games; expected gradients 0.0033 = mean extra.stability.corr_std over 88
 % records; LIME 0.0051 = mean corr_std, six running examples; RISE 0.061 and KernelSHAP 0.019 = std
 % of extra.convergence_sweep pearson_corr (uncertainty.py seed_sd_for_method).
+% Step G part 2a (2026-12-14): items L21-L26 (ChatGPT) with hand edits approved by Siqi Chen
+% (38 to 48% instead of half; ~\cite): absolute gradients in SmoothGrad, integrated-gradients
+% references, occlusion by construction, KernelSHAP's double kernel, counterfactual frame choice,
+% sanity check on value outputs (position: zero against zero).
 
 \section*{Supplementary Note 2: Attribution methods}\label{supp:note-attribution}
 
@@ -39,14 +43,12 @@ cause. In the remaining 6, the slope is zero at the current value. Position-outp
 backpropagation retains only positive gradients, giving zero position attribution in all 44 games.
 Its score of 0.000 reflects the read-out's sign rather than the games.
 
-\textbf{SmoothGrad.} The method averages 50 gradients at noisy inputs with a standard deviation of 8
-byte units. Its value attribution equals saliency's. Noise gives non-zero position attribution in 6
+\textbf{SmoothGrad.} The method averages the absolute values of 50 gradients at noisy inputs with a standard deviation of 8 byte units. Its value attribution equals saliency's. Noise gives non-zero position attribution in 6
 additional games, but all 6 correlations are negative and count as 0.
 
 \textbf{Integrated gradients.} Integration starts from all-zero memory and uses 64
 steps~\cite{sundararajan2017axiomatic}. Value attribution vanishes in the 5 games where the output
-cell holds 0. Using the mean memory value or a random memory state as reference barely changes
-faithfulness. Using memory at frame 45 gives zero attribution whenever the output cell holds the
+cell holds 0. One alternative reference sets every cell to the mean of the state's 128 values. The other uses random byte values rather than a state reached by the program. Neither reference changes faithfulness much. Using memory at frame 45 gives zero attribution whenever the output cell holds the
 same value (25 of 44 value outputs). Faithfulness changes by more than 0.5 in 15 value and 3
 position outputs. The largest change is 0.9999 (shown as ``up to 1.00'' in Fig. 5).
 
@@ -60,15 +62,14 @@ the mean standard deviation of faithfulness across the 5 seeds is 0.0033, with e
 every value output. However, for Video Pinball's position output, the first seed scores 0 and the
 other four seeds score 0.160.
 
-\textbf{Occlusion.} The method sets one cause at a time to 0 and reruns the program. Faithfulness is
+\textbf{Occlusion.} For each candidate cause, the method sets the corresponding memory cell or the background colour to 0, or removes the joystick action. It then re-runs the program. Setting a cell to 0 is also a reference intervention. For every cause that sets a cell to 0 (38 to 48\% of the candidate causes), the attribution equals the true effect. The high score therefore holds partly by construction. Faithfulness is
 0.685 (value 0.752, position 0.619), the highest among attribution methods.
 
 \textbf{Extremal perturbation.} The method adds a greedily selected mask covering at most a quarter
 of the causes. Faithfulness is 0.458.
 
 \textbf{RISE, LIME and KernelSHAP.} RISE averages 500 random masks over memory cells (faithfulness
-0.544). LIME fits a weighted linear model to 300 perturbations (0.640). KernelSHAP fits Shapley
-values from 512 coalitions (0.650). Across the six running examples, LIME's mean standard deviation
+0.544). LIME fits a weighted linear model to 300 perturbations (0.640). KernelSHAP fits Shapley values from 512 coalitions (0.650). It draws coalition sizes from the Shapley kernel and also weights each sampled coalition by that kernel. Standard KernelSHAP uses the kernel only once. Across the six running examples, LIME's mean standard deviation
 of faithfulness over 5 refits with different seeds is 0.0051. For RISE (0.061) and KernelSHAP
 (0.019), standard deviations of faithfulness are averaged over the six running examples. They
 compare four sample budgets of one run (one eighth, a quarter, a half and all of the samples), not
@@ -76,14 +77,11 @@ different seeds. Neither these methods nor occlusion or extremal perturbation as
 background colour or joystick action in the records.
 
 \textbf{On-distribution counterfactual.} The method replaces a cell with its value from one of 8
-earlier frames of the same stream (15, 22, 30, 45, 60, 67, 75, 80). It selects the frame producing
-the largest output change. Faithfulness is 0.433. None of these frames changes either output in
+earlier frames of the same stream (15, 22, 30, 45, 60, 67, 75, 80). For each output separately, the method selects the frame whose values change that output most when substituted for all candidate cells at once. Faithfulness is 0.433. None of these frames changes either output in
 Space Invaders, Ms. Pac-Man, Q*bert, Gopher, Kangaroo, Kung-Fu Master or Pac-Man. The same holds for
 Enduro's value output. These cases have zero attribution and faithfulness 0.
 
-\textbf{Sanity check.} Following Adebayo et al.~\cite{adebayo2018sanity}, we scramble the program.
-This changes 70 to 128 of the 128 memory cells. Yet the saliency map remains identical in all 44
-games (cosine similarity 1.000). The gradient of a single read does not depend on the program, so
+\textbf{Sanity check.} Following Adebayo et al.~\cite{adebayo2018sanity}, we scramble the program and compare guided backpropagation maps, which on value outputs equal the saliency maps. Each game uses three scrambled programs. On average across the three programs, 70 to 128 of the 128 memory cells change. Yet on the value output, the map remains identical in all 44 games (cosine similarity 1.000). On the position output, both maps are zero, so their similarity is 1 only by convention. The gradient of a single read does not depend on the program, so
 the map cannot change.
 
 A faithful attribution, such as occlusion, identifies true causal cells. It does not explain what a
