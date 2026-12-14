@@ -16,11 +16,14 @@ The equal-weight-per-game group means are not in aggregation_robustness.csv (its
 are the per-method means for every rule); they are recomputed here from the per-game records
 exactly as uncertainty.py's per_game_pool does, and checked against the committed difference.
 
-Outputs (complete tabularx environments; captions live in sections/n05_extended_data.tex):
+Outputs (complete tabularx environments; captions live in sections/n05_extended_data.tex;
+Tables 5 and 6 also read plausibility_sensitivity.csv, t3/out and the saliency position records):
   extended_data/ed_table1_body.tex   neuroscience analyses
   extended_data/ed_table2_body.tex   attribution methods
   extended_data/ed_table3_body.tex   mechanistic methods
   extended_data/ed_table4_body.tex   robustness of the group difference
+  extended_data/ed_table5_body.tex   plausibility alternatives
+  extended_data/ed_table6_body.tex   the 51 labelled games and the 44 scored games
 
 Self-check: every per-method and group number that the main text quotes is asserted against
 the table values (exits non-zero on a mismatch).
@@ -252,6 +255,127 @@ def robustness_table(rob, lb_mod, fp, lb):
     return by, (c_g, g_g, n_g), lines
 
 
+# --------------------------------------------------------------------------------------
+# Extended Data Table 5: plausibility alternatives (compare/out/plausibility_sensitivity.csv)
+# --------------------------------------------------------------------------------------
+HEAD_PLAUS = r"""\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X r r r@{}}
+\toprule
+Assignment & Setting & Methods & Spearman & Convincing, not faithful \\
+\midrule
+"""
+TRAD_NAMES = {"causal": "causal methods", "intervention": "intervention methods",
+              "gradient": "gradient methods, KernelSHAP, LIME, RISE",
+              "correlational": "correlational analyses", "dim_reduction": "dimension reduction",
+              "probing": "linear probing", "descriptive": "whole-state recording"}
+
+
+def plausibility_table():
+    rows = list(csv.DictReader(open(os.path.join(OUT, "plausibility_sensitivity.csv"))))
+    by = defaultdict(list)
+    for r in rows:
+        by[r["scheme"]].append(r)
+    # the two "rank_jittering" schemes call the additive shift itself (plausibility_sensitivity.py
+    # scheme_rank_jittering returns scheme_jitter): identical rows, so they are not listed again
+    jit = {float(r["param"]): r for r in by["jitter_additive"]}
+    for r in by["rank_jittering"]:
+        j = jit[float(r["param"])]
+        assert (r["spearman_F_vs_proxy"], r["n_danger_zone"]) == (j["spearman_F_vs_proxy"], j["n_danger_zone"])
+    lines, alts = [], []
+    def row(label, setting, r):
+        lines.append(" & ".join([label, setting, r["n_methods"], num(float(r["spearman_F_vs_proxy"])),
+                                 r["n_danger_zone"]]) + r" \\")
+    base = by["baseline"][0]
+    row("Original values", "--", base)
+    for r in by["jitter_additive"]:
+        row("Additive shift by method", f"{float(r['param']):.2f}", r); alts.append(r)
+    for r in by["rank_preserving"]:
+        row("Compression towards the mean", f"{float(r['param']):.2f}", r); alts.append(r)
+    for r in by["leave_one_tradition_out"]:
+        row("Without one tradition", TRAD_NAMES[r["param"]], r); alts.append(r)
+    sp = [float(r["spearman_F_vs_proxy"]) for r in alts]
+    return base, alts, sp, lines
+
+
+# --------------------------------------------------------------------------------------
+# Extended Data Table 6: the 54 labelled games and the 44 scored games
+# --------------------------------------------------------------------------------------
+HEAD_GAMES = r"""\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X r r r r r r l@{}}
+\toprule
+ & \multicolumn{2}{c}{Labels} & \multicolumn{3}{c}{Labelled cells} & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Game & AtariARI & OCAtari & All & Pass & Move & Causes $>0.5$ & Scored \\
+\midrule
+"""
+
+
+GAME_NAMES = {
+    "air_raid": "Air Raid", "alien": "Alien", "amidar": "Amidar", "assault": "Assault",
+    "asterix": "Asterix", "asteroids": "Asteroids", "atlantis": "Atlantis", "bank_heist": "Bank Heist",
+    "battle_zone": "Battle Zone", "beam_rider": "Beam Rider", "berzerk": "Berzerk", "bowling": "Bowling",
+    "boxing": "Boxing", "breakout": "Breakout", "carnival": "Carnival", "centipede": "Centipede",
+    "chopper_command": "Chopper Command", "crazy_climber": "Crazy Climber", "defender": "Defender",
+    "demon_attack": "Demon Attack", "double_dunk": "Double Dunk", "elevator_action": "Elevator Action",
+    "enduro": "Enduro", "fishing_derby": "Fishing Derby", "freeway": "Freeway", "frostbite": "Frostbite",
+    "gopher": "Gopher", "gravitar": "Gravitar", "hero": "H.E.R.O.", "ice_hockey": "Ice Hockey",
+    "jamesbond": "James Bond", "journey_escape": "Journey Escape", "kangaroo": "Kangaroo",
+    "krull": "Krull", "kung_fu_master": "Kung-Fu Master", "montezuma_revenge": "Montezuma's Revenge",
+    "ms_pacman": "Ms. Pac-Man", "name_this_game": "Name This Game", "pacman": "Pac-Man",
+    "phoenix": "Phoenix", "pitfall": "Pitfall", "pong": "Pong", "pooyan": "Pooyan",
+    "private_eye": "Private Eye", "qbert": "Q*bert", "riverraid": "River Raid",
+    "road_runner": "Road Runner", "robotank": "Robot Tank", "seaquest": "Seaquest", "skiing": "Skiing",
+    "solaris": "Solaris", "space_invaders": "Space Invaders", "star_gunner": "Star Gunner",
+    "surround": "Surround", "tennis": "Tennis", "time_pilot": "Time Pilot", "tutankham": "Tutankham",
+    "up_n_down": "Up'n Down", "venture": "Venture", "video_pinball": "Video Pinball",
+    "videochess": "Video Chess", "wizard_of_wor": "Wizard of Wor", "yars_revenge": "Yars' Revenge",
+    "zaxxon": "Zaxxon",
+}
+
+
+def game_titles():
+    keys = [line.split("\t", 1)[0] for line in open(os.path.join(REPO, "tools", "rom_sweep", "manifest.txt"))
+            if line.strip() and not line.startswith("#")]
+    assert sorted(keys) == sorted(GAME_NAMES), "manifest and GAME_NAMES differ"
+    return dict(GAME_NAMES)
+
+
+def scored_set_table(lb_mod):
+    t3 = os.path.join(REPO, "tools", "xai_study", "t3", "out")
+    pb = os.path.join(REPO, "tools", "xai_study", "phaseB_attribution", "out")
+    titles = game_titles()
+    scored = set(lb_mod.SCORED_GAMES)
+    games = sorted(os.path.basename(p)[len("candidates_"):-5]
+                   for p in __import__("glob").glob(os.path.join(t3, "candidates_*.json")))
+    lines, tot = [], defaultdict(int)
+    labelled, empty = [], []
+    for g in games:
+        (labelled if json.load(open(os.path.join(t3, f"candidates_{g}.json")))["candidates"] else empty).append(g)
+    # an empty label file makes candidate_ram_indices fall back to Pong's six cells; those games
+    # are not scored (no labelled moving object) and are not listed as labelled
+    assert not (set(empty) & scored), empty
+    for g in sorted(labelled, key=lambda k: titles[k].lower()):
+        cand = json.load(open(os.path.join(t3, f"candidates_{g}.json")))["candidates"]
+        ver = json.load(open(os.path.join(t3, f"verified_{g}.json")))
+        tb = json.load(open(os.path.join(pb, f"saliency_{g}_position.json")))["extra"]["testbed"]
+        n_ari = sum(1 for c in cand if c.get("source") == "AtariARI")
+        n_oca = sum(1 for c in cand if c.get("source") == "OCAtari")
+        assert n_ari + n_oca == len(cand), g
+        dens, mov = int(tb["cause_density_above_floor"]), int(ver["n_moving_objects"])
+        rule = dens >= 4 and mov >= 1
+        assert rule == (g in scored), (g, dens, mov)
+        reason = "yes" if rule else ("both" if dens < 4 and mov < 1 else
+                                     ("too few causes" if dens < 4 else "no moving object"))
+        if rule:
+            for k, v in (("labels", len(cand)), ("cells", ver["n"]), ("pass", ver["n_verified"]),
+                         ("move", mov)):
+                tot[k] += v
+        lines.append(" & ".join([titles[g], str(n_ari), str(n_oca), str(ver["n"]),
+                                 str(ver["n_verified"]), str(mov), f"{dens} / {tb['n_causes']}",
+                                 reason]) + r" \\")
+    unlabelled = sorted(set(titles) - set(labelled), key=lambda k: titles[k].lower())
+    held = sorted(set(labelled) - scored)
+    return lines, tot, len(labelled), [titles[g] for g in unlabelled], held
+
+
 def main():
     ci, lb, rob = load()
     sys.argv = [sys.argv[0]]
@@ -303,11 +427,24 @@ def main():
                      ("position_only", 0.338)):
         if abs(float(by[key]["gap"]) - gap) > 5e-4:
             bad.append((key, by[key]["gap"], gap))
+
+    base, alts, sp, lines5 = plausibility_table()
+    open(os.path.join(HERE, "ed_table5_body.tex"), "w").write(GEN + HEAD_PLAUS + "\n".join(lines5) + "\n" + TAIL)
+    lines6, tot6, n_lab, unlabelled, held6 = scored_set_table(lb_mod)
+    open(os.path.join(HERE, "ed_table6_body.tex"), "w").write(GEN + HEAD_GAMES + "\n".join(lines6) + "\n" + TAIL)
+    if not (abs(float(base["spearman_F_vs_proxy"]) + 0.4993) < 1e-9 and len(alts) == 12
+            and max(sp) < 0 and abs(min(sp) + 0.8159) < 1e-9 and abs(max(sp) + 0.0965) < 1e-9
+            and base["n_danger_zone"] == "12"):
+        bad.append(("plausibility table", base, len(alts), min(sp), max(sp)))
+    if dict(tot6) != {"labels": 1018, "cells": 625, "pass": 407, "move": 288} or n_lab != 51 or len(unlabelled) != 13 or len(held6) != 7:
+        bad.append(("scored set", dict(tot6), n_lab, len(unlabelled)))
     if bad:
         print("SELF-CHECK FAILED:", bad)
         sys.exit(1)
     print(f"SELF-CHECK PASS: 30 methods ({dict(groups)}), quoted numbers match; "
-          f"equal-per-game means {pooled[0]:.3f} / {pooled[1]:.3f} over {pooled[2]} games")
+          f"equal-per-game means {pooled[0]:.3f} / {pooled[1]:.3f} over {pooled[2]} games; "
+          f"plausibility: 12 distinct alternatives, Spearman {min(sp):.4f} to {max(sp):.4f}; "
+          f"scored set reproduced (44 of {n_lab} labelled games; held out {len(held6)}); unlabelled ({len(unlabelled)}): {', '.join(unlabelled)}")
 
 
 if __name__ == "__main__":

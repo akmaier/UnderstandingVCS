@@ -269,9 +269,10 @@ omitting one tradition each. See Supplementary Information for the rubric and an
 % by Siqi Chen, shortened to stay within 960 words (opening sentence, cells 49 and 54, "They do
 % not apply", integrated-gradients references, whole-program gradient not ranked, last sentence
 % on LLM use), and the Spearman sentence of Statistics removed because it repeats the
-% Plausibility subsection. Facts from the code and every record: method list and traditions
-% (compare/leaderboard.py TRADITION), not-applicable methods (na_audit records), games per
-% method, read-out (common/shared_testbed_impl.jl _st_pick_position_cause,
+% Plausibility subsection. Hand edit approved by Siqi Chen (step F): linear probing has a defined
+% faithfulness in 26 of the 44 games (records). Facts from the code and every record: method list
+% and traditions (compare/leaderboard.py TRADITION), not-applicable methods (na_audit records),
+% games per method, read-out (common/shared_testbed_impl.jl _st_pick_position_cause,
 % _st_sampler_position_read), six-game test
 % (phaseB_attribution/sampler_on/run_sampler_faithfulness.jl: cells 49 and 54 in all six games),
 % whole-program gradient (NUMBERS_OF_RECORD.md), resampling (compare/position_bootstrap.py
@@ -320,7 +321,7 @@ vectors.
 
 Method faithfulness averages available records: 38 games for connectomics, Granger causality and
 automated circuit discovery; 36 for spike-word correlations; 42 for local field potentials and
-the sparse autoencoder. All other methods have records for all 44 scored games.
+the sparse autoencoder. Linear probing has scores in 26; all others cover all 44.
 
 We subtract the gradient and correlation mean (14 methods) from the causal and intervention mean
 (11), weighting methods equally. Extended Data Table 4 compares equal game weighting (averaging

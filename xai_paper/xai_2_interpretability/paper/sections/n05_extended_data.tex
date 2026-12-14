@@ -3,7 +3,7 @@
 % slot stays free for a reviewer request. Each item gets its own legend and is cited in the
 % main text as "Extended Data Fig. N" or "Extended Data Table N".
 %
-% Step F, 2026-12-14: Extended Data Tables 1 to 4 are built from the committed records by
+% Step F, 2026-12-14: Extended Data Tables 1 to 6 are built from the committed records by
 % extended_data/make_ed_tables.py (pure read; self-checks the numbers the main text quotes).
 % Do not edit the *_body.tex files by hand; rerun the script. LEGENDS PENDING: the captions
 % below are placeholders until the legends come back from ChatGPT (step F fact sheet).
@@ -38,6 +38,20 @@
 \setlength{\tabcolsep}{4pt}
 \caption{[Legend to follow (step F).]}\label{tab:ed4}
 \input{extended_data/ed_table4_body}
+\end{table}
+
+\begin{table}[p]
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{[Legend to follow (step F).]}\label{tab:ed5}
+\input{extended_data/ed_table5_body}
+\end{table}
+
+\begin{table}[p]
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{[Legend to follow (step F).]}\label{tab:ed6}
+\input{extended_data/ed_table6_body}
 \end{table}
 
 \clearpage
