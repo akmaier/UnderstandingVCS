@@ -19,20 +19,19 @@
 %% ---- Gradient / saliency attribution ----
 @article{selvaraju2017gradcam,
   author    = {Selvaraju, Ramprasaath R. and Cogswell, Michael and Das, Abhishek and Vedantam, Ramakrishna and Parikh, Devi and Batra, Dhruv},
-  title     = {Grad-{CAM}: Visual Explanations from Deep Networks via Gradient-Based Localization},
+  title     = {{Grad-CAM}: Visual Explanations from Deep Networks via Gradient-Based Localization},
   journal   = {International Journal of Computer Vision},
   year      = {2020},
   volume    = {128},
   number    = {2},
   pages     = {336--359},
   doi       = {10.1007/s11263-019-01228-7},
-  publisher = {Springer},
-  note      = {Originally arXiv:1610.02391 (2016)}
+  publisher = {Springer}
 }
 
 @inproceedings{chattopadhyay2018gradcampp,
-  author    = {Chattopadhyay, Aditya and Sarkar, Anirban and Howlader, Prantik and Balasubramanian, Vineeth N.},
-  title     = {Grad-{CAM}++: Generalized Gradient-Based Visual Explanations for Deep Convolutional Networks},
+  author    = {Chattopadhay, Aditya and Sarkar, Anirban and Howlader, Prantik and Balasubramanian, Vineeth N.},
+  title     = {{Grad-CAM++}: Generalized Gradient-Based Visual Explanations for Deep Convolutional Networks},
   booktitle = {IEEE Winter Conference on Applications of Computer Vision (WACV)},
   year      = {2018},
   pages     = {839--847},
@@ -41,7 +40,7 @@
 }
 
 @inproceedings{greydanus2018visualizing,
-  author    = {Greydanus, Sam and Koul, Anurag and Dodge, Jonathan and Fern, Alan},
+  author    = {Greydanus, Samuel and Koul, Anurag and Dodge, Jonathan and Fern, Alan},
   title     = {Visualizing and Understanding {Atari} Agents},
   booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)},
   volume    = {80},
@@ -65,15 +64,6 @@
   title     = {Exploratory Not Explanatory: Counterfactual Analysis of Saliency Maps for Deep Reinforcement Learning},
   booktitle = {International Conference on Learning Representations (ICLR)},
   year      = {2020}
-}
-
-@inproceedings{such2019atarizoo,
-  author    = {Such, Felipe Petroski and Madhavan, Vashisht and Liu, Rosanne and Wang, Rui and Castro, Pablo Samuel and Li, Yulun and Zhi, Jiale and Schubert, Ludwig and Bellemare, Marc G. and Clune, Jeff and Lehman, Joel},
-  title     = {An {Atari} Model Zoo for Analyzing, Visualizing, and Comparing Deep Reinforcement Learning Agents},
-  booktitle = {Proceedings of the 28th International Joint Conference on Artificial Intelligence (IJCAI)},
-  year      = {2019},
-  pages     = {3260--3267},
-  doi       = {10.24963/ijcai.2019/452}
 }
 
 %% ---- Explainable-RL surveys + a concrete DQN method ----
@@ -258,12 +248,10 @@
 }
 
 @misc{bengio2013estimating,
-  author        = {Bengio, Yoshua and L{\'e}onard, Nicholas and Courville, Aaron},
-  title         = {Estimating or Propagating Gradients through Stochastic Neurons for Conditional Computation},
-  year          = {2013},
-  eprint        = {1308.3432},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.LG}
+  author       = {Bengio, Yoshua and L{\'e}onard, Nicholas and Courville, Aaron},
+  title        = {Estimating or Propagating Gradients through Stochastic Neurons for Conditional Computation},
+  year         = {2013},
+  howpublished = {Preprint at \url{https://arxiv.org/abs/1308.3432}}
 }
 
 @article{goldberg1991,
@@ -288,9 +276,10 @@
 @inproceedings{jaderberg2015spatial,
   author    = {Jaderberg, Max and Simonyan, Karen and Zisserman, Andrew and Kavukcuoglu, Koray},
   title     = {Spatial Transformer Networks},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  booktitle = {Advances in Neural Information Processing Systems},
   volume    = {28},
-  year      = {2015}
+  year      = {2015},
+  pages     = {2017--2025}
 }
 
 @misc{graves2014ntm,
@@ -323,13 +312,13 @@
   note      = {arXiv:1907.08467; code at \url{https://github.com/NVlabs/cule}}
 }
 
-@misc{delfosse2023ocatari,
-  author        = {Delfosse, Quentin and Bl{\"u}ml, Jannis and Gregori, Bjarne and Sztwiertnia, Sebastian and Kersting, Kristian},
-  title         = {{OCAtari}: Object-Centric {Atari} 2600 Reinforcement Learning Environments},
-  year          = {2023},
-  eprint        = {2306.08649},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.LG}
+@article{delfosse2023ocatari,
+  author  = {Delfosse, Quentin and Bl{\"u}ml, Jannis and Gregori, Bjarne and Sztwiertnia, Sebastian and Kersting, Kristian},
+  title   = {{OCAtari}: Object-Centric {Atari} 2600 Reinforcement Learning Environments},
+  year    = {2024},
+  journal = {Reinforcement Learning Journal},
+  volume  = {1},
+  pages   = {400--449}
 }
 
 @misc{delfosse2025jaxatari,
@@ -363,30 +352,32 @@
 
 % ---- merged from section BIBTEX-NEEDED blocks (E8 SM review) ----
 @inproceedings{anand2019unsupervised,
-   title     = {Unsupervised State Representation Learning in Atari},
-   author    = {Anand, Ankesh and Racah, Evan and Ozair, Sherjil and Bengio, Yoshua and C\^{o}t\'{e}, Marc-Alexandre and Hjelm, R Devon},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   volume    = {32}, year = {2019}}
+  title     = {Unsupervised State Representation Learning in {Atari}},
+  author    = {Anand, Ankesh and Racah, Evan and Ozair, Sherjil and Bengio, Yoshua and C\^{o}t\'{e}, Marc-Alexandre and Hjelm, R Devon},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {32},
+  year      = {2019},
+  pages     = {8769--8782}
+}
 
 @inproceedings{hewitt2019designing,
-   title     = {Designing and Interpreting Probes with Control Tasks},
-   author    = {Hewitt, John and Liang, Percy},
-   booktitle = {Conference on Empirical Methods in Natural Language Processing (EMNLP)},
-   pages     = {2733--2743}, year = {2019}}
+  title     = {Designing and Interpreting Probes with Control Tasks},
+  author    = {Hewitt, John and Liang, Percy},
+  booktitle = {Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
+  pages     = {2733--2743},
+  year      = {2019},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/D19-1275}
+}
 
 @misc{maier2025vcs,
-   title         = {A Differentiable {Atari} {VCS}: A Complex, Fully Known Ground
-                    Truth for Explainable {AI}},
-   author        = {Maier, Andreas and Bayer, Siming and Krauss, Patrick},
-   year          = {2026},
-   eprint        = {2606.22447},
-   archivePrefix = {arXiv},
-   primaryClass  = {cs.AI},
-   howpublished  = {arXiv:2606.22447; code at
-                    \url{https://github.com/akmaier/UnderstandingVCS}},
-   note          = {Companion port paper (Paper~1) of this program; submitted
-                    2026-06-21. Code: \url{https://github.com/akmaier/UnderstandingVCS}.
-                    Citation key \texttt{maier2025vcs} retained for stability.}}
+  title        = {A Differentiable {Atari} {VCS}: A Complex, Fully Known Mechanism for Explainable {AI}},
+  author       = {Maier, Andreas and Chen, Siqi and Bayer, Siming and Krauss, Patrick},
+  year         = {2026},
+  howpublished = {Preprint at \url{https://arxiv.org/abs/2606.22447}},
+  note         = {Under review at IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  doi          = {10.48550/arXiv.2606.22447}
+}
 
 @inproceedings{jacovi2020towards,
    author    = {Jacovi, Alon and Goldberg, Yoav},
@@ -413,30 +404,22 @@
  }
 
 @inproceedings{lindner2023tracr,
-   author    = {Lindner, David and Kram{\'a}r, J{\'a}nos and Farquhar, Sebastian
-                and Rahtz, Matthew and McGrath, Thomas and Mikulik, Vladimir},
-   title     = {Tracr: Compiled Transformers as a Laboratory for Interpretability},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   volume    = {36},
-   year      = {2023},
-   eprint        = {2301.05062},
-   archivePrefix = {arXiv},
-   primaryClass  = {cs.LG}
- }
+  author    = {Lindner, David and Kram{\'a}r, J{\'a}nos and Farquhar, Sebastian and Rahtz, Matthew and McGrath, Thomas and Mikulik, Vladimir},
+  title     = {Tracr: Compiled Transformers as a Laboratory for Interpretability},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  year      = {2023},
+  pages     = {37876--37899}
+}
 
 @inproceedings{gupta2024interpbench,
-   author    = {Gupta, Rohan and Arcuschin, Iv{\'a}n and Kwa, Thomas and
-                Garriga-Alonso, Adri{\`a}},
-   title     = {{InterpBench}: Semi-Synthetic Transformers for Evaluating
-                Mechanistic Interpretability Techniques},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS),
-                Datasets and Benchmarks Track},
-   volume    = {37},
-   year      = {2024},
-   eprint        = {2407.14494},
-   archivePrefix = {arXiv},
-   primaryClass  = {cs.LG}
- }
+  author    = {Gupta, Rohan and Arcuschin, Iv{\'a}n and Kwa, Thomas and Garriga-Alonso, Adri{\`a}},
+  title     = {{InterpBench}: Semi-Synthetic Transformers for Evaluating Mechanistic Interpretability Techniques},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
+  volume    = {37},
+  year      = {2024},
+  pages     = {92922--92951}
+}
 
 @article{barbiero2025neural,
    author    = {Barbiero, Pietro and Marra, Giuseppe and Ciravegna, Gabriele and
@@ -448,18 +431,6 @@
    eprint        = {2502.11639},
    archivePrefix = {arXiv},
    primaryClass  = {cs.LG}
- }
-
-@article{lazebnik2002radio,
-   author    = {Lazebnik, Yuri},
-   title     = {Can a Biologist Fix a Radio? --- Or, What I Learned While
-                Studying Apoptosis},
-   journal   = {Cancer Cell},
-   year      = {2002},
-   volume    = {2},
-   number    = {3},
-   pages     = {179--182},
-   doi       = {10.1016/S1535-6108(02)00133-2}
  }
 
 @book{marr1982vision,
@@ -477,20 +448,25 @@
  }
 
 @inproceedings{zeiler2014visualizing,
-   title     = {Visualizing and Understanding Convolutional Networks},
-   author    = {Zeiler, Matthew D. and Fergus, Rob},
-   booktitle = {European Conference on Computer Vision (ECCV)},
-   year      = {2014},
-   pages     = {818--833}
- }
+  title     = {Visualizing and Understanding Convolutional Networks},
+  author    = {Zeiler, Matthew D. and Fergus, Rob},
+  booktitle = {Computer Vision -- ECCV 2014},
+  year      = {2014},
+  pages     = {818--833},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {8689},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-319-10590-1_53}
+}
 
 @inproceedings{fong2017interpretable,
-   title     = {Interpretable Explanations of Black Boxes by Meaningful Perturbation},
-   author    = {Fong, Ruth C. and Vedaldi, Andrea},
-   booktitle = {IEEE International Conference on Computer Vision (ICCV)},
-   year      = {2017},
-   pages     = {3429--3437}
- }
+  title     = {Interpretable Explanations of Black Boxes by Meaningful Perturbation},
+  author    = {Fong, Ruth C. and Vedaldi, Andrea},
+  booktitle = {IEEE International Conference on Computer Vision (ICCV)},
+  year      = {2017},
+  pages     = {3449--3457},
+  doi       = {10.1109/ICCV.2017.371}
+}
 
 @inproceedings{petsiuk2018rise,
    title     = {{RISE}: Randomized Input Sampling for Explanation of Black-box Models},
@@ -500,55 +476,69 @@
  }
 
 @inproceedings{ribeiro2016why,
-   title     = {``Why Should I Trust You?'': Explaining the Predictions of Any Classifier},
-   author    = {Ribeiro, Marco Tulio and Singh, Sameer and Guestrin, Carlos},
-   booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
-   year      = {2016},
-   pages     = {1135--1144}
- }
+  title     = {``{Why} Should {I} Trust You?'': Explaining the Predictions of Any Classifier},
+  author    = {Ribeiro, Marco Tulio and Singh, Sameer and Guestrin, Carlos},
+  booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  year      = {2016},
+  pages     = {1135--1144},
+  doi       = {10.1145/2939672.2939778}
+}
 
 @inproceedings{lundberg2017unified,
-   title     = {A Unified Approach to Interpreting Model Predictions},
-   author    = {Lundberg, Scott M. and Lee, Su-In},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   year      = {2017}
- }
+  title     = {A Unified Approach to Interpreting Model Predictions},
+  author    = {Lundberg, Scott M. and Lee, Su-In},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2017},
+  volume    = {30},
+  pages     = {4765--4774}
+}
 
 @inproceedings{abnar2020quantifying,
-   title     = {Quantifying Attention Flow in Transformers},
-   author    = {Abnar, Samira and Zuidema, Willem},
-   booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)},
-   year      = {2020},
-   pages     = {4190--4197}
- }
+  title     = {Quantifying Attention Flow in Transformers},
+  author    = {Abnar, Samira and Zuidema, Willem},
+  booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year      = {2020},
+  pages     = {4190--4197},
+  doi       = {10.18653/v1/2020.acl-main.385}
+}
 
 @inproceedings{vig2020investigating,
-   title     = {Investigating Gender Bias in Language Models Using Causal Mediation Analysis},
-   author    = {Vig, Jesse and Gehrmann, Sebastian and Belinkov, Yonatan and Qian, Sharon and Nevo, Daniel and Singer, Yaron and Shieber, Stuart},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   year      = {2020}
- }
+  title     = {Investigating Gender Bias in Language Models Using Causal Mediation Analysis},
+  author    = {Vig, Jesse and Gehrmann, Sebastian and Belinkov, Yonatan and Qian, Sharon and Nevo, Daniel and Singer, Yaron and Shieber, Stuart},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2020},
+  volume    = {33},
+  pages     = {12388--12401}
+}
 
 @inproceedings{meng2022locating,
-   title     = {Locating and Editing Factual Associations in {GPT}},
-   author    = {Meng, Kevin and Bau, David and Andonian, Alex and Belinkov, Yonatan},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   year      = {2022}
- }
+  title     = {Locating and Editing Factual Associations in {GPT}},
+  author    = {Meng, Kevin and Bau, David and Andonian, Alex and Belinkov, Yonatan},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2022},
+  volume    = {35},
+  pages     = {17359--17372},
+  doi       = {10.52202/068431-1262}
+}
 
 @inproceedings{geiger2021causal,
-   title     = {Causal Abstractions of Neural Networks},
-   author    = {Geiger, Atticus and Lu, Hanson and Icard, Thomas and Potts, Christopher},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   year      = {2021}
- }
+  title     = {Causal Abstractions of Neural Networks},
+  author    = {Geiger, Atticus and Lu, Hanson and Icard, Thomas and Potts, Christopher},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2021},
+  volume    = {34},
+  pages     = {9574--9586}
+}
 
 @inproceedings{geiger2023finding,
-   title     = {Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations},
-   author    = {Geiger, Atticus and Wu, Zhengxuan and Potts, Christopher and Icard, Thomas and Goodman, Noah D.},
-   booktitle = {Proceedings of the Third Conference on Causal Learning and Reasoning (CLeaR)},
-   year      = {2024}
- }
+  title     = {Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations},
+  author    = {Geiger, Atticus and Wu, Zhengxuan and Potts, Christopher and Icard, Thomas and Goodman, Noah D.},
+  booktitle = {Proceedings of the Third Conference on Causal Learning and Reasoning (CLeaR)},
+  year      = {2024},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {236},
+  pages     = {160--187}
+}
 
 @misc{nanda2023attribution,
    title        = {Attribution Patching: Activation Patching at Industrial Scale},
@@ -565,20 +555,21 @@
  }
 
 @inproceedings{conmy2023towards,
-   title     = {Towards Automated Circuit Discovery for Mechanistic Interpretability},
-   author    = {Conmy, Arthur and Mavor-Parker, Augustine N. and Lynch, Aengus and Heimersheim, Stefan and Garriga-Alonso, Adri{\`a}},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   year      = {2023}
- }
+  title     = {Towards Automated Circuit Discovery for Mechanistic Interpretability},
+  author    = {Conmy, Arthur and Mavor-Parker, Augustine N. and Lynch, Aengus and Heimersheim, Stefan and Garriga-Alonso, Adri{\`a}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2023},
+  volume    = {36},
+  pages     = {16318--16352}
+}
 
-@misc{cunningham2023sparse,
-   title         = {Sparse Autoencoders Find Highly Interpretable Features in Language Models},
-   author        = {Cunningham, Hoagy and Ewart, Aidan and Riggs, Logan and Huben, Robert and Sharkey, Lee},
-   year          = {2023},
-   eprint        = {2309.08600},
-   archivePrefix = {arXiv},
-   primaryClass  = {cs.LG}
- }
+@inproceedings{cunningham2023sparse,
+  title     = {Sparse Autoencoders Find Highly Interpretable Features in Language Models},
+  author    = {Cunningham, Hoagy and Ewart, Aidan and Riggs, Logan and Huben, Robert and Sharkey, Lee},
+  year      = {2024},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  pages     = {7827--7845}
+}
 
 @misc{chan2022causal,
    title        = {Causal Scrubbing: A Method for Rigorously Testing Interpretability Hypotheses},
@@ -595,27 +586,11 @@
  }
 
 @misc{belrose2023eliciting,
-   title         = {Eliciting Latent Predictions from Transformers with the Tuned Lens},
-   author        = {Belrose, Nora and Furman, Zach and Smith, Logan and Halawi, Danny and Ostrovsky, Igor and McKinney, Lev and Biderman, Stella and Steinhardt, Jacob},
-   year          = {2023},
-   eprint        = {2303.08112},
-   archivePrefix = {arXiv},
-   primaryClass  = {cs.LG}
- }
-
-@misc{leaderboardP2,
-   author       = {{Paper~2 authors}},
-   title        = {Cross-tradition faithfulness--plausibility leaderboard for the
-                   differentiable {Atari} {VCS} interpretability audit (Phases A--C)},
-   year         = {2026},
-   howpublished = {Committed analysis record,
-                   \texttt{tools/xai\_study/compare/out/leaderboard.json};
-                   aggregates the per-game §R records under
-                   \texttt{tools/xai\_study/phaseA\_kording/out/}},
-   note         = {Internal data artifact; 1773 per-game records aggregated into 31
-                   method rows including the oracle positive control. Generated by
-                   \texttt{compare/leaderboard.py}. Accessed 2026-06-23.}
- }
+  title        = {Eliciting Latent Predictions from Transformers with the Tuned Lens},
+  author       = {Belrose, Nora and Ostrovsky, Igor and McKinney, Lev and Furman, Zach and Smith, Logan and Halawi, Danny and Biderman, Stella and Steinhardt, Jacob},
+  year         = {2023},
+  howpublished = {Preprint at \url{https://arxiv.org/abs/2303.08112}}
+}
 
 @inproceedings{shrikumar2017learning,
    title={Learning Important Features Through Propagating Activation Differences},
@@ -633,11 +608,11 @@
  }
 
 @inproceedings{smilkov2017smoothgrad,
-   title={SmoothGrad: Removing Noise by Adding Noise},
-   author={Smilkov, Daniel and Thorat, Nikhil and Kim, Been and Vi{\'e}gas, Fernanda and Wattenberg, Martin},
-   booktitle={ICML Workshop on Visualization for Deep Learning},
-   year={2017}
- }
+  title     = {{SmoothGrad}: Removing Noise by Adding Noise},
+  author    = {Smilkov, Daniel and Thorat, Nikhil and Kim, Been and Vi{\'e}gas, Fernanda and Wattenberg, Martin},
+  booktitle = {ICML Workshop on Visualization for Deep Learning},
+  year      = {2017}
+}
 
 @article{erion2021improving,
    title={Improving Performance of Deep Learning Models with Axiomatic Attribution Priors and Expected Gradients},
@@ -651,12 +626,13 @@
  }
 
 @inproceedings{fong2019understanding,
-   title={Understanding Deep Networks via Extremal Perturbations and Smooth Masks},
-   author={Fong, Ruth and Patrick, Mandela and Vedaldi, Andrea},
-   booktitle={Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
-   pages={2950--2958},
-   year={2019}
- }
+  title     = {Understanding Deep Networks via Extremal Perturbations and Smooth Masks},
+  author    = {Fong, Ruth and Patrick, Mandela and Vedaldi, Andrea},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+  pages     = {2950--2958},
+  year      = {2019},
+  doi       = {10.1109/ICCV.2019.00304}
+}
 
 @article{strumbelj2014explaining,
    title={Explaining Prediction Models and Individual Predictions with Feature Contributions},
@@ -670,14 +646,15 @@
  }
 
 @article{olson2021counterfactual,
-   title={Counterfactual State Explanations for Reinforcement Learning Agents via Generative Deep Learning},
-   author={Olson, Matthew L. and Khanna, Roli and Neal, Lawrence and Li, Fuxin and Wong, Weng-Keen},
-   journal={Artificial Intelligence},
-   volume={295},
-   pages={103455},
-   year={2021},
-   publisher={Elsevier}
- }
+  title     = {Counterfactual State Explanations for Reinforcement Learning Agents via Generative Deep Learning},
+  author    = {Olson, Matthew L. and Khanna, Roli and Neal, Lawrence and Li, Fuxin and Wong, Weng-Keen},
+  journal   = {Artificial Intelligence},
+  volume    = {295},
+  pages     = {103455},
+  year      = {2021},
+  publisher = {Elsevier},
+  doi       = {10.1016/j.artint.2021.103455}
+}
 
 @inproceedings{adebayo2018sanity,
    title={Sanity Checks for Saliency Maps},
@@ -697,71 +674,12 @@
    year={2018}
  }
 
-@inproceedings{vig2020causalmediation,
-   author    = {Vig, Jesse and Gehrmann, Sebastian and Belinkov, Yonatan and Qian, Sharon and Nevo, Daniel and Singer, Yaron and Shieber, Stuart},
-   title     = {Investigating Gender Bias in Language Models Using Causal Mediation Analysis},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   volume    = {33},
-   pages     = {12388--12401},
-   year      = {2020}
- }
-
-@inproceedings{meng2022rome,
-   author    = {Meng, Kevin and Bau, David and Andonian, Alex and Belinkov, Yonatan},
-   title     = {Locating and Editing Factual Associations in {GPT}},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   volume    = {35},
-   pages     = {17359--17372},
-   year      = {2022}
- }
-
-@inproceedings{geiger2021abstraction,
-   author    = {Geiger, Atticus and Lu, Hanson and Icard, Thomas and Potts, Christopher},
-   title     = {Causal Abstractions of Neural Networks},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   volume    = {34},
-   pages     = {9574--9586},
-   year      = {2021}
- }
-
-@inproceedings{geiger2023das,
-   author    = {Geiger, Atticus and Wu, Zhengxuan and Potts, Christopher and Icard, Thomas and Goodman, Noah D.},
-   title     = {Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations},
-   booktitle = {Proceedings of the Third Conference on Causal Learning and Reasoning (CLeaR)},
-   year      = {2024},
-   note      = {arXiv:2303.02536}
- }
-
-@inproceedings{conmy2023acdc,
-   author    = {Conmy, Arthur and Mavor-Parker, Augustine N. and Lynch, Aengus and Heimersheim, Stefan and Garriga-Alonso, Adri{\`a}},
-   title     = {Towards Automated Circuit Discovery for Mechanistic Interpretability},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   volume    = {36},
-   year      = {2023},
-   note      = {arXiv:2304.14997}
- }
-
-@inproceedings{wang2022ioi,
-   author    = {Wang, Kevin and Variengien, Alexandre and Conmy, Arthur and Shlegeris, Buck and Steinhardt, Jacob},
-   title     = {Interpretability in the Wild: A Circuit for Indirect Object Identification in {GPT-2} Small},
-   booktitle = {International Conference on Learning Representations (ICLR)},
-   year      = {2023},
-   note      = {arXiv:2211.00593}
- }
-
-@article{goldowskydill2023pathpatching,
-   author    = {Goldowsky-Dill, Nicholas and MacLeod, Chris and Sato, Lucas and Arora, Aryaman},
-   title     = {Localizing Model Behavior with Path Patching},
-   journal   = {arXiv preprint arXiv:2304.05969},
-   year      = {2023}
- }
-
-@misc{nanda2023attributionpatching,
-   author    = {Nanda, Neel},
-   title     = {Attribution Patching: Activation Patching at Industrial Scale},
-   howpublished = {\url{https://www.neelnanda.io/mechanistic-interpretability/attribution-patching}},
-   year      = {2023}
- }
+@misc{goldowskydill2023pathpatching,
+  author       = {Goldowsky-Dill, Nicholas and MacLeod, Chris and Sato, Lucas and Arora, Aryaman},
+  title        = {Localizing Model Behavior with Path Patching},
+  year         = {2023},
+  howpublished = {Preprint at \url{https://arxiv.org/abs/2304.05969}}
+}
 
 @article{syed2023attributionpatching,
    author    = {Syed, Aaquib and Rager, Can and Conmy, Arthur},
@@ -786,29 +704,6 @@
    note      = {\url{https://transformer-circuits.pub/2024/scaling-monosemanticity}}
  }
 
-@misc{chan2022causalscrubbing,
-   author    = {Chan, Lawrence and Garriga-Alonso, Adri{\`a} and Goldowsky-Dill, Nicholas and Greenblatt, Ryan and Nitishinskaya, Jenny and Radhakrishnan, Ansh and Shlegeris, Buck and Thomas, Nate},
-   title     = {Causal Scrubbing: A Method for Rigorously Testing Interpretability Hypotheses},
-   howpublished = {AI Alignment Forum},
-   year      = {2022}
- }
-
-@inproceedings{alain2017probing,
-   author    = {Alain, Guillaume and Bengio, Yoshua},
-   title     = {Understanding Intermediate Layers Using Linear Classifier Probes},
-   booktitle = {International Conference on Learning Representations (ICLR) Workshop},
-   year      = {2017},
-   note      = {arXiv:1610.01644}
- }
-
-@inproceedings{hewitt2019control,
-   author    = {Hewitt, John and Liang, Percy},
-   title     = {Designing and Interpreting Probes with Control Tasks},
-   booktitle = {Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP-IJCNLP)},
-   pages     = {2733--2743},
-   year      = {2019}
- }
-
 @misc{nostalgebraist2020logitlens,
    author    = {{nostalgebraist}},
    title     = {Interpreting {GPT}: The Logit Lens},
@@ -817,71 +712,32 @@
    note      = {\url{https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens}}
  }
 
-@article{belrose2023tunedlens,
-   author    = {Belrose, Nora and Furman, Zach and Smith, Logan and Halawi, Danny and Ostrovsky, Igor and McKinney, Lev and Biderman, Stella and Steinhardt, Jacob},
-   title     = {Eliciting Latent Predictions from Transformers with the Tuned Lens},
-   journal   = {arXiv preprint arXiv:2303.08112},
-   year      = {2023}
- }
-
-@inproceedings{anand2019atariari,
-   author    = {Anand, Ankesh and Racah, Evan and Ozair, Sherjil and Bengio, Yoshua and C{\^o}t{\'e}, Marc-Alexandre and Hjelm, R. Devon},
-   title     = {Unsupervised State Representation Learning in {Atari}},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-   volume    = {32},
-   year      = {2019}
- }
-
-@misc{faithfuldemoP2,
-   author       = {{Paper~2 authors}},
-   title        = {Faithful-method demonstration: causal near-ceiling versus
-                   popular near-chance on the differentiable {Atari} {VCS}},
-   year         = {2026},
-   howpublished = {Committed analysis record,
-                   \texttt{tools/xai\_study/compare/out/faithful\_demo.md};
-                   pure read over the committed cross-tradition leaderboard
-                   (\texttt{compare/out/leaderboard.json}) and the per-game §R
-                   records it aggregates. Generated by
-                   \texttt{compare/faithful\_demo.py}.},
-   note         = {Internal data artifact. Position-regime pair
-                   activation\_patching $=1.000$ vs vanilla\_saliency $=0.000$
-                   on all six core games (per-method gap $1.000$). Accessed 2026-06-23.}
- }
-
 @misc{yang2019bim,
-   author        = {Yang, Mengjiao and Kim, Been},
-   title         = {{BAM}: Benchmarking Attribution Methods with Relative Feature
-                    Importance},
-   year          = {2019},
-   eprint        = {1907.09701},
-   archivePrefix = {arXiv},
-   primaryClass  = {cs.LG},
-   note          = {Introduces the {BAM} benchmark: models trained with known
-                    relative feature importance plus paired-model/paired-input
-                    metrics for attribution methods. (Key \texttt{yang2019bim}
-                    retained for citation stability; the work is {BAM}, not {BIM}.)}
- }
+  author       = {Yang, Mengjiao and Kim, Been},
+  title        = {Benchmarking Attribution Methods with Relative Feature Importance},
+  year         = {2019},
+  howpublished = {Preprint at \url{https://arxiv.org/abs/1907.09701}}
+}
 
 @article{lazebnik2002can,
-   author  = {Lazebnik, Yuri},
-   title   = {Can a Biologist Fix a Radio? --- Or, What I Learned While Studying
-              Apoptosis},
-   journal = {Cancer Cell},
-   volume  = {2},
-   number  = {3},
-   pages   = {179--182},
-   year    = {2002}
- }
+  author  = {Lazebnik, Yuri},
+  title   = {Can a Biologist Fix a Radio? --- {Or}, What {I} Learned While Studying Apoptosis},
+  journal = {Cancer Cell},
+  volume  = {2},
+  number  = {3},
+  pages   = {179--182},
+  year    = {2002},
+  doi     = {10.1016/S1535-6108(02)00133-2}
+}
 
-@misc{ieee610,
-   author       = {{IEEE}},
-   title        = {{IEEE} Standard Glossary of Software Engineering Terminology
-                   (IEEE Std 610.12-1990)},
-   year         = {1990},
-   howpublished = {IEEE, New York},
-   note         = {Defines ``software'' as computer programs, procedures, and
-                   possibly associated documentation and data.}
- }
+@techreport{ieee610,
+  author      = {{IEEE}},
+  title       = {{IEEE} Standard Glossary of Software Engineering Terminology},
+  year        = {1990},
+  institution = {IEEE},
+  number      = {IEEE Std 610.12-1990},
+  doi         = {10.1109/IEEESTD.1990.101064}
+}
 
 %% ============================================================
 %%  R1 revision additions (P2-R-REF): ground-truth interpretability
@@ -892,26 +748,14 @@
 
 %% ---- Ground-truth / faithfulness interpretability benchmarks ----
 @inproceedings{mib2025,
-   author    = {Mueller, Aaron and Geiger, Atticus and Wiegreffe, Sarah and
-                Arad, Dana and Arcuschin, Iv{\'a}n and Belfki, Adam and
-                Chan, Yik Siu and Fiotto-Kaufman, Jaden and Haklay, Tal and
-                Hanna, Michael and Huang, Jing and Gupta, Rohan and
-                Nikankin, Yaniv and Orgad, Hadas and Prakash, Nikhil and
-                Reusch, Anja and Sankaranarayanan, Aruna and Shao, Shun and
-                Stolfo, Alessandro and Tutek, Martin and Zur, Amir and
-                Bau, David and Belinkov, Yonatan},
-   title     = {{MIB}: A Mechanistic Interpretability Benchmark},
-   booktitle = {Proceedings of the 42nd International Conference on Machine
-                Learning (ICML)},
-   series    = {PMLR},
-   volume    = {267},
-   year      = {2025},
-   eprint        = {2504.13151},
-   archivePrefix = {arXiv},
-   primaryClass  = {cs.LG},
-   note      = {Two tracks (circuit localization; causal-variable localization)
-                over four tasks and five neural language models.}
- }
+  author    = {Mueller, Aaron and Geiger, Atticus and Wiegreffe, Sarah and Arad, Dana and Arcuschin, Iv{\'a}n and Belfki, Adam and Chan, Yik Siu and Fiotto-Kaufman, Jaden and Haklay, Tal and Hanna, Michael and Huang, Jing and Gupta, Rohan and Nikankin, Yaniv and Orgad, Hadas and Prakash, Nikhil and Reusch, Anja and Sankaranarayanan, Aruna and Shao, Shun and Stolfo, Alessandro and Tutek, Martin and Zur, Amir and Bau, David and Belinkov, Yonatan},
+  title     = {{MIB}: A Mechanistic Interpretability Benchmark},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {267},
+  year      = {2025},
+  pages     = {45069--45108}
+}
 
 @inproceedings{saebench2025,
    author    = {Karvonen, Adam and Rager, Can and Lin, Johnny and Tigges, Curt
@@ -934,16 +778,13 @@
  }
 
 @inproceedings{m4_2023,
-   author    = {Li, Xuhong and Du, Mengnan and Chen, Jiamin and Chai, Yekun and
-                Lakkaraju, Himabindu and Xiong, Haoyi},
-   title     = {{$\mathcal{M}^4$}: A Unified {XAI} Benchmark for Faithfulness
-                Evaluation of Feature Attribution Methods across Metrics,
-                Modalities and Models},
-   booktitle = {Advances in Neural Information Processing Systems (NeurIPS),
-                Datasets and Benchmarks Track},
-   volume    = {36},
-   year      = {2023}
- }
+  author    = {Li, Xuhong and Du, Mengnan and Chen, Jiamin and Chai, Yekun and Lakkaraju, Himabindu and Xiong, Haoyi},
+  title     = {{$\mathcal{M}^4$}: A Unified {XAI} Benchmark for Faithfulness Evaluation of Feature Attribution Methods across Metrics, Modalities and Models},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
+  volume    = {36},
+  year      = {2023},
+  pages     = {1630--1643}
+}
 
 %% ---- Works named in Figure 6 (added so the figure's citations resolve) ----
 @inproceedings{balduzzi2017shattered,
@@ -972,68 +813,47 @@
  }
 
 @inproceedings{morcos2018single,
-   author    = {Morcos, Ari S. and Barrett, David G. T. and Botvinick, Matthew
-                and Rabinowitz, Neil C.},
-   title     = {On the Importance of Single Directions for Generalization},
-   booktitle = {International Conference on Learning Representations (ICLR)},
-   year      = {2018},
-   eprint        = {1803.06959},
-   archivePrefix = {arXiv},
-   primaryClass  = {stat.ML}
- }
+  author    = {Morcos, Ari S. and Barrett, David G. T. and Rabinowitz, Neil C. and Botvinick, Matthew},
+  title     = {On the Importance of Single Directions for Generalization},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2018}
+}
 
 @inproceedings{leavitt2020falsifiable,
-   author    = {Leavitt, Matthew L. and Morcos, Ari S.},
-   title     = {Towards Falsifiable Interpretability Research},
-   booktitle = {NeurIPS 2020 Workshop: ML Retrospectives, Surveys \& Meta-Analyses
-                (ML-RSA)},
-   year      = {2020},
-   eprint        = {2010.12016},
-   archivePrefix = {arXiv},
-   primaryClass  = {cs.LG}
- }
+  author    = {Leavitt, Matthew L. and Morcos, Ari S.},
+  title     = {Towards Falsifiable Interpretability Research},
+  booktitle = {NeurIPS 2020 Workshop: ML Retrospectives, Surveys \& Meta-Analyses (ML-RSA)},
+  year      = {2020}
+}
 
 @misc{elhage2022toy,
-   author        = {Elhage, Nelson and Hume, Tristan and Olsson, Catherine and
-                    Schiefer, Nicholas and Henighan, Tom and Kravec, Shauna and
-                    Hatfield-Dodds, Zac and Lasenby, Robert and Drain, Dawn and
-                    Chen, Carol and Grosse, Roger and McCandlish, Sam and
-                    Kaplan, Jared and Amodei, Dario and Wattenberg, Martin and
-                    Olah, Christopher},
-   title         = {Toy Models of Superposition},
-   year          = {2022},
-   eprint        = {2209.10652},
-   archivePrefix = {arXiv},
-   primaryClass  = {cs.LG},
-   note          = {Transformer Circuits Thread,
-                    \url{https://transformer-circuits.pub/2022/toy_model/index.html}}
- }
+  author       = {Elhage, Nelson and Hume, Tristan and Olsson, Catherine and Schiefer, Nicholas and Henighan, Tom and Kravec, Shauna and Hatfield-Dodds, Zac and Lasenby, Robert and Drain, Dawn and Chen, Carol and Grosse, Roger and McCandlish, Sam and Kaplan, Jared and Amodei, Dario and Wattenberg, Martin and Olah, Christopher},
+  title        = {Toy Models of Superposition},
+  year         = {2022},
+  howpublished = {Preprint at \url{https://arxiv.org/abs/2209.10652}}
+}
 
-@incollection{kindermans2019unreliability,
-   author    = {Kindermans, Pieter-Jan and Hooker, Sara and Adebayo, Julius and
-                Alber, Maximilian and Sch{\"u}tt, Kristof T. and D{\"a}hne, Sven
-                and Erhan, Dumitru and Kim, Been},
-   title     = {The (Un)reliability of Saliency Methods},
-   booktitle = {Explainable AI: Interpreting, Explaining and Visualizing Deep
-                Learning},
-   series    = {Lecture Notes in Computer Science},
-   volume    = {11700},
-   pages     = {267--280},
-   year      = {2019},
-   publisher = {Springer},
-   doi       = {10.1007/978-3-030-28954-6_14}
- }
+@inproceedings{kindermans2019unreliability,
+  author    = {Kindermans, Pieter-Jan and Hooker, Sara and Adebayo, Julius and Alber, Maximilian and Sch{\"u}tt, Kristof T. and D{\"a}hne, Sven and Erhan, Dumitru and Kim, Been},
+  title     = {The (Un)reliability of Saliency Methods},
+  booktitle = {Explainable {AI}: Interpreting, Explaining and Visualizing Deep Learning},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {11700},
+  pages     = {267--280},
+  year      = {2019},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-030-28954-6_14}
+}
 
 @article{sturmfels2020baselines,
-   author  = {Sturmfels, Pascal and Lundberg, Scott and Lee, Su-In},
-   title   = {Visualizing the Impact of Feature Attribution Baselines},
-   journal = {Distill},
-   year    = {2020},
-   volume  = {5},
-   number  = {1},
-   doi     = {10.23915/distill.00022},
-   note    = {\url{https://distill.pub/2020/attribution-baselines}}
- }
+  author  = {Sturmfels, Pascal and Lundberg, Scott and Lee, Su-In},
+  title   = {Visualizing the Impact of Feature Attribution Baselines},
+  journal = {Distill},
+  year    = {2020},
+  volume  = {5},
+  number  = {1},
+  doi     = {10.23915/distill.00022}
+}
 
 %% ============================================================
 %%  Verification note (P2-R-REF, R1) — WebSearch-confirmed 2026-06-23:
