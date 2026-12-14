@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extended Data Fig. 2: faithfulness of the attribution methods by output type (a) and of the
+"""Extended Data Fig. 1: faithfulness of the attribution methods by output type (a) and of the
 mechanistic methods (b), per game and on average.
 
 Pure read of the committed records (via extended_data/make_ed_tables.py): bars are means over
@@ -8,7 +8,7 @@ percentile interval from 2,000 resamples of games (compare/out/leaderboard_ci.cs
 Fig. 2. No title, banner or footer: the legend carries the text.
 
 Run from the repository root:
-  python3 xai_paper/xai_2_interpretability/paper/figures/ed_fig2_attribution_mechanistic.py
+  python3 xai_paper/xai_2_interpretability/paper/figures/ed_fig1_attribution_mechanistic.py
 """
 import os
 import sys
@@ -21,7 +21,7 @@ from matplotlib.patches import Patch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ed_fig_common as C  # noqa: E402
 
-OUT_PDF = os.path.join(C.HERE, "ed_fig2_attribution_mechanistic.pdf")
+OUT_PDF = os.path.join(C.HERE, "ed_fig1_attribution_mechanistic.pdf")
 WRAP = {"Interchange interventions with alignment search": "Interchange interventions\nwith alignment search",
         "Linear probing with control tasks": "Linear probing\nwith control tasks",
         "On-distribution counterfactual": "On-distribution\ncounterfactual",

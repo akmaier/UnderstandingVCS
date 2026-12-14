@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extended Data Fig. 1: faithfulness of the eight neuroscience analyses, per game and on average.
+"""Extended Data Fig. 2: faithfulness of the eight neuroscience analyses, per game and on average.
 
 Pure read of the committed records (via extended_data/make_ed_tables.py): bars are the
 per-method mean faithfulness over games (the values of Extended Data Table 1), whiskers the 95%
@@ -7,7 +7,7 @@ percentile interval from 2,000 resamples of games (compare/out/leaderboard_ci.cs
 per-game values. Colours follow Fig. 2. No title, banner or footer: the legend carries the text.
 
 Run from the repository root:
-  python3 xai_paper/xai_2_interpretability/paper/figures/ed_fig1_neuroscience.py
+  python3 xai_paper/xai_2_interpretability/paper/figures/ed_fig2_neuroscience.py
 """
 import os
 import sys
@@ -20,7 +20,7 @@ from matplotlib.patches import Patch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ed_fig_common as C  # noqa: E402
 
-OUT_PDF = os.path.join(C.HERE, "ed_fig1_neuroscience.pdf")
+OUT_PDF = os.path.join(C.HERE, "ed_fig2_neuroscience.pdf")
 WRAP = {"Whole-state recording": "Whole-state\nrecording", "Single-unit lesions": "Single-unit\nlesions",
         "Dimension reduction": "Dimension\nreduction", "Local field potentials": "Local field\npotentials",
         "Spike-word correlations": "Spike-word\ncorrelations", "Tuning curves": "Tuning\ncurves",
