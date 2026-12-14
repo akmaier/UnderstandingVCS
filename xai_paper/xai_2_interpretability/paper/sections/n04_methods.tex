@@ -138,23 +138,26 @@ ball. Methods relying on the gradient of the exact program inherit this failure 
 index and event outputs. The proposition does not cover the straight-through estimator and
 smooth position read-out \cite{maier2025vcs,jaderberg2015spatial}.
 
-% E2, rewritten 2026-12-14: "Faithfulness, sufficiency and minimality", "External variable labels",
-% "Plausibility" -- text by ChatGPT in two rounds, as received; changes on insertion: \~ -> ~ and
-% 10% -> 10\%. Round 1 followed a fact sheet; round 2 applied 15 corrections (C1 to C15) checked
-% by Claude Code against the code and every record: activation patching scored by 1 - max|recovered
-% - exact| and, on the position output, Pearson (activation_patching.jl); attribution patching by
-% Pearson of its estimates with the exact effects (attribution_patching.jl); best-F1 threshold for
-% automated circuit discovery (acdc.jl); constant attribution counts as 0 (pilot_ig_vs_oracle.jl
-% pearson); causal scrubbing given the true circuit (causal_scrubbing.jl); probe selectivity =
-% accuracy - random-label control accuracy; fitted-line sufficiency (triad_sm.jl) for the 12
-% attribution methods, both patching methods and interchange interventions, seed 0 in every record
-% so the split is unrotated; other held-out tests use +37 instead of +17 (S_notes); whole-state
-% recording S = 1; minimality threshold on absolute values; label check on a no-op replay to frame
-% 90/120, not the shared state (t3/verify_labels.jl); traditions from compare/leaderboard.py TRADITION.
+% E2, rewritten 2026-12-14: "Faithfulness, sufficiency and minimality", "External variable
+% labels", "Plausibility" -- text by ChatGPT in two rounds; changes on insertion: \~ -> ~ and 10%
+% -> 10\%; then five hand edits approved by Siqi Chen (circuit-discovery threshold sentence, seed
+% clause deleted, first sentence, "changes to score digits", last sentence of the subsection).
+% Round 1 followed a fact sheet; round 2 applied 15 corrections (C1 to C15) checked by Claude
+% Code against the code and every record: activation patching scored by 1 - max|recovered -
+% exact| and, on the position output, Pearson (activation_patching.jl); attribution patching by
+% Pearson of its estimates with the exact effects (attribution_patching.jl); best-F1 threshold
+% for automated circuit discovery (acdc.jl); constant attribution counts as 0
+% (pilot_ig_vs_oracle.jl pearson); causal scrubbing given the true circuit (causal_scrubbing.jl);
+% probe selectivity = accuracy - random-label control accuracy; fitted-line sufficiency
+% (triad_sm.jl) for the 12 attribution methods, both patching methods and interchange
+% interventions, seed 0 in every record so the split is unrotated; other held-out tests use +37
+% instead of +17 (S_notes); whole-state recording S = 1; minimality threshold on absolute values;
+% label check on a no-op replay to frame 90/120, not the shared state (t3/verify_labels.jl);
+% traditions from compare/leaderboard.py TRADITION.
 
 \subsection{Faithfulness, sufficiency and minimality}\label{sec:triad}
 
-Faithfulness asks whether the method under test names true causes. Scores range from 0 to 1
+Faithfulness asks whether the method under test names true causes. We score it from 0 to 1
 against the true causal map from the exact intervention reference.
 
 Attributions are scores assigned to candidate causes. For all 12 attribution methods, Pearson
@@ -168,8 +171,8 @@ is the reference's own operation (Results).
 For connectomics, Granger causality, automated circuit discovery and path patching, we score
 wiring diagrams against true data-flow links using F1. F1 is the harmonic mean of the fractions
 of recovered links that are true and true links that are recovered. For automated circuit
-discovery, we favour the method by selecting the pruning threshold (cutoff for removing links)
-that maximises F1 against true links. Single-unit lesions, tuning curves, spike-word
+discovery, we take the F1 at the pruning threshold (cutoff for removing links) that maximises it
+against the true links, which favours the method. Single-unit lesions, tuning curves, spike-word
 correlations, dictionaries and the sparse autoencoder rank cells, cell pairs or features.
 Spearman correlation (agreement between ranks) compares these rankings with true causal
 importance.
@@ -195,10 +198,10 @@ record counts give games equal weight.
 
 Sufficiency asks whether an explanation predicts the effects of interventions that were not used
 to build it. All 12 attribution methods, both patching methods and interchange interventions with
-alignment search use a fitted-line test. Each record uses random seed 0; candidate causes
-alternate between two halves in list order. We fit a straight line relating method scores to true
-effects on the first half. Sufficiency is the share of second-half interventions predicted within
-tolerance: the larger of 0.5 and 10\% of the spread of true effects in that half.
+alignment search use a fitted-line test. Candidate causes alternate between two halves in list
+order. We fit a straight line relating method scores to true effects on the first half.
+Sufficiency is the share of second-half interventions predicted within tolerance: the larger of
+0.5 and 10\% of the spread of true effects in that half.
 
 Most other held-out tests add 37 instead of 17 to the cell. Single-unit lesions, tuning curves,
 spike-word correlations and the sparse autoencoder correlate their claims with the true effects
@@ -220,7 +223,8 @@ sufficiency capture this error. Whole-state recording names all 128 memory cells
 0.075.
 
 An explanation is correct if all three scores are at least 0.5. The ranking in Results reports
-continuous scores, not a yes-or-no verdict. Supplementary Information gives per-method tests.
+continuous scores, not a yes-or-no verdict. The Supplementary Information gives the tests for
+each method.
 
 \subsection{External variable labels}\label{sec:tiers}
 
@@ -234,10 +238,10 @@ from OCAtari) cover 625 distinct memory cells. Neither we nor the methods discov
 We check each label in a separate run, leaving the joystick idle for 90 frames (120 for Pong and
 Breakout). We change the cell by plus or minus 4 and 8, comparing screens with the unchanged run
 after another 1 to 4 idle frames. A label passes if the screen changes. Of the 625 labelled
-cells, 407 pass: 288 move an object and 119 produce other screen changes, such as score digits.
-The other 218 cause no visible change here. The check does not test whether the object that moves
-is the one the label names. For cells that move an object, we record the direction of motion and
-the offset between memory value and screen position.
+cells, 407 pass: 288 move an object and 119 produce other screen changes, such as changes to
+score digits. The other 218 cause no visible change here. The check does not test whether the
+object that moves is the one the label names. For cells that move an object, we record the
+direction of motion and the offset between memory value and screen position.
 
 All labelled cells are candidate memory cells, including those failing the check. Labels name
 cells identified by explanations. Labels also supply variable names for interchange interventions
