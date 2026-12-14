@@ -8,8 +8,9 @@
 % figures/ed_fig2_neuroscience.py (numbered in the order the Results cite them) and
 % Extended Data Tables 1 to 6 are built from the committed records by
 % extended_data/make_ed_tables.py (pure read; self-checks the numbers the main text quotes).
-% Do not edit the *_body.tex files by hand; rerun the script. LEGENDS PENDING: the captions
-% below are placeholders until the legends come back from ChatGPT (step F fact sheet).
+% Do not edit the *_body.tex files by hand; rerun the script. Legends by ChatGPT from the step F
+% fact sheet (one round), as received; changes on insertion only: Fig.~2 -> Fig.~\ref{fig:faithfulness}
+% and bold panel letters.
 
 \clearpage
 \setcounter{figure}{0}
@@ -18,13 +19,13 @@
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{ed_fig1_attribution_mechanistic.pdf}
-\caption{[Legend to follow (step F).]}\label{fig:ed1}
+\caption{\textbf{Faithfulness of attribution and mechanistic methods.} \textbf{a}, The 12 attribution methods, ordered as in Extended Data Table 2. Light and dark bars show mean faithfulness on the value output and position output, respectively, over the 44 scored games. \textbf{b}, The 10 mechanistic methods, ordered as in Extended Data Table 3. Bars show mean faithfulness over games with defined scores. Whiskers show the 95\% percentile interval from 2,000 resamples of the scored games. In both panels, dots show values for individual games. Gradient methods read the position output through the smooth position read-out (Methods). Faithfulness ranges from 0 (no agreement with the true causal map) to 1 (exact agreement). Colours indicate method traditions, as in Fig.~\ref{fig:faithfulness}.}\label{fig:ed1}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{ed_fig2_neuroscience.pdf}
-\caption{[Legend to follow (step F).]}\label{fig:ed2}
+\caption{\textbf{Faithfulness of the neuroscience analyses.} The eight analyses applied by Jonas and Kording to a microprocessor use memory cells in place of neurons. Bars show mean faithfulness over games. Whiskers show the 95\% percentile interval from 2,000 resamples of the scored games. Dots show values for individual games, and $n$ counts games with defined scores. Whole-state recording scores 1 by construction. Local field potentials and dimension reduction use their own scoring measures (Methods). Colours indicate method traditions, as in Fig.~\ref{fig:faithfulness}.}\label{fig:ed2}
 \end{figure}
 
 \clearpage
@@ -34,42 +35,42 @@
 \begin{table}[p]
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{[Legend to follow (step F).]}\label{tab:ed1}
+\caption{\textbf{Scores of the neuroscience analyses.} Rows rank Jonas and Kording's eight microprocessor analyses by decreasing F (faithfulness) at the shared state against the exact intervention reference. Memory cells replace neurons. F averages record scores within games, then across games. It ranges from 0 (no agreement with the true causal map) to 1 (exact); negative correlations count as 0. The 95\% confidence interval (CI) is the percentile interval from 2,000 resamples of the scored games. Games counts defined F scores among the 44 scored games. S (sufficiency) and M (minimality) average defined scores across games; S below 0 counts as 0. Group follows tradition, not program re-runs: causal and intervention methods (causal), gradient and correlation methods (gradient), or neither. Plausibility is fixed per tradition. Dashes indicate undefined scores (Methods). Whole-state recording names all 128 memory cells: F and S are 1 by construction, and M is 0.075. Local field potentials and dimension reduction substitute their own scores for F without comparing true causes, and lack S and M. M counts links between cells for connectomics and Granger causality, and cell pairs for spike-word correlations.}\label{tab:ed1}
 \input{extended_data/ed_table1_body}
 \end{table}
 
 \begin{table}[p]
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{[Legend to follow (step F).]}\label{tab:ed2}
+\caption{\textbf{Scores of the attribution methods.} Rows rank the 12 methods by decreasing F (faithfulness) at the shared state against the exact intervention reference. F averages record scores within games, then across games. It ranges from 0 (no agreement with the true causal map) to 1 (exact); negative correlations count as 0. The 95\% confidence interval (CI) is the percentile interval from 2,000 resamples of the scored games. Games counts defined F scores among the 44 scored games. S (sufficiency) and M (minimality) average defined scores across games; S below 0 counts as 0. All averages two records per game; Value and Position average the value and position outputs separately. Gradient methods read the position output through the smooth position read-out (Methods). Group follows tradition, not program re-runs. Occlusion, extremal perturbation and the on-distribution counterfactual are causal and intervention methods (causal); KernelSHAP, LIME and RISE are gradient and correlation methods (gradient). Neither denotes other methods. Plausibility is fixed per tradition. Dashes indicate undefined scores (Methods).}\label{tab:ed2}
 \input{extended_data/ed_table2_body}
 \end{table}
 
 \begin{table}[p]
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{[Legend to follow (step F).]}\label{tab:ed3}
+\caption{\textbf{Scores of the mechanistic methods.} Rows rank the 10 methods by decreasing F (faithfulness) at the shared state against the exact intervention reference. F averages record scores within games, then across games. It ranges from 0 (no agreement with the true causal map) to 1 (exact); negative correlations count as 0. The 95\% confidence interval (CI) is the percentile interval from 2,000 resamples of the scored games. Games counts defined F scores among the 44 scored games. S (sufficiency) and M (minimality) average defined scores across games; S below 0 counts as 0. Group follows tradition, not program re-runs: causal and intervention methods (causal), gradient and correlation methods (gradient), or neither. Plausibility is fixed per tradition. Dashes indicate undefined scores (Methods). Activation patching scores 1.000 on its two records per game, including the position output, because copying a value between runs is the reference's own operation. Linear probing has defined F in 26 of the 44 games. The logit and tuned lens, path patching and linear probing have no S. M counts links rather than causes for automated circuit discovery and path patching.}\label{tab:ed3}
 \input{extended_data/ed_table3_body}
 \end{table}
 
 \begin{table}[p]
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{[Legend to follow (step F).]}\label{tab:ed4}
+\caption{\textbf{Robustness of the group difference in faithfulness.} Methods counts causal and intervention methods and gradient and correlation methods. Causal and Gradient are their respective means; Difference subtracts Gradient from Causal. The five rules are as follows. (1) All outputs, equal method weights (main comparison). (2) All outputs, averaging methods within games, then weighting games equally. (3) All outputs, excluding six methods matching the exact intervention reference's operation: activation patching, causal scrubbing, interchange interventions with alignment search, the logit and tuned lens, single-unit lesions and whole-state recording. (4) Value outputs only. (5) Position outputs only. The 95\% confidence interval (CI) is the percentile interval of the difference from 2,000 resamples of the scored games. The main text reports intervals from 20,000 resamples for rule 1 (0.297 to 0.351) and rule 5 (0.293 to 0.383).}\label{tab:ed4}
 \input{extended_data/ed_table4_body}
 \end{table}
 
 \begin{table}[p]
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{[Legend to follow (step F).]}\label{tab:ed5}
+\caption{\textbf{Alternative assignments of plausibility.} Rows report Spearman rank correlations (agreement between rankings) of faithfulness and plausibility across methods, using original values and 12 alternatives. Additive shifts by method alternate in sign and depend on method order; their magnitudes are at most 0.05, 0.10 or 0.20. Values stay between 0 and 1. No random numbers are used. Compression moves each value towards the mean of all values by a fraction of 0.10 or 0.20, preserving ranks and their correlation. ``Without one tradition'' excludes its methods and recalculates the correlation; Methods counts those remaining. ``Convincing, not faithful'' counts methods with plausibility of at least 0.7 and faithfulness of at most 0.4. Two further assignments in the analysis record duplicate the additive shifts at 0.10 and 0.20 and are omitted.}\label{tab:ed5}
 \input{extended_data/ed_table5_body}
 \end{table}
 
 \begin{table}[p]
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\caption{[Legend to follow (step F).]}\label{tab:ed6}
+\caption{\textbf{Games, external labels and scoring criteria.} Rows cover 51 of the 64 games with external labels. ``Labels'' counts AtariARI and OCAtari labels; memory cells can carry both. ``Labelled cells'' counts labelled cells (All), those changing the screen (Pass; Methods) and those moving objects (Move). ``Causes $>$ 0.5'' counts candidate causes changing the position output by more than 0.5 at the shared state, out of all candidates. Scoring requires at least 4 such causes and at least one labelled cell moving an object. Exclusions specify too few causes, no moving object, or both. Across the 44 scored games, label files contain 1,018 labels on 625 memory cells; 407 pass the check and 288 move an object. The other 13 games lack external labels: Amidar, Defender, Elevator Action, Gravitar, Journey Escape, Robot Tank, Solaris, Surround, Tutankham, Up'n Down, Video Chess, Wizard of Wor and Zaxxon.}\label{tab:ed6}
 \input{extended_data/ed_table6_body}
 \end{table}
 
