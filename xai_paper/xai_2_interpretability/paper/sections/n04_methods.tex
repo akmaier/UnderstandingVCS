@@ -6,13 +6,15 @@
 % build_pong_causes, used by all runners), the value-output cell (phaseB_attribution/saliency.jl
 % pick_content_idx), Paper 1 for conformance. Labels sec:methods, sec:substrate, sec:oracle,
 % eq:doy, prop:zero kept for the Supplementary Information.
-% To do in step G: the Supplementary Information must contain the full proof of prop:zero.
+% The proof of prop:zero is given in full here (decided 2026-12-14; no Supplementary section).
 % Precisions from the code, 2026-12-14 (Claude Code): the joystick intervention uses RIGHT
 % (oracle_intervene.jl); gradient x input and the on-distribution counterfactual choose their own
 % value cell (gradxinput.jl select_content_cell: differs in 31/44 games; counterfactual.jl
 % pick_cf_content_idx: 15/44), all other attribution methods share saliency.jl's cell; the
 % position output counts every changed pixel and is the same for all methods.
-% Hand edits by Siqi Chen, 2026-12-14: "excludes" -> "does not cover"; "On this machine," before n(u).
+% Hand edits by Siqi Chen, 2026-12-14: "excludes" -> "does not cover"; "On this machine," before n(u);
+% the two-case proof sketch and the pointer to a Supplementary proof replaced by the full proof
+% (drafted by Claude Code, approved by Siqi Chen).
 \section{Methods}\label{sec:methods}
 
 \subsection{Emulator and games}\label{sec:substrate}
@@ -117,9 +119,13 @@ the game score are not scored.
 Let $u$ be a cause and $n(u)=\lfloor g(u)\rfloor$, the floor of a continuous, piecewise linear function $g$ that is strictly monotone on each piece. The floor is the greatest integer not exceeding its argument. Let $y=h(n(u))$, where $h$ is a fixed rendering function. Then the derivative of $y$ with respect to $u$ is zero wherever it exists.
 \end{proposition}
 
-Outside the measure-zero set where $g(u)$ is an integer, $n(u)$ is locally constant; on that
-set, discontinuity of $y$ precludes differentiation, while continuity implies local
-constancy. The full proof is given in the Supplementary Information.
+\begin{proof}
+Because $g$ is strictly monotone on each piece, each piece meets each integer at most once, so the
+set where $g(u)$ is an integer is countable and has measure zero. Outside this set, $n(u)$, and
+hence $y$, is locally constant, so the derivative is zero. At a point of the set, $y$ takes at most
+two values nearby: if it is discontinuous there, it has no derivative; if it is continuous, it is
+locally constant and its derivative is zero.
+\end{proof}
 
 On this machine, $n(u)$ counts colour clocks (pixel times) between a write to a strobe
 register (a trigger) and the position counter reset. The reset places a sprite, missile or
