@@ -165,7 +165,8 @@ truth and every gradient-based method is scored as a method under test. This pos
 is where the sharpest separations in our results appear. Where the two overlap we report their
 correlation and flag, rather than hide, the points at which they disagree.
 
-\fi
+% Disabled 2026-12-14 (step E2): the old "Tiered ground truth" and triad subsections are
+% replaced by n04_methods.tex (sec:triad, sec:tiers, sec:plausibility).
 \subsection{Tiered ground truth and how we obtain it}\label{sec:tiers}
 
 The ground truth comes in three tiers. The tiers are not just bookkeeping; they support the
@@ -304,10 +305,11 @@ plausibility but low faithfulness: explanations that convince but are wrong. F i
 the wiring; S and M must be satisfied by the \emph{computation}. Separating them lets us
 measure, later, what faithfulness alone leaves out.
 
+\fi
 \subsection{Methods under test, games, and aggregation}\label{sec:scoring}
 
 We apply three traditions to the machine and score each by the triad of
-Eq.~\eqref{eq:triad}. The neuroscience analyses (Phase~A) run connectomics and data-flow
+\Sectionname\ref{sec:triad}. The neuroscience analyses (Phase~A) run connectomics and data-flow
 recovery, single-unit lesions, tuning curves, pairwise and global correlation structure,
 pooled-activity spectra, Granger causality, dimensionality reduction, and whole-state
 recording, scoring each against the known mechanism to quantify Kording's lesson at the

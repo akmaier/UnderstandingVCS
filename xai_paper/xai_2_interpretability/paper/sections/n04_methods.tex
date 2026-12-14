@@ -138,6 +138,103 @@ ball. Methods relying on the gradient of the exact program inherit this failure 
 index and event outputs. The proposition does not cover the straight-through estimator and
 smooth position read-out \cite{maier2025vcs,jaderberg2015spatial}.
 
-% TRANSITIONAL (NMI restructure): the old Methods subsections not yet rewritten (labels,
-% scores, methods under test and aggregation) follow; 03_methods.tex stays for comparison.
+% E2, rewritten 2026-12-14: "Faithfulness, sufficiency and minimality", "External variable labels",
+% "Plausibility" -- text by ChatGPT from a fact sheet (one round), as received; the only change on
+% insertion is 10% -> 10\%. Corrections from the code follow in the next commit.
+
+\subsection{Faithfulness, sufficiency and minimality}\label{sec:triad}
+
+Faithfulness asks whether the method under test names the true causes. We score it from 0 to 1
+against the true causal map from the exact intervention reference.
+
+Attributions are scores assigned to candidate causes. For all 12 attribution methods, attribution
+patching and activation patching, we use the Pearson correlation (linear association) across
+candidate causes. It compares each attribution with the size of the true effect. For wiring
+diagrams, we use the F1 score against the true data-flow links. It is the harmonic mean of the
+fractions of recovered links that are true and true links that are recovered. This applies to
+connectomics, Granger causality, automated circuit discovery and path patching. For rankings of
+cells, cell pairs or features, we use Spearman correlation (agreement between ranks) with true
+causal importance. This applies to single-unit lesions, tuning curves, spike-word correlations,
+dictionaries and the sparse autoencoder.
+
+Other methods have their own measures. For causal scrubbing, we use the share of performance
+preserved by the true hypothesis. For interchange interventions with alignment search, we use the
+accuracy of predictions when internal values are exchanged between runs. For the logit and tuned
+lens, we use the share of output read-out weight assigned to cells that are true causes. For
+linear probing, a simple classifier reads internal activity. We correlate its selectivity for a
+cell with whether the exact intervention reference identifies that cell as used. Whole-state
+recording contains all causal cells and therefore scores 1.0. Two analyses lack comparisons with
+true causes in their records, so we use their own scores. For local field potentials, this is the
+share of variance not explained by the machine's clock. For dimension reduction, it is the share
+of factors matched to known variables.
+
+Correlations below 0 count as 0. A map that is negatively correlated with the true effects is no
+more faithful than one without signal. We average faithfulness over each method's records, with
+one or two per game. Attribution methods have a value output and a position output per game.
+Games contribute equally because they have equal record counts.
+
+Sufficiency asks whether an explanation predicts the effects of interventions that were not used
+to build it. After a fixed rotation of the candidate list, we assign alternating candidate causes
+to two halves. For most attribution methods and both patching methods, we fit a straight line
+relating attribution to true effect on the first half. Sufficiency is the share of interventions
+in the second half whose predicted effects fall within a tolerance of their true effects. The
+tolerance is the larger of 0.5 and 10\% of the spread of true effects in that half.
+
+Other methods use different held-out tests. Single-unit lesions, tuning curves and the sparse
+autoencoder use the correlation between the method's claim and the true effect of a held-out
+intervention. Causal scrubbing and automated circuit discovery use the share of held-out
+read-outs reproduced by the circuit alone when everything outside it is resampled. Local field
+potentials, dimension reduction, linear probing, the logit and tuned lens, and path patching have
+no sufficiency score. Values below 0 count as 0 in the averages.
+
+Minimality asks whether an explanation names no more causes than needed. For attributions, a
+cause is named if its attribution exceeds one millionth of the method's largest attribution.
+Minimality divides the number of candidate causes whose intervention changes the output by the
+number of causes named. We cap this ratio at 1. For wiring diagrams, we instead count true links
+and named links. Minimality is undefined when the method names nothing. Naming too few causes is
+not penalised by minimality; faithfulness and sufficiency capture this error. Whole-state
+recording names all 128 memory cells and scores 0.075.
+
+We call an explanation correct if all three scores are at least 0.5. The ranking in Results
+reports continuous scores, not this binary classification. The Supplementary Information gives
+the tests for each method.
+
+\subsection{External variable labels}\label{sec:tiers}
+
+We import external labels from two existing annotation sets for Atari games.
+AtariARI~\cite{anand2019unsupervised} labels memory cells in 22 games using commented program
+listings. Its values are raw memory contents rather than screen positions.
+OCAtari~\cite{delfosse2023ocatari} covers more than 40 games and converts memory values to screen
+positions in its memory mode. For the 44 scored games, the files contain 1,018 labels: 235 from
+AtariARI and 783 from OCAtari. These cover 625 distinct memory cells. Neither we nor the methods
+discover these labels.
+
+We check each label at the intervention frame of the shared state: frame 90, or frame 120 for
+Pong and Breakout. We change the cell by plus or minus 4 and 8 and compare the screen with the
+unchanged run 1 to 4 frames later. A label passes if the screen changes. Of the 625 labelled
+cells, 407 pass: 288 move an object and 119 produce other screen changes, such as changes to
+score digits. The other 218 cause no visible change at this state. The check does not establish
+whether the named object moves. For cells that move an object, we record the direction of motion
+and the offset between memory value and screen position.
+
+All labelled cells define the candidate memory cells, including those that fail the check. We use
+labels to name cells identified by explanations. Labels also supply variable names for
+interchange interventions with alignment search and linear probes, or targets for matching sparse
+autoencoder features. Confirming a supplied variable does not constitute discovering it.
+
+\subsection{Plausibility}\label{sec:plausibility}
+
+We assign plausibility per method tradition, reflecting how picture-like outputs are and how
+often they are treated as finished explanations. Scores are: gradient-based attribution 0.9,
+linear probing 0.85, correlational analyses 0.8, dimension reduction 0.75, intervention methods
+0.55, causal methods 0.5, whole-state recording 0.3. Fixed on 23 June 2026 with the first
+ranking, these values predate the 44-game scores and remain unchanged. It is not a measurement
+and involves no human participants. Across the 30 methods, Spearman correlation between
+faithfulness and plausibility is minus 0.50. It remains negative (minus 0.82 to minus 0.10) under
+14 alternatives: three random additive changes, two rank-preserving rescalings, two with
+perturbed ranks and seven omitting one tradition each. See Supplementary Information for the
+rubric and analysis.
+
+% TRANSITIONAL (NMI restructure): the old Methods subsection not yet rewritten (methods under
+% test and aggregation, step E3) follows; 03_methods.tex stays for comparison.
 \input{sections/03_methods}
