@@ -7,6 +7,11 @@
 % pick_content_idx), Paper 1 for conformance. Labels sec:methods, sec:substrate, sec:oracle,
 % eq:doy, prop:zero kept for the Supplementary Information.
 % To do in step G: the Supplementary Information must contain the full proof of prop:zero.
+% Precisions from the code, 2026-12-14 (Claude Code): the joystick intervention uses RIGHT
+% (oracle_intervene.jl); gradient x input and the on-distribution counterfactual choose their own
+% value cell (gradxinput.jl select_content_cell: differs in 31/44 games; counterfactual.jl
+% pick_cf_content_idx: 15/44), all other attribution methods share saliency.jl's cell; the
+% position output counts every changed pixel and is the same for all methods.
 \section{Methods}\label{sec:methods}
 
 \subsection{Emulator and games}\label{sec:substrate}
@@ -66,8 +71,8 @@ memory cell with an external label receives two separate interventions. One adds
 current value modulo 256, retaining the remainder after division by 256. The other sets the
 cell to 0. We also set the background colour register, which controls the background colour
 of the screen, to white. A further intervention replaces the joystick action at the
-intervention frame. All methods in all three traditions use the same set of candidate
-causes.
+intervention frame with the action RIGHT. All methods in all three traditions use the same
+set of candidate causes.
 
 An intervention can assign a value that the game program never writes during normal
 operation. The exact machine still determines the effect of this assignment. The reference
@@ -81,15 +86,21 @@ these methods against the same reference as all other methods.
 \subsection{Output types}\label{sec:outputs}
 
 A value output is the value of an externally labelled memory cell at frame 105. For each
-game, we select the candidate cell whose value changes most under the interventions.
-Examples are cell 54 in Pong, cell 39 in Q*bert and cell 30 in Breakout.
+game, we select the candidate cell whose value changes most under any single intervention,
+for example cell 54 in Pong, cell 39 in Q*bert and cell 30 in Breakout. Ten of the 12
+attribution methods use this cell. Gradient times input multiplies each gradient by the
+input value, so its attribution vanishes for a cell that holds 0. It therefore uses a
+labelled cell with a non-zero value whose change persists to frame 105, preferring a score
+cell; this cell differs in 31 of the 44 games. The on-distribution counterfactual needs a
+real alternative value. It uses a cell whose value also varies across other frames of the
+same game; this cell differs in 15 of the 44 games.
 
-Position outputs measure changes in the on-screen positions of moving objects. At frame 105,
-we count all screen pixels that differ from the frame without intervention. This count can
-change when an intervention moves, adds or removes an object. Gradient methods read the
-position output through one pixel of a moving object. In the 44-game ranking, they use the
-smooth position read-out, a differentiable surrogate described in the subsection entitled
-``Smooth position read-out and whole-program gradient''.
+A position output is the number of screen pixels at frame 105 that differ from the frame
+without intervention. It changes when an intervention moves, adds or removes an object, or
+repaints part of the screen in another way. All methods use the same position output.
+Gradient methods read the position output through one pixel of a moving object. In the
+44-game ranking, they use the smooth position read-out, a differentiable surrogate described
+in the subsection entitled ``Smooth position read-out and whole-program gradient''.
 
 We score the 12 attribution methods, which assign importance to candidate causes, on both
 output types. We also score activation patching, which copies internal values between runs,
