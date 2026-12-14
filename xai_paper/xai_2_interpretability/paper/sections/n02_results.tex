@@ -78,6 +78,9 @@ random joystick inputs and followed by a 15-frame analysis window.
 % cited for them (supplement S7 has none), so "from published evidence before computing any
 % faithfulness scores" -> "with a stated rationale, before the 44-game scores were computed".
 % Fig. 2 was relabelled the same day (figures/fig2_faithfulness_vs_plausibility.py).
+% Hand edits approved by Siqi Chen (step F, 2026-12-14): 14 -> 12 alternative plausibility
+% assignments (two schemes in plausibility_sensitivity.py repeat the additive shifts); citations of
+% Extended Data Figs. 1-2 and Table 5.
 \subsection{Causal methods are faithful, gradient methods often are not}\label{sec:faithful}
 
 Across the 44 games, causal and intervention methods have higher average faithfulness than
@@ -95,7 +98,7 @@ intervention reference lowers the causal and intervention group's average to 0.5
 difference falls to 0.122, but its confidence interval (0.082 to 0.159) still does not
 include zero.
 
-The difference between the groups depends on the type of output. On value outputs, causal
+The difference between the groups depends on the type of output (Extended Data Fig. 1). On value outputs, causal
 and intervention methods average 0.637, and gradient and correlation methods average 0.642.
 The difference of minus 0.005 has a 95\% confidence interval of minus 0.056 to 0.050, which
 includes zero. Here, saliency, which uses gradients to identify influential inputs, can
@@ -112,8 +115,7 @@ The clearest contrast is between activation patching (1.000) and saliency (0.092
 positions, although saliency has higher plausibility (0.9 against 0.5).
 
 We can also score the neuroscience analyses that Jonas and Kording applied to a
-microprocessor \cite{jonas2017could}. Across eight analyses, faithfulness ranges from 0.157
-to 1.000 and averages 0.46. The single-unit lesion, which disables individual units to test
+microprocessor \cite{jonas2017could}. Across eight analyses, faithfulness ranges from 0.157 to 1.000 and averages 0.46 (Extended Data Fig. 2). The single-unit lesion, which disables individual units to test
 their effects, is itself a causal intervention and scores 0.964. Connectomics, which maps
 links between units, reports 60 links, of which 46 are real. It finds only 46 of the 409
 true links, with a faithfulness of 0.21. These scores quantify the difficulties identified
@@ -128,9 +130,7 @@ Methods whose explanations look convincing are not necessarily faithful
 tradition's explanations are taken to be, not a measure from human participants (Methods).
 We fixed one value per tradition, with a stated rationale, before the 44-game scores were
 computed. Across the 30 methods, faithfulness and plausibility are negatively correlated in
-rank (Spearman correlation minus 0.50). This relationship remains negative under 14
-alternative plausibility assignments, with correlations ranging from minus 0.82 to minus
-0.10. Twelve of the 30 methods are convincing but not faithful, with plausibility of at
+rank (Spearman correlation minus 0.50). This relationship remains negative under 12 alternative plausibility assignments, with correlations ranging from minus 0.82 to minus 0.10 (Extended Data Table 5). Twelve of the 30 methods are convincing but not faithful, with plausibility of at
 least 0.7 and faithfulness of at most 0.4. Linear probing, which reads information using a
 simple linear model, has a plausibility of 0.85 but a faithfulness of 0.211. Expected
 gradients, which average gradient-based attributions over reference inputs, score 0.9 and

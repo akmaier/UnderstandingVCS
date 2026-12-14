@@ -19,6 +19,9 @@
 % (drafted by Claude Code, approved by Siqi Chen).
 \section{Methods}\label{sec:methods}
 
+% Hand edits approved by Siqi Chen (step F, 2026-12-14): 51 labelled games, not 54 (three label
+% files are empty: Amidar, Robot Tank, Up'n Down), seven held out, not ten; citation of Extended Data
+% Table 6. In Plausibility: 12 alternatives, fixed shifts (not random), Extended Data Table 5.
 \subsection{Emulator and games}\label{sec:substrate}
 
 The Atari 2600 Video Computer System dates from 1977. Its processor is a MOS 6507, a
@@ -47,10 +50,9 @@ the 44 scored games, memory and screen match xitari on every frame from start-up
 105. We run each scored state twice from start-up and check for identity before using any
 effect.
 
-Of the 64 games, 54 have external labels for some memory cells. We require a verified moving
+Of the 64 games, 51 have external labels for some memory cells. We require a verified moving
 object and at least 4 candidate causes (specified interventions) that change the position
-output by more than 0.5. Ten labelled games fail either condition, leaving 44 scored games
-(see Supplementary Information). Cartridge programs (ROMs) are third-party software and are
+output by more than 0.5. Seven labelled games fail either condition, leaving 44 scored games (Extended Data Table 6). Cartridge programs (ROMs) are third-party software and are
 not redistributed. Their identities are fixed by SHA-256 hashes, listed for all 64 games in
 a Supplementary Table. For 53 of the 64 games, including all six running examples, the files
 are identical to those installed by the AutoROM tool (version 0.6.1). For the other 11
@@ -258,9 +260,7 @@ sparse autoencoder), 0.75. Intervention methods score 0.55; causal methods, 0.5;
 recording, 0.3. Fixed on 23 June 2026 with the first ranking, the values predate the 44-game
 scores and remain unchanged. Plausibility is not a measurement and involves no human
 participants. Across the 30 methods, Spearman correlation between faithfulness and plausibility
-is minus 0.50. It remains negative (minus 0.82 to minus 0.10) under 14 alternatives. These are
-three random additive changes, two rank-preserving rescalings, two with perturbed ranks and seven
-omitting one tradition each. See Supplementary Information for the rubric and analysis.
+is minus 0.50. It remains negative (minus 0.82 to minus 0.10) under 12 alternatives (Extended Data Table 5). These are three fixed additive shifts, two compressions towards the mean and seven omitting one tradition each. The Supplementary Information gives the rubric.
 
 % E3, written 2026-12-14: "Methods under test and aggregation", "Smooth position read-out and
 % whole-program gradient", "Statistics", "Use of large language models" -- text by ChatGPT from a
