@@ -27,6 +27,8 @@
 % Step G3 (2026-12-14), item M5 (ChatGPT, as received): attribution patching is in the 0.9 tradition.
 % Step G4 (2026-12-14): citations of Supplementary Notes 4, 5, 6, 8, 10 and Supplementary Tables 1 to 4
 % and 6 to 9 added, replacing "the Supplementary Information" (approved by Siqi Chen).
+% Step H (2026-12-14): xitari cited as an in-text URL, not a reference (NMI: code is cited only with a
+% DOI; web URLs go in the text). Approved by Siqi Chen.
 \section{Methods}\label{sec:methods}
 
 % Hand edits approved by Siqi Chen (step F, 2026-12-14): 51 labelled games, not 54 (three label
@@ -42,7 +44,7 @@ input ports. The program is stored on the cartridge.
 Previously, we built independent software copies in Julia and JAX \cite{maier2025vcs}. Both
 were tested after standard start-up of the Arcade Learning Environment
 \cite{bellemare2013arcade}. With a fixed joystick sequence, both matched the reference
-emulator xitari \cite{xitari} exactly across 64 games. Memory was checked over 30 frames and
+emulator xitari (\url{https://github.com/google-deepmind/xitari}) exactly across 64 games. Memory was checked over 30 frames and
 the screen over 60 frames \cite{maier2025vcs}.
 
 All scored runs use the Julia copy on ordinary processors (CPUs). Zygote computes gradients
