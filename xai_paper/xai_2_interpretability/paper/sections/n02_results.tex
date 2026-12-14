@@ -73,6 +73,10 @@ random joystick inputs and followed by a 15-frame analysis window.
 % -0.82 to -0.10, 12 methods in the box); phaseB_attribution/out/saliency_qbert_content.json
 % (0.999); 04_results_A.tex (connectomics 46/60, 46/409); 06_results_C.tex (deviation 0.0).
 % Extended Data Tables 1-4 are named in plain text until they exist (step F).
+% Correction 2026-12-14 (paragraph 4): the plausibility values were fixed on 2026-06-23 with the
+% first ranking and never changed (git history of compare/leaderboard.py); no published sources are
+% cited for them (supplement S7 has none), so "from published evidence before computing any
+% faithfulness scores" -> "with a stated rationale, before the 44-game scores were computed".
 % Fig. 2 was relabelled the same day (figures/fig2_faithfulness_vs_plausibility.py).
 \subsection{Causal methods are faithful, gradient methods often are not}\label{sec:faithful}
 
@@ -122,16 +126,16 @@ own operation.
 Methods whose explanations look convincing are not necessarily faithful
 (Fig.~\ref{fig:faithfulness}). Plausibility is a fixed rubric for how convincing a
 tradition's explanations are taken to be, not a measure from human participants (Methods).
-We set the rubric from published evidence before computing any faithfulness scores. Across
-the 30 methods, faithfulness and plausibility are negatively correlated in rank (Spearman
-correlation minus 0.50). This relationship remains negative under 14 alternative
-plausibility assignments, with correlations ranging from minus 0.82 to minus 0.10. Twelve of
-the 30 methods are convincing but not faithful, with plausibility of at least 0.7 and
-faithfulness of at most 0.4. Linear probing, which reads information using a simple linear
-model, has a plausibility of 0.85 but a faithfulness of 0.211. Expected gradients, which
-average gradient-based attributions over reference inputs, score 0.9 and 0.186,
-respectively. Tuning curves, which relate a unit's activity to a variable, score 0.8 and
-0.207, respectively.
+We fixed one value per tradition, with a stated rationale, before the 44-game scores were
+computed. Across the 30 methods, faithfulness and plausibility are negatively correlated in
+rank (Spearman correlation minus 0.50). This relationship remains negative under 14
+alternative plausibility assignments, with correlations ranging from minus 0.82 to minus
+0.10. Twelve of the 30 methods are convincing but not faithful, with plausibility of at
+least 0.7 and faithfulness of at most 0.4. Linear probing, which reads information using a
+simple linear model, has a plausibility of 0.85 but a faithfulness of 0.211. Expected
+gradients, which average gradient-based attributions over reference inputs, score 0.9 and
+0.186, respectively. Tuning curves, which relate a unit's activity to a variable, score 0.8
+and 0.207, respectively.
 
 \begin{figure}[t]
 \centering
@@ -220,6 +224,10 @@ on. No method does.}\label{fig:sampler}
 % scored games (recomputed); linear_probing_<game>.json (six games: accuracy 0.951, 14 unused,
 % 2 decodable; Pong cell 50: 0.822 vs control 0.389; 44 games: 17 decodable but unused).
 % Fig. 4 (file fig6_...) was relabelled and its row alignment fixed the same day.
+% Correction 2026-12-14 (paragraph 5, again): the label check (t3/verify_labels.jl) passes a cell
+% when changing it by +-4 or +-8 changes the screen within 1-4 frames; 407 of 625 pass, 288 of them
+% by moving an object (moves_object), 119 by other repaints (e.g. score digits). It does not test
+% that the NAMED object moves.
 % Correction 2026-12-12 (paragraph 5): the label check is passed by 407 of 625 labelled cells in
 % the 44 scored games (tools/xai_study/t3/out/verified_<game>.json: 218 unverified_inert, e.g.
 % Pong cells 50 and 51), so "each label is verified" was wrong.
@@ -267,15 +275,16 @@ changing that cell leaves the output unchanged. Across the 44 games, 17 cells ar
 but unused. The ability to read a game concept does not establish that the program uses it.
 
 Every meaning label in the study comes from two existing annotation sets for Atari games
-\cite{anand2019unsupervised,delfosse2023ocatari}. We check each label by setting its memory
-cell and seeing whether the named object moves on screen; 407 of the 625 labelled memory
-cells in the 44 games pass this check (Methods). No label is discovered by a method under
-test. The gap cannot be explained simply by saying that the methods need further tuning.
-Wiring can be exactly right yet fail to reproduce behaviour, while features and probes
-identify variables the program does not use. The gap remains even when the table of causal
-effects is already exact. None of the methods recovered the program's meaning, algorithm,
-variables or design from scratch. We measure the distance between causal structure and
-meaning. We do not claim that no method could ever close it.
+\cite{anand2019unsupervised,delfosse2023ocatari}. We check each label by changing its memory
+cell slightly and testing whether the screen changes within four frames; 407 of the 625
+labelled memory cells in the 44 games pass, 288 of them by moving an object (Methods). No
+label is discovered by a method under test. The gap cannot be explained simply by saying
+that the methods need further tuning. Wiring can be exactly right yet fail to reproduce
+behaviour, while features and probes identify variables the program does not use. The gap
+remains even when the table of causal effects is already exact. None of the methods
+recovered the program's meaning, algorithm, variables or design from scratch. We measure the
+distance between causal structure and meaning. We do not claim that no method could ever
+close it.
 
 \begin{figure}[t]
 \centering
