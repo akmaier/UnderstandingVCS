@@ -1,8 +1,120 @@
-% n04_methods.tex — Methods (NMI Article format: short bold headings).
-% Target: ~3,300 words, including the statement on the use of large language models that
-% NMI requires in the Methods.
-%
-% TRANSITIONAL (NMI restructure): until this file is rewritten it pulls in the old Methods,
-% which brings its own \section heading. 03_methods.tex stays unchanged for comparison and is
-% deleted only after the final read-through.
+% n04_methods.tex — Methods (NMI Article format: short headings).
+% E1, rewritten 2026-12-14: "Emulator and games", "Exact intervention reference", "Output types",
+% "Zero gradient of a position read" — text by ChatGPT from a fact sheet (one round), checked by
+% Claude Code. 1,059 words (texcount). Facts from the code: the shared state and output definitions
+% (tools/xai_study/common/shared_testbed_impl.jl), the cause set (ground_truth/oracle_intervene.jl
+% build_pong_causes, used by all runners), the value-output cell (phaseB_attribution/saliency.jl
+% pick_content_idx), Paper 1 for conformance. Labels sec:methods, sec:substrate, sec:oracle,
+% eq:doy, prop:zero kept for the Supplementary Information.
+% To do in step G: the Supplementary Information must contain the full proof of prop:zero.
+\section{Methods}\label{sec:methods}
+
+\subsection{Emulator and games}\label{sec:substrate}
+
+The Atari 2600 Video Computer System dates from 1977. Its processor is a MOS 6507, a
+reduced-pin version of the 6502. A graphics chip draws the picture line by line as the
+electron beam moves. A memory and timer chip holds the 128 bytes of memory, a timer and the
+input ports. The program is stored on the cartridge.
+
+Previously, we built independent software copies in Julia and JAX \cite{maier2025vcs}. Both
+were tested after standard start-up of the Arcade Learning Environment
+\cite{bellemare2013arcade}. With a fixed joystick sequence, both matched the reference
+emulator xitari \cite{xitari} exactly across 64 games. Memory was checked over 30 frames and
+the screen over 60 frames \cite{maier2025vcs}.
+
+All scored runs use the Julia copy on ordinary processors (CPUs). Zygote computes gradients
+by reverse-mode automatic differentiation, which propagates derivatives backwards through
+the program. We use a straight-through estimator \cite{bengio2013estimating}. Its forward
+pass returns the exact machine values, and its backward pass supplies a surrogate gradient,
+an alternative to the exact derivative \cite{maier2025vcs}.
+
+Each game uses its Arcade Learning Environment settings and required start-up actions, as in
+the tests. We play 90 frames with random joystick actions (seed 0) drawn from the 18
+possible actions. All methods use the state reached at frame 90. We intervene at that frame,
+run the machine for a 15-frame window with the same recorded actions, and read the outputs
+at frame 105. Frame 105 exceeds the validation window, so we checked these runs. For each of
+the 44 scored games, memory and screen match xitari on every frame from start-up to frame
+105. We run each scored state twice from start-up and check for identity before using any
+effect.
+
+Of the 64 games, 54 have external labels for some memory cells. We require a verified moving
+object and at least 4 candidate causes (specified interventions) that change the position
+output by more than 0.5. Ten labelled games fail either condition, leaving 44 scored games
+(see Supplementary Information). Cartridge programs (ROMs) are obtained through AutoROM and
+are not redistributed. A Supplementary Table lists SHA-256 hashes identifying the ROM files
+for all 64 games.
+
+\subsection{Exact intervention reference}\label{sec:oracle}
+
+The exact intervention reference measures how an output changes when we alter a candidate
+cause. A candidate cause is a selected variable of the machine together with a specified
+change to that variable. Let $y$ denote the output of interest and $u$ the variable to be
+changed. Let $v'$ denote its replacement value. We set $u$ to $v'$ at the shared state and
+re-run the exact machine to the output frame. Everything else is kept unchanged, including
+the recorded sequence of joystick actions except when the action itself is the variable
+being changed.
+
+We define the intervention effect $\Delta y(u)$ as
+\begin{equation}
+    \Delta y(u) = y\bigl(\operatorname{do}(u := v')\bigr) - y,
+    \label{eq:doy}
+\end{equation}
+where $\operatorname{do}(u := v')$ denotes the assignment of the replacement value $v'$ to $u$. The first term is the output after intervention, and the second is the output without intervention. The collection of these changes over all candidate causes is the true causal map of $y$. It describes the true causes among the tested candidates at the shared state. The map is measured by running the exact machine and requires neither a model of the world nor a smooth relation between causes and outputs.
+
+We fix the set of candidate causes for each game before running any method under test. Each
+memory cell with an external label receives two separate interventions. One adds 17 to its
+current value modulo 256, retaining the remainder after division by 256. The other sets the
+cell to 0. We also set the background colour register, which controls the background colour
+of the screen, to white. A further intervention replaces the joystick action at the
+intervention frame. All methods in all three traditions use the same set of candidate
+causes.
+
+An intervention can assign a value that the game program never writes during normal
+operation. The exact machine still determines the effect of this assignment. The reference
+measures the causal effect of the assigned value, not the probability of observing it during
+play.
+
+Gradients do not enter the exact intervention reference. Every gradient-based method,
+including one that computes the gradient of a value output, is a method under test. We score
+these methods against the same reference as all other methods.
+
+\subsection{Output types}\label{sec:outputs}
+
+A value output is the value of an externally labelled memory cell at frame 105. For each
+game, we select the candidate cell whose value changes most under the interventions.
+Examples are cell 54 in Pong, cell 39 in Q*bert and cell 30 in Breakout.
+
+Position outputs measure changes in the on-screen positions of moving objects. At frame 105,
+we count all screen pixels that differ from the frame without intervention. This count can
+change when an intervention moves, adds or removes an object. Gradient methods read the
+position output through one pixel of a moving object. In the 44-game ranking, they use the
+smooth position read-out, a differentiable surrogate described in the subsection entitled
+``Smooth position read-out and whole-program gradient''.
+
+We score the 12 attribution methods, which assign importance to candidate causes, on both
+output types. We also score activation patching, which copies internal values between runs,
+on position outputs. Neuroscience analyses and other mechanistic results produce importance
+maps, wiring diagrams or tables of effects. We score these against the causal roles and data
+flow given by the reference at the same state. Game events, such as a collision flag, and
+the game score are not scored.
+
+\subsection{Zero gradient of a position read}
+
+\begin{proposition}
+\label{prop:zero}
+Let $u$ be a cause and $n(u)=\lfloor g(u)\rfloor$, the floor of a continuous, piecewise linear function $g$ that is strictly monotone on each piece. The floor is the greatest integer not exceeding its argument. Let $y=h(n(u))$, where $h$ is a fixed rendering function. Then the derivative of $y$ with respect to $u$ is zero wherever it exists.
+\end{proposition}
+
+Outside the measure-zero set where $g(u)$ is an integer, $n(u)$ is locally constant; on that
+set, discontinuity of $y$ precludes differentiation, while continuity implies local
+constancy. The full proof is given in the Supplementary Information.
+
+$n(u)$ counts colour clocks (pixel times) between a write to a strobe register (a trigger)
+and the position counter reset. The reset places a sprite, missile or ball. Methods relying
+on the gradient of the exact program inherit this failure on position, index and event
+outputs. The proposition excludes the straight-through estimator and smooth position
+read-out \cite{maier2025vcs,jaderberg2015spatial}.
+
+% TRANSITIONAL (NMI restructure): the old Methods subsections not yet rewritten (labels,
+% scores, methods under test and aggregation) follow; 03_methods.tex stays for comparison.
 \input{sections/03_methods}
