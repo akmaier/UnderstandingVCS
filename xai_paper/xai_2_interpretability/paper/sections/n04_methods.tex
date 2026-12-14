@@ -262,6 +262,124 @@ is minus 0.50. It remains negative (minus 0.82 to minus 0.10) under 14 alternati
 three random additive changes, two rank-preserving rescalings, two with perturbed ranks and seven
 omitting one tradition each. See Supplementary Information for the rubric and analysis.
 
-% TRANSITIONAL (NMI restructure): the old Methods subsection not yet rewritten (methods under
-% test and aggregation, step E3) follows; 03_methods.tex stays for comparison.
-\input{sections/03_methods}
+% E3, written 2026-12-14: "Methods under test and aggregation", "Smooth position read-out and
+% whole-program gradient", "Statistics", "Use of large language models" -- text by ChatGPT from a
+% fact sheet (round 1), as received; changes on insertion only: \~ -> ~ (6), 95% -> 95\%, and ~
+% before \cite (28). Facts from the code and every record: method list and traditions
+% (compare/leaderboard.py TRADITION), not-applicable methods (na_audit records), games per method,
+% read-out (common/shared_testbed_impl.jl _st_pick_position_cause, _st_sampler_position_read),
+% six-game test (phaseB_attribution/sampler_on/run_sampler_faithfulness.jl: cells 49 and 54 in all
+% six games), whole-program gradient (NUMBERS_OF_RECORD.md), resampling (compare/position_bootstrap.py
+% 20,000; compare/uncertainty.py 2,000), LLM use (git history; Paper 1 statement as model).
+
+\subsection{Methods under test and aggregation}\label{sec:scoring}
+
+We test 30 methods from three traditions at the shared state with identical candidate causes.
+Eight analyses follow Jonas and Kording~\cite{jonas2017could}, replacing neurons with memory
+cells: connectomics, single-unit lesions, tuning curves, spike-word correlations, local field
+potentials, Granger causality, dimension reduction and whole-state recording.
+
+Twelve attribution methods assign importance to individual causes:
+saliency~\cite{simonyan2014deep}, gradient times input~\cite{shrikumar2017learning}, guided
+backpropagation~\cite{springenberg2015striving}, SmoothGrad~\cite{smilkov2017smoothgrad},
+integrated gradients~\cite{sundararajan2017axiomatic}, expected
+gradients~\cite{erion2021improving}, occlusion~\cite{zeiler2014visualizing}, extremal
+perturbation~\cite{fong2017interpretable,fong2019understanding}, RISE~\cite{petsiuk2018rise},
+LIME~\cite{ribeiro2016why}, KernelSHAP~\cite{lundberg2017unified} and an on-distribution
+counterfactual~\cite{olson2021counterfactual}.
+
+Ten mechanistic methods include activation patching~\cite{vig2020investigating,meng2022locating},
+interchange interventions with alignment search~\cite{geiger2021causal,geiger2023finding},
+attribution patching~\cite{nanda2023attribution}, path
+patching~\cite{wang2022interpretability,goldowskydill2023pathpatching}, automated circuit
+discovery~\cite{conmy2023towards}, the sparse
+autoencoder~\cite{cunningham2023sparse,bricken2023monosemanticity}, the dictionaries, causal
+scrubbing~\cite{chan2022causal}, linear probing with control
+tasks~\cite{alain2017understanding,hewitt2019designing}, and the logit and tuned
+lens~\cite{nostalgebraist2020logitlens,belrose2023eliciting}. The dictionaries decompose recorded
+memory by non-negative matrix factorization and principal component analysis. Methods use the
+15-frame window except local field potentials (256 frames, 400 for Ms. Pac-Man) and linear
+probes. Probes train through frame 600 from the shared state with the joystick idle. See
+Supplementary Information for per-method details.
+
+Six methods require absent convolutional feature maps, attention, learned channels or a learned
+policy. They are not applicable and unscored (Fig.~\ref{fig:taxonomy}). These are
+Grad-CAM~\cite{selvaraju2017gradcam}, Grad-CAM++\cite{chattopadhyay2018gradcampp}, class
+activation mapping, attention rollout~\cite{abnar2020quantifying}, policy distillation into a
+decision tree (VIPER)~\cite{bastani2018verifiable} and feature visualization with concept
+vectors.
+
+Method faithfulness averages available records. Most cover 44 scored games; connectomics, Granger
+causality and automated circuit discovery cover 38, spike-word correlations 36, and local field
+potentials and the sparse autoencoder 42.
+
+Grouping follows tradition, not whether methods re-run the program. Causal and intervention
+methods (11) comprise activation patching, interchange interventions with alignment search, path
+patching, automated circuit discovery, causal scrubbing and the logit and tuned lens. They also
+include connectomics, single-unit lesions, occlusion, extremal perturbation and the
+on-distribution counterfactual. Dimension reduction, the dictionaries, the sparse autoencoder,
+linear probing and whole-state recording belong to neither group. The remaining 14 are gradient
+and correlation methods.
+
+Group means weight methods equally. The difference is the causal and intervention mean minus the
+gradient and correlation mean. Extended Data Table 4 weights games equally, averaging methods
+within games first. Another comparison excludes the six methods matching the exact intervention
+reference, leaving six causal and intervention methods. Others restrict scoring to value outputs
+(3 against 9 methods) or position outputs (4 against 9).
+
+\subsection{Smooth position read-out and whole-program gradient}\label{sec:readout}
+
+Six ranking gradient methods differentiate a single read at frame 90, not the 15-frame program
+run. Value outputs read the labelled cell, giving gradient 1 there and 0 elsewhere. Position
+reads have zero gradient (Proposition~\ref{prop:zero}). The smooth position
+read-out~\cite{maier2025vcs,jaderberg2015spatial} shifts object pixels one column per memory cell
+unit, interpolating linearly between neighbouring pixels. Only that cell has non-zero gradient;
+exact outputs remain unchanged.
+
+Per game, we increase each coordinate-, column-, position- or direction-labelled cell by 24 and
+run the window. We reject cells changing more than eight times as many pixels overall as within
+17 rows by 33 columns around the first change. We select the cell with the largest local change
+and its first changed pixel. Gradients reach a candidate cause in 32 of 44 games. In 11 games no
+labelled cell moves a compact object, leaving zero gradients. In one, the gradient reaches a cell
+outside the candidate causes.
+
+The separate six-game test (Fig.~\ref{fig:sampler}) intervenes at frame 120 and reads 30 frames
+later, without joystick input throughout. We select whichever of cells 49 and 54 changes more
+pixels when increased by 24. We read either intervention's first changed pixel. In Breakout, Ms.
+Pac-Man and Seaquest, neither cell changes the screen; the pixel defaults to its centre.
+Faithfulness is the Pearson correlation between attribution weights and true pixel changes.
+Ranking integrated gradients use 64 steps from all-zero memory. Alternative references change
+faithfulness by up to 1.00 across games and outputs (Fig.~\ref{fig:representativeness}).
+
+Whole-program gradients cover both outputs in all 44 games for saliency and gradient times input.
+We differentiate frame 105 outputs back to frame 90 memory through 57,073 to 106,547 processor
+instructions per game. Reads from the graphics chip and the memory and timer chip are constants.
+The straight-through estimator~\cite{bengio2013estimating} approximates derivatives of discrete
+operations. We save states every 200 instructions, checking each segment's forward memory and
+registers against the exact machine. These records follow saliency scoring but are excluded from
+the ranking.
+
+\subsection{Statistics}\label{sec:statistics}
+
+All confidence intervals are 95\% percentile intervals from resampling scored games with
+replacement. Each resample recomputes method means, counting repeated games repeatedly and
+skipping missing records, then group means and their difference. Group differences for all
+outputs and position outputs use 20,000 resamples. All other intervals use 2,000, including those
+in Extended Data Table 4 and Figs.~\ref{fig:taxonomy} and~\ref{fig:representativeness}. Random
+seeds are fixed. Spearman rank correlation compares plausibility and faithfulness by their ranks
+across the 30 methods, with the sensitivity analysis described above. We report no hypothesis
+tests or P values.
+
+\subsection{Use of large language models}\label{sec:llm}
+
+Anthropic Claude models, through Claude Code, wrote and debugged most code for machine
+copies~\cite{maier2025vcs}, exact intervention reference, 30 methods, scoring, statistics and
+figures. ChatGPT (OpenAI) drafted all sections from fact sheets. Claude Code prepared these from
+code and committed records and checked the drafts against them. The authors designed the study
+and experiments, directed implementation and analyses, and checked every statement and number
+against code and committed results. Every experiment is versioned in the Git repository. These
+practices limit but do not eliminate the risk of AI-generated code departing from its
+specification.
+
+% The old Methods (sections/03_methods.tex) is no longer input; the file stays in the repository
+% for comparison (fully disabled with \iffalse).
