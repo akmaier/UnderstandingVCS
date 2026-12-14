@@ -12,6 +12,7 @@
 % value cell (gradxinput.jl select_content_cell: differs in 31/44 games; counterfactual.jl
 % pick_cf_content_idx: 15/44), all other attribution methods share saliency.jl's cell; the
 % position output counts every changed pixel and is the same for all methods.
+% Hand edits by Siqi Chen, 2026-12-14: "excludes" -> "does not cover"; "On this machine," before n(u).
 \section{Methods}\label{sec:methods}
 
 \subsection{Emulator and games}\label{sec:substrate}
@@ -120,11 +121,11 @@ Outside the measure-zero set where $g(u)$ is an integer, $n(u)$ is locally const
 set, discontinuity of $y$ precludes differentiation, while continuity implies local
 constancy. The full proof is given in the Supplementary Information.
 
-$n(u)$ counts colour clocks (pixel times) between a write to a strobe register (a trigger)
-and the position counter reset. The reset places a sprite, missile or ball. Methods relying
-on the gradient of the exact program inherit this failure on position, index and event
-outputs. The proposition excludes the straight-through estimator and smooth position
-read-out \cite{maier2025vcs,jaderberg2015spatial}.
+On this machine, $n(u)$ counts colour clocks (pixel times) between a write to a strobe
+register (a trigger) and the position counter reset. The reset places a sprite, missile or
+ball. Methods relying on the gradient of the exact program inherit this failure on position,
+index and event outputs. The proposition does not cover the straight-through estimator and
+smooth position read-out \cite{maier2025vcs,jaderberg2015spatial}.
 
 % TRANSITIONAL (NMI restructure): the old Methods subsections not yet rewritten (labels,
 % scores, methods under test and aggregation) follow; 03_methods.tex stays for comparison.
