@@ -1,0 +1,49 @@
+%% supplementary.tex: the Supplementary Information of Paper 2 as a separate PDF (NMI: one SI PDF,
+%% items named "Supplementary Note/Table N", numbered separately from the main text and Extended
+%% Data). Step G4, 2026-12-14 (Claude Code). Build: latexmk -pdf supplementary.tex.
+%% The title and author lines repeat those of main.tex; keep them in sync.
+\documentclass[sn-nature,pdflatex]{sn-jnl}
+\usepackage{graphicx}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{tabularx}%
+\usepackage{longtable}%
+\usepackage{xltabular}%
+\raggedbottom
+\AtBeginDocument{\hypersetup{hypertexnames=false}}
+\renewcommand{\tablename}{Supplementary Table}
+\renewcommand{\thetable}{\arabic{table}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Supplementary Information}\\[6pt]
+{\large Faithful attribution recovers the causal wiring, not the semantics: a ground-truth audit
+of interpretability on a differentiable microprocessor}\\[6pt]
+Andreas Maier, Siming Bayer and Patrick Krauss
+\end{center}
+
+\section*{Contents}
+\begin{tabularx}{\textwidth}{@{}l@{\quad}>{\raggedright\arraybackslash}X@{}}
+Supplementary Note~\ref{supp:note-neuro} & Neuroscience analyses \\
+Supplementary Note~\ref{supp:note-attribution} & Attribution methods \\
+Supplementary Note~\ref{supp:note-mechanistic} & Mechanistic methods \\
+Supplementary Note~\ref{supp:note-protocols} & Per-method protocols (Supplementary Tables~\ref{supp:tab:proto-neuro} to~\ref{supp:tab:proto-mech}) \\
+Supplementary Note~\ref{supp:note-records} & Records and glossary (Supplementary Table~\ref{supp:tab:glossary}) \\
+Supplementary Note~\ref{supp:note-coverage} & Games, labels and coverage \\
+Supplementary Note~\ref{supp:note-claims} & Claims and evidence (Supplementary Table~\ref{supp:tab:claims}) \\
+Supplementary Note~\ref{supp:note-provenance} & Sources of the reported numbers (Supplementary Table~\ref{supp:tab:provenance}) \\
+Supplementary Note~\ref{supp:note-notclaimed} & What this study does not claim \\
+Supplementary Note~\ref{supp:note-plausibility} & Plausibility rubric (Supplementary Table~\ref{supp:tab:plausrubric}) \\
+Supplementary Tables~\ref{supp:tab:romhashes} and~\ref{supp:tab:romsources} & Cartridge files \\
+\end{tabularx}
+
+\input{supplement/supplement}
+
+\clearpage
+\bibliography{references}
+
+\end{document}

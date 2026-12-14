@@ -1,26 +1,14 @@
-%% supplement.tex — Supplementary Information for Paper 2 (xai_2_interpretability).
-%%
-%% SCRUM note (P2-R-SUPP): this fragment is \input{} into the main paper by the SM
-%% integration write (R6 wires \input{supplement/supplement} into main.tex). It is also
-%% a self-contained \input target: the six S-files below carry all SI content the main
-%% paper promises (improvement_instructions P0#2, P0#4; P1#13, P1#14, P1#21; P3#35, P3#36).
-%%
-%% It re-uses, but does not re-derive, the §3 F/S/M definitions (S03 is authoritative)
-%% and the canonical method count "30 interpretability methods + the oracle positive
-%% control = 31 rows" (S07 is authoritative). Every reported number traces to a committed
-%% record under tools/xai_study/compare/out/ (verifiable via the §6.5 traceability table
-%% of REPRODUCIBILITY.md and re-derived by S5 below).
-%%
-%% Standalone compile (for review, before R6 wires it into main): wrap this file in the
-%% sn-jnl preamble of a scratch driver (\documentclass[sn-nature,pdflatex]{sn-jnl} +
-%% graphicx, booktabs, multirow, amsmath, longtable) and \input{supplement}; the tables
-%% render without overfull boxes and the two SI figures resolve from ../figures/.
+%% supplement.tex: body of the Supplementary Information (Paper 2, NMI rewrite, step G).
+%% Input by supplementary.tex, the separate SI document (step G4, 2026-12-14); main.tex no longer
+%% inputs it. Notes are numbered by input order (numbering of the Paper 2 plan, chosen by Siqi Chen on
+%% 2026-12-14): 1-3 results by method (old Results 04-07), 4 protocols (old S1), 5 records and
+%% glossary (old S2), 6 games, labels and coverage (old S3 text), 7 claims and evidence (old S4),
+%% 8 sources of the numbers (old S5), 9 what the study does not claim (old S6), 10 plausibility
+%% rubric (old S7 text); then the cartridge tables (old S8). Supplementary Tables are numbered in
+%% order of appearance. The old S-files are kept in this folder but no longer input.
 
-\clearpage
-\appendix
-
-%% Breakable monospaced JSON key: lets long under_scored keys wrap inside narrow table
-%% columns (breaks after _, . and /). Used by the tables of Notes 9 and 10.
+%% Breakable monospaced file name: wraps after _, . and / inside narrow table columns. Used by the
+%% tables of Notes 5 and 8.
 \providecommand{\jkey}[1]{\texttt{\expandafter\jkeyaux#1\relax}}
 \makeatletter
 \def\jkeyaux#1{\ifx\relax#1\else
@@ -30,30 +18,23 @@
   \expandafter\jkeyaux\fi}
 \makeatother
 
-\section*{Supplementary Information}
-\setcounter{table}{0}
-\setcounter{figure}{0}
-\renewcommand{\thetable}{S\arabic{table}}
-\renewcommand{\thefigure}{S\arabic{figure}}
-\renewcommand{\thesection}{S\arabic{section}}
-\setcounter{section}{0}
+%% Supplementary Notes: unnumbered sections with their own counter, so \label/\ref give the Note
+%% number.
+\newcounter{suppnote}
+\newcommand{\suppnote}[1]{\clearpage\refstepcounter{suppnote}%
+  \section*{Supplementary Note~\thesuppnote: #1}}
 
-%% Step G4 (2026-12-14): the old introduction (a guide to S1 to S8) is removed; S1 to S8 are replaced.
-
-%% NMI rewrite, step G1 (2026-12-14): Supplementary Notes 1 to 3 (method-by-method results).
-%% Step G2 (2026-12-14): Notes 4 and 5 replace S1 and S3 (files kept, no longer input). The rest of
-%% this file (introduction above, S2 and S4 to S8 below) is rewritten in steps G3 and G4.
-%% Step G3 (2026-12-14): Notes 6 to 8 replace S4, S6 and the text of S7 (files kept, no longer input).
 \input{supplement/note01_neuroscience}
 \input{supplement/note02_attribution}
 \input{supplement/note03_mechanistic}
 \input{supplement/note04_protocols}
-\input{supplement/note05_coverage}
-\input{supplement/note06_claims}
-\input{supplement/note07_notclaimed}
-\input{supplement/note08_plausibility}
+\input{supplement/note05_records}
+\input{supplement/note06_coverage}
+\input{supplement/note07_claims}
+\input{supplement/note08_provenance}
+\input{supplement/note09_notclaimed}
+\input{supplement/note10_plausibility}
 
-%% Step G4 (2026-12-14): Notes 9 and 10 and the cartridge tables replace S5, S2 and S8.
-\input{supplement/note09_provenance}
-\input{supplement/note10_records}
+\clearpage
+\section*{Supplementary Tables on the cartridge files}
 \input{supplement/tab_cartridges}
