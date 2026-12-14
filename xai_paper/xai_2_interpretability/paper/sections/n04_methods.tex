@@ -25,6 +25,8 @@
 % statistics, dictionaries' held-out tail and NMF-only scoring, circuit-discovery sufficiency,
 % minimality undefined cases, read-out breakdown 3/2/6 + Enduro.
 % Step G3 (2026-12-14), item M5 (ChatGPT, as received): attribution patching is in the 0.9 tradition.
+% Step G4 (2026-12-14): citations of Supplementary Notes 4, 5, 6, 8, 10 and Supplementary Tables 1 to 4
+% and 6 to 9 added, replacing "the Supplementary Information" (approved by Siqi Chen).
 \section{Methods}\label{sec:methods}
 
 % Hand edits approved by Siqi Chen (step F, 2026-12-14): 51 labelled games, not 54 (three label
@@ -53,7 +55,7 @@ Each game uses its Arcade Learning Environment settings and required start-up ac
 the tests. We play 90 frames with random joystick actions (seed 0) drawn from the 18
 possible actions. All methods use the state reached at frame 90. We intervene at that frame,
 run the machine for a 15-frame window with the same recorded actions, and read the outputs
-at frame 105. Frame 105 exceeds the validation window, so we checked these runs. For each of
+at frame 105. Frame 105 exceeds the validation window, so we checked these runs (Supplementary Note 6). For each of
 the 44 scored games, memory and screen match xitari on every frame from start-up to frame
 105. We run each scored state twice from start-up and check for identity before using any
 effect.
@@ -61,11 +63,10 @@ effect.
 Of the 64 games, 51 have external labels for some memory cells. We require a verified moving
 object and at least 4 candidate causes (specified interventions) that change the position
 output by more than 0.5. Seven labelled games fail either condition, leaving 44 scored games (Extended Data Table 6). Cartridge programs (ROMs) are third-party software and are
-not redistributed. Their identities are fixed by SHA-256 hashes, listed for all 64 games in
-a Supplementary Table. For 53 of the 64 games, including all six running examples, the files
+not redistributed. Their identities are fixed by SHA-256 hashes, listed for all 64 games in Supplementary Table 8. For 53 of the 64 games, including all six running examples, the files
 are identical to those installed by the AutoROM tool (version 0.6.1). For the other 11
 games, among them 9 of the 44 scored games, our files are other releases of the same games;
-the table marks them and gives their sources.
+Supplementary Table 8 marks them and Supplementary Table 9 gives their sources.
 
 \subsection{Exact intervention reference}\label{sec:oracle}
 
@@ -213,8 +214,7 @@ sufficiency capture this error. Whole-state recording names all 128 memory cells
 0.075.
 
 An explanation is correct if all three scores are at least 0.5. The ranking in Results reports
-continuous scores, not a yes-or-no verdict. The Supplementary Information gives the tests for
-each method.
+continuous scores, not a yes-or-no verdict. Supplementary Note 4 and Supplementary Tables 1 to 3 give the tests for each method.
 
 \subsection{External variable labels}\label{sec:tiers}
 
@@ -248,7 +248,7 @@ sparse autoencoder), 0.75. Intervention methods score 0.55; causal methods, 0.5;
 recording, 0.3. Fixed on 23 June 2026 with the first ranking, the values predate the 44-game
 scores and remain unchanged. Plausibility is not a measurement and involves no human
 participants. Across the 30 methods, Spearman correlation between faithfulness and plausibility
-is minus 0.50. It remains negative (minus 0.82 to minus 0.10) under 12 alternatives (Extended Data Table 5). These are three fixed additive shifts, two compressions towards the mean and seven omitting one tradition each. The Supplementary Information gives the rubric.
+is minus 0.50. It remains negative (minus 0.82 to minus 0.10) under 12 alternatives (Extended Data Table 5). These are three fixed additive shifts, two compressions towards the mean and seven omitting one tradition each. Supplementary Note 10 and Supplementary Table 7 give the rubric.
 
 % E3, written 2026-12-14: "Methods under test and aggregation", "Smooth position read-out and
 % whole-program gradient", "Statistics", "Use of large language models" -- text by ChatGPT from a
@@ -295,8 +295,7 @@ autoencoder~\cite{cunningham2023sparse,bricken2023monosemanticity}, the dictiona
 probing with control tasks~\cite{alain2017understanding,hewitt2019designing} belong to neither
 group. The dictionaries apply non-negative matrix factorization, principal component analysis and a small autoencoder to recorded memory. Only non-negative matrix factorization with 8 factors is scored.
 
-Analyses of recorded activity record 150 to 600 frames from start-up, with shared random actions through frame 105 and no subsequent joystick input. Their true effects come from the shared state. See
-Supplementary Information.
+Analyses of recorded activity record 150 to 600 frames from start-up, with shared random actions through frame 105 and no subsequent joystick input. Their true effects come from the shared state. See Supplementary Note 4.
 
 Six further methods require parts this machine lacks: convolutional feature maps, attention,
 learned channels or a learned policy. They do not apply (Fig.~\ref{fig:taxonomy}):
@@ -362,8 +361,7 @@ Confidence intervals are 95\% percentile intervals from resampling scored games 
 Each resample recomputes method means, group means and their difference. A game drawn twice
 counts twice; methods skip missing records. Group differences for all outputs and position
 outputs use 20,000 resamples. Other intervals use 2,000 (including Extended Data Table 4 and
-Figs.~\ref{fig:taxonomy} and~\ref{fig:representativeness}). Random seeds are fixed. We report no
-hypothesis tests or P values.
+Figs.~\ref{fig:taxonomy} and~\ref{fig:representativeness}). Random seeds are fixed. We report no hypothesis tests or P values. Supplementary Note 8 and Supplementary Table 6 give the source of every reported number; Supplementary Note 5 describes the record files and defines the terms used (Supplementary Table 4).
 
 \subsection{Use of large language models}\label{sec:llm}
 
