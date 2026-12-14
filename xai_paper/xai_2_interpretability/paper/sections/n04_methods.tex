@@ -113,8 +113,7 @@ Gradient methods read the position output through one pixel of a moving object. 
 in the subsection entitled ``Smooth position read-out and whole-program gradient''.
 
 We score the 12 attribution methods, which assign importance to candidate causes, on both
-output types. We also score activation patching, which copies internal values between runs,
-on position outputs. Neuroscience analyses and other mechanistic results produce importance
+output types. We also score activation patching, which writes values into memory cells and re-runs the program, on position outputs. Neuroscience analyses and other mechanistic results produce importance
 maps, wiring diagrams or tables of effects. We score these against the causal roles and data
 flow given by the reference at the same state. Game events, such as a collision flag, and
 the game score are not scored.
@@ -157,6 +156,10 @@ smooth position read-out \cite{maier2025vcs,jaderberg2015spatial}.
 % label check on a no-op replay to frame 90/120, not the shared state (t3/verify_labels.jl);
 % traditions from compare/leaderboard.py TRADITION.
 
+% Corrections from the runner audit (step G, 2026-12-14; text by ChatGPT from a correction prompt,
+% as received, K12 placed after the F1 definition): activation patching, ACDC, interchange
+% interventions, causal scrubbing (S = F), the value +37, signed effects in minimality, analysis
+% windows; disclosure of path patching's F1 = 1 in 13 games without true direct links.
 \subsection{Faithfulness, sufficiency and minimality}\label{sec:triad}
 
 Faithfulness asks whether the method under test names true causes. We score it from 0 to 1
@@ -165,24 +168,17 @@ against the true causal map from the exact intervention reference.
 Attributions are scores assigned to candidate causes. For all 12 attribution methods, Pearson
 correlation (linear association) compares attributions with true effect sizes across candidate
 causes. Attribution patching estimates effects from gradients (derivatives); Pearson correlation
-compares estimated and true effects. Activation patching's own record scores 1 minus the largest
-absolute difference between its effects and the true effects. Its position output uses Pearson
-correlation between these effects. Both score 1 in every game because copying values between runs
-is the reference's own operation (Results).
+compares estimated and true effects. Activation patching sets memory cells to their value plus 17 or sets the background colour. Patches from runs that differ only in the joystick action at the intervention frame changed a cell's value in only 22 of 1,250 cases. Its own record scores 1 minus the largest absolute difference between its effects and those of the same writes repeated from a fresh start. Its position output uses Pearson correlation between the two sets of effects. Both score 1 in every game. The comparison checks that the machine is deterministic (Results).
 
 For connectomics, Granger causality, automated circuit discovery and path patching, we score
-wiring diagrams against true data-flow links using F1. F1 is the harmonic mean of the fractions
-of recovered links that are true and true links that are recovered. For automated circuit
-discovery, we take the F1 at the pruning threshold (cutoff for removing links) that maximises it
-against the true links, which favours the method. Single-unit lesions, tuning curves, spike-word
+wiring diagrams against true data-flow links using F1. F1 is the harmonic mean of the fractions of recovered links that are true and true links that are recovered. In 13 games, path patching has no true direct link and finds none, so its F1 is set to 1 by convention. Without these games, mean faithfulness is 0.437 instead of 0.603 for path patching and 0.694 instead of 0.709 for causal and intervention methods. The difference between the groups is then 0.309 instead of 0.324. For automated circuit discovery, we take the F1 at the pruning threshold (cutoff for removing links) that maximises it against the true links, which favours the method. In all 38 games, every link it keeps is a true link. Its F1 therefore depends only on the share of true links it finds. Its ablation always sets a cell to its value plus 17 because the replacement run never differs from the original run. Single-unit lesions, tuning curves, spike-word
 correlations, dictionaries and the sparse autoencoder rank cells, cell pairs or features.
 Spearman correlation (agreement between ranks) compares these rankings with true causal
 importance.
 
 For causal scrubbing, the true hypothesis is the circuit from the true causal map: the output and
 all cells upstream in the data flow. Faithfulness is the share of performance preserved when
-everything outside this circuit is resampled. Interchange interventions with alignment search use
-prediction accuracy when internal values are exchanged between runs. The logit and tuned lens use
+everything outside this circuit is resampled. Interchange interventions with alignment search score the share of variables for which the aligned memory cell reads back its written value at the same frame after a write of its value plus 17. This score is 1 by construction. The run with a different joystick action never changes a candidate cell, so no value is ever taken from another run. The logit and tuned lens use
 the share of read-out weight on true causes. For linear probing, a classifier reads internal
 activity. Selectivity is the probe's accuracy minus its accuracy on a control task with random
 labels. We correlate each cell's selectivity with whether it is a true cause. Whole-state
@@ -205,21 +201,17 @@ order. We fit a straight line relating method scores to true effects on the firs
 Sufficiency is the share of second-half interventions predicted within tolerance: the larger of
 0.5 and 10\% of the spread of true effects in that half.
 
-Most other held-out tests add 37 instead of 17 to the cell. Single-unit lesions, tuning curves,
+Most other tests use the cell's value plus 37, which the methods themselves never use. For single-unit lesions, tuning curves, connectomics and Granger causality, this is also one of the values that define the true effects used for faithfulness. Only for spike-word correlations and the sparse autoencoder is this value fully held out. Single-unit lesions, tuning curves,
 spike-word correlations and the sparse autoencoder correlate their claims with the true effects
 of this intervention. Connectomics and Granger causality compare their links with the true links
 under it. Dictionaries correlate each feature's causal effect with its effect in a later, unseen
-stretch of play. Causal scrubbing and automated circuit discovery score the share of read-outs
-reproduced when everything outside the circuit is resampled. The former uses held-out resampling
-trials; the latter uses its best threshold. Whole-state recording scores 1 because restoring the
+stretch of play. Causal scrubbing and automated circuit discovery score the share of read-outs reproduced when everything outside the circuit is resampled. The former uses held-out resampling trials; the latter uses its best threshold. For causal scrubbing, sufficiency and faithfulness have the same value in all 44 games. Whole-state recording scores 1 because restoring the
 state reproduces the machine exactly. Local field potentials, dimension reduction, linear
 probing, the logit and tuned lens, and path patching have no sufficiency score. Values below 0
 count as 0 in the averages.
 
 Minimality asks whether an explanation names no more causes than needed. A cause is named if its
-absolute attribution exceeds one millionth of the largest absolute attribution. Minimality
-divides the number of candidate causes whose intervention changes the output by the number named,
-capped at 1. For wiring diagrams, we count true and named links. Minimality is undefined when the
+absolute attribution exceeds one millionth of the largest absolute attribution. Minimality divides the number of candidate causes whose intervention changes the output by the number named, capped at 1. For activation patching, attribution patching and interchange interventions with alignment search, the effects retain their sign, and only increases count as changes. This lowers minimality when an intervention decreases the output, as occurs in 24 of the 44 own records of activation patching. For wiring diagrams, we count true and named links. Minimality is undefined when the
 method names nothing. Minimality does not penalise naming too few causes; faithfulness and
 sufficiency capture this error. Whole-state recording names all 128 memory cells and scores
 0.075.
@@ -308,8 +300,7 @@ probing with control tasks~\cite{alain2017understanding,hewitt2019designing} bel
 group. The dictionaries apply non-negative matrix factorization and principal component analysis
 to recorded memory.
 
-Exceptions to the 15-frame window are local field potentials (256 frames, 400 for Ms. Pac-Man)
-and linear probes trained from the shared state through frame 600 without joystick input. See
+Analyses of recorded activity record 150 to 600 frames from start-up, with shared random actions through frame 105 and no subsequent joystick input. Their true effects come from the shared state. See
 Supplementary Information.
 
 Six further methods require parts this machine lacks: convolutional feature maps, attention,

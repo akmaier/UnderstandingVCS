@@ -81,6 +81,9 @@ random joystick inputs and followed by a 15-frame analysis window.
 % Hand edits approved by Siqi Chen (step F, 2026-12-14): 14 -> 12 alternative plausibility
 % assignments (two schemes in plausibility_sensitivity.py repeat the additive shifts); citations of
 % Extended Data Figs. 1-2 and Table 5.
+% Corrections from the runner audit (step G, 2026-12-14; text by ChatGPT from a correction prompt,
+% as received): activation patching writes values (not copies between runs); interchange
+% interventions write a value and read it back (1.0 by construction).
 \subsection{Causal methods are faithful, gradient methods often are not}\label{sec:faithful}
 
 Across the 44 games, causal and intervention methods have higher average faithfulness than
@@ -88,9 +91,7 @@ gradient and correlation methods (Fig.~\ref{fig:faithfulness}). Of the 30 method
 to the former group, 14 to the latter, and five to neither. The grouping follows the
 tradition of each method rather than whether it re-runs the program. The average scores are
 0.709 and 0.384, respectively. The difference is 0.324. The 95\% confidence interval of the
-difference (0.297 to 0.351), from resampling games, does not include zero. Activation
-patching and interchange interventions, which transfer internal values between runs, both
-score 1.000. At the lower end of the ranking, Granger causality, which tests whether past
+difference (0.297 to 0.351), from resampling games, does not include zero. Activation patching writes values into memory cells at the intervention frame and runs the program on. Interchange interventions with alignment search write a value into the memory cell aligned with a supplied variable and read it back; both methods score 1.000 by construction. At the lower end of the ranking, Granger causality, which tests whether past
 values help predict later ones, scores 0.157. Per-method results are given in Extended Data
 Tables 1 to 3. Weighting games equally rather than methods gives a similar difference of
 0.329 (Extended Data Table 4). Excluding methods whose operation matches that of the exact
@@ -121,9 +122,7 @@ links between units, reports 60 links, of which 46 are real. It finds only 46 of
 true links, with a faithfulness of 0.21. These scores quantify the difficulties identified
 by Jonas and Kording. Activation patching recovers the true table of causal effects exactly.
 On the six running examples, its effects match the reference to the last bit (largest
-deviation 0.0). Its faithfulness is 1.000 on all 44 games. On this fully observable machine,
-copying a memory cell's value from another run and re-running the program is the reference's
-own operation.
+deviation 0.0). Its faithfulness is 1.000 on all 44 games. On this fully observable machine, writing a value into a memory cell and re-running the program is the reference's own operation.
 
 Methods whose explanations look convincing are not necessarily faithful
 (Fig.~\ref{fig:faithfulness}). Plausibility is a fixed rubric for how convincing a
@@ -258,9 +257,7 @@ feature that tracks it, with a correlation of at least 0.7. Across 42 games, the
 changing variables with a matching feature averages 0.88. By this measure, the features
 match the named game concepts well. Yet on Pong, their faithfulness is 0.04 and their
 sufficiency is minus 0.46, worse than making no prediction. Removing the feature that tracks
-the ball and re-running the program changes 0 pixels on the screen. Interchange
-interventions with alignment search, which matches a supplied variable to the program,
-scores 1.0 by construction. It confirms the variable supplied to the method rather than
+the ball and re-running the program changes 0 pixels on the screen. Interchange interventions with alignment search write a value into the memory cell aligned with the supplied variable and immediately read that cell back. The method therefore scores 1.0 by construction. It confirms the variable supplied to the method rather than
 discovering it.
 
 Linear probes are simple classifiers that read a value from the rest of the memory. We test
