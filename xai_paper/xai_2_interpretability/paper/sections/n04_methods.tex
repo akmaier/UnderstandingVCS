@@ -24,6 +24,7 @@
 % (triad_nmf 0.183, triad_pca 0.191; ranking uses the matched share), sufficiency halves and
 % statistics, dictionaries' held-out tail and NMF-only scoring, circuit-discovery sufficiency,
 % minimality undefined cases, read-out breakdown 3/2/6 + Enduro.
+% Step G3 (2026-12-14), item M5 (ChatGPT, as received): attribution patching is in the 0.9 tradition.
 \section{Methods}\label{sec:methods}
 
 % Hand edits approved by Siqi Chen (step F, 2026-12-14): 51 labelled games, not 54 (three label
@@ -241,7 +242,7 @@ Confirming a supplied variable is not discovering it.
 
 Plausibility is one fixed value per method tradition for how convincing its explanations are
 taken to be. We assign it by how picture-like outputs are and how often they are treated as
-finished explanations. Attribution (gradients, KernelSHAP, LIME and RISE) scores 0.9; linear
+finished explanations. Attribution (gradients, KernelSHAP, LIME, RISE and attribution patching) scores 0.9; linear
 probing, 0.85; correlational analyses, 0.8; dimension reduction (including dictionaries and the
 sparse autoencoder), 0.75. Intervention methods score 0.55; causal methods, 0.5; whole-state
 recording, 0.3. Fixed on 23 June 2026 with the first ranking, the values predate the 44-game

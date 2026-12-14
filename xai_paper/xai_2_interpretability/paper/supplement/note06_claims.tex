@@ -1,0 +1,53 @@
+% note06_claims.tex: Supplementary Note 6 (claims and evidence), replaces the old S4.
+% Step G3 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code; on
+% insertion \~ -> ~ and 95% -> 95\% only; one hand edit approved by Siqi Chen
+% (the five excluded methods described as in Results, with 0.122). Facts: main text, Notes 1-5,
+% compare/out/aggregation_robustness.csv, uncertainty.py ORACLE_LIKE. Table typeset by Claude Code.
+% Temporary alias label supp:claims (cited by the old SI introduction); remove in step G4.
+
+\section*{Supplementary Note 6: Claims and evidence}\label{supp:note-claims}\label{supp:claims}
+
+Supplementary Table~\ref{supp:tab:claims} lists each main claim of the article, the evidence for it,
+and the scope and known limits of that evidence. The numbers come from the per-game records.
+Supplementary Notes 1 to 3 give method-level details.
+
+For the comparison between method groups, weighting games equally gives a difference of 0.329. The
+difference also remains, at 0.122 (0.082 to 0.159), when five causal methods whose operation matches
+that of the exact intervention reference are excluded (Results). These are activation patching,
+interchange interventions, causal scrubbing, single-unit lesions, and logit and tuned lens. Path
+patching's F1 is 1 by convention in 13 games.
+
+The sufficiency result for automated circuit discovery must be read in light of the test, which
+overwrites most of the cells. For the probing results, the designation of a cell as used comes from
+the interchange-intervention record. Linear probing read an earlier version of this record in some
+games.
+
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash\hsize=0.85\hsize}X
+  >{\raggedright\arraybackslash}p{2.6cm}
+  >{\raggedright\arraybackslash\hsize=1.15\hsize}X@{}}
+\caption{\textbf{Claims and evidence for the main results.}
+Each row states a main claim of the article. The evidence column identifies the figures, tables or text that support the claim. The scope and limits column gives the scores, test conditions and known limitations of that evidence. The exclusions in the comparison between method groups are specified in the note. Here, convincing but not faithful means plausibility at least 0.7 and faithfulness at most 0.4.}\label{supp:tab:claims}\\
+\toprule
+Claim & Evidence & Scope and limits \\
+\midrule
+\endfirsthead
+\toprule
+Claim & Evidence & Scope and limits \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Causal and intervention methods have higher average faithfulness than gradient and correlation methods (0.709 against 0.384; difference 0.324; 95\% confidence interval 0.297 to 0.351). & Fig. 2; Extended Data Tables 1 to 4. & 44 games, one shared state each; groups follow method traditions (11 and 14 methods; 5 in neither). Excluding the five methods gives 0.122 (0.082 to 0.159). \\
+The difference depends on the output type. & Extended Data Fig. 1; Extended Data Table 4. & Value outputs: minus 0.005 (minus 0.056 to 0.050); position outputs: 0.338 (0.293 to 0.383). Gradient methods were scored on positions with the smooth position read-out on. \\
+The gradient of the exact program is exactly zero for on-screen positions and events. & Proposition and proof in the Methods; Fig. 3: 0.000 in all 30 cases of the six-game test with the read-out off. & Holds for whole-number position reads. \\
+Repairing the gradient does not make gradient methods faithful in general. & Fig. 3; Results; Methods. & Smooth position read-out: 6 games, separate state; at most 0.791 (Pong), 0.529 (Q*bert). Whole-program gradient: 15-frame window, 44 games; 35 maps match single read, 8 vanish; value faithfulness 0.631 to 0.598. \\
+Plausibility and faithfulness are negatively related. & Fig. 2; Extended Data Table 5; Supplementary Note 8. & Plausibility is a fixed rubric, not a measurement. Spearman correlation: minus 0.50; minus 0.82 to minus 0.10 under 12 alternatives. 12 methods are convincing but not faithful. \\
+The neuroscience analyses quantify the difficulties Jonas and Kording described. & Extended Data Fig. 2; Extended Data Table 1; Supplementary Note 1. & Faithfulness: 0.157 to 1.000 (mean 0.46); single-unit lesions (0.964) favoured by construction; whole-state recording scores 1 by construction; two analyses ranked by their own scores. \\
+Correct wiring need not explain what the cells compute. & Fig. 4; Results; Supplementary Note 3. & Q*bert: automated circuit discovery finds the single true link (faithfulness 1.0, minimality 1.0). Sufficiency 0.10 mostly reflects overwriting 19 of 20 cells; it does not demonstrate failure to reproduce behaviour. \\
+Features can match named variables without being used, and values can be decoded without being used. & Fig. 4; Results; Supplementary Note 3. & Pong: sparse autoencoder matches all 4 varying cells (faithfulness 0.041); ball-feature removal changes 0 pixels versus reconstruction. Probes decode 2 of 14 unused cells (six running examples); 17 across 44 games. \\
+The failure modes measured on the machine have documented counterparts in neural networks. & Fig. 5; Discussion. & Counterparts from the literature, not demonstrations on neural networks. \\
+\end{xltabular}
+}

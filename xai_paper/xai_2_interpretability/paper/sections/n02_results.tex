@@ -17,6 +17,9 @@
 % counts the overwritten cells (acdc.jl scrubbing_preserved; score >= untouched share in 38/38;
 % Q*bert 19 of 20 overwritten), so R4's first separation now reads 'need not explain what the cells
 % compute'; activation patching writes values (does not copy them between runs).
+% Step G3 (2026-12-14), items M1-M3 (ChatGPT, as received): R4 no longer says that wiring fails to
+% reproduce behaviour (see step G2a); R1 minimality = causes whose intervention changes the output over
+% causes named (triad_sm.jl), not a smallest set; R1 sufficiency is a tolerance share or a correlation.
 \section{Results}\label{sec:results}
 % R1, rewritten 2026-12-11: text and Fig. 1 legend by ChatGPT from a fact sheet (two rounds
 % for the text, one for the legend), checked by Claude Code; one hand edit by Siqi Chen on
@@ -48,10 +51,7 @@ method under test, never part of the reference.
 
 All tests use the exact intervention reference. Faithfulness ranges from 0 (chance) to 1
 (exact), usually as correlation between attributed and known effects, with negative values
-counted as 0. Sufficiency measures correlation between predicted and observed effects of
-interventions not used to build the explanation. Minimality divides the size of the smallest
-set of causes that produces the output by the number of causes named; 1 denotes the smallest
-set. Correct explanations score at least 0.5 on each test. Naming all 128 memory cells gives
+counted as 0. Sufficiency tests whether an explanation predicts the effects of interventions not used to build it. Depending on the method, it is the share of such effects predicted within a tolerance or a correlation (Methods). Minimality divides the number of candidate causes whose intervention changes the output by the number of causes named, capped at 1. A score of 1 means that no superfluous cause is named. Correct explanations score at least 0.5 on each test. Naming all 128 memory cells gives
 faithfulness of 1.0 but minimality of 0.075, because few cells matter. In the 44-game
 ranking, all methods are scored at the same state of each game, reached after 90 frames of
 random joystick inputs and followed by a 15-frame analysis window.
@@ -276,8 +276,7 @@ Every meaning label in the study comes from two existing annotation sets for Ata
 cell slightly and testing whether the screen changes within four frames; 407 of the 625
 labelled memory cells in the 44 games pass, 288 of them by moving an object (Methods). No
 label is discovered by a method under test. The gap cannot be explained simply by saying
-that the methods need further tuning. Wiring can be exactly right yet fail to reproduce
-behaviour, while features and probes identify variables the program does not use. The gap
+that the methods need further tuning. Wiring can be exactly right without explaining what the cells compute, while features and probes identify variables the program does not use. The gap
 remains even when the table of causal effects is already exact. None of the methods
 recovered the program's meaning, algorithm, variables or design from scratch. We measure the
 distance between causal structure and meaning. We do not claim that no method could ever

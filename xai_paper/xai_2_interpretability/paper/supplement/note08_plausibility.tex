@@ -1,0 +1,74 @@
+% note08_plausibility.tex: Supplementary Note 8 (plausibility rubric), replaces the text of the old S7
+% (its sensitivity table is Extended Data Table 5).
+% Step G3 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code; on
+% insertion \~ -> ~ and 95% -> 95\% only. Facts: compare/leaderboard.py
+% PLAUSIBILITY_BY_TRADITION and its comments (added in bd1317f1, 2026-06-23, unchanged since; pilot
+% records 0dc66929 and 81ce2215 on 2026-06-22), out/leaderboard.json (traditions),
+% out/plausibility_sensitivity.csv. Old S7 claims removed as false: values fixed before any
+% faithfulness score, a five-step scale, an average of two properties. Table typeset by Claude Code.
+% Temporary alias label supp:plausibility (cited by the old SI introduction); remove in step G4.
+
+\section*{Supplementary Note 8: Plausibility rubric}\label{supp:note-plausibility}\label{supp:plausibility}
+
+Plausibility is one fixed value per method tradition for how convincing that tradition's
+explanations are usually taken to be. It is not a measurement, involves no human participants and is
+not taken from a published source.
+
+Each value reflects how picture-like the typical output is and how often that output is treated as a
+finished explanation (Methods). The values are assigned directly to the traditions. No formula
+combines these properties. The general rationale recorded with the values concerns the appearance of
+an explanation. Methods that produce a polished, intuitive output look convincing to a reader
+whether or not they recover the true cause.
+
+The values were fixed on 23 June 2026, with the first ranking, and have not changed since. Pilot
+faithfulness scores for single games had been computed the day before. The scores for the 44 scored
+games came later. Supplementary Table~\ref{supp:tab:plausrubric} gives the values, the methods in
+each tradition and the rationale recorded with each value.
+
+Across the 30 methods, the Spearman correlation between faithfulness and plausibility is minus 0.50.
+Here, convincing but not faithful means plausibility at least 0.7 and faithfulness at most 0.4.
+Twelve methods meet these criteria. They are tuning curves, spike-word correlations, local field
+potentials, Granger causality, saliency, SmoothGrad and guided backpropagation. They also include
+integrated gradients, expected gradients, linear probing, the dictionaries and the sparse
+autoencoder. On position outputs, saliency has plausibility 0.9 and faithfulness 0.092. Activation
+patching has plausibility 0.5 and faithfulness 1.000.
+
+Extended Data Table 5 gives the sensitivity analysis for 12 alternative assignments. These include
+three additive shifts of at most 0.05, 0.10 or 0.20, alternating in sign and using no random
+numbers. Two assignments compress the values towards the mean by 0.10 or 0.20. These compressions
+leave the ranks and the correlation unchanged. Seven assignments each omit one tradition. The
+alternatives change the rubric or omit a tradition, not the faithfulness scores.
+
+The correlation stays negative, from minus 0.82 without the gradient tradition to minus 0.10 without
+the causal tradition. The near-zero value shows that the negative relation depends partly on the
+causal methods. Between 7 and 13 methods remain convincing but not faithful under the alternative
+assignments. Saliency remains more plausible and less faithful than activation patching in all 10
+alternatives that keep both methods.
+
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm} c
+  >{\raggedright\arraybackslash\hsize=1.2\hsize}X
+  >{\raggedright\arraybackslash\hsize=0.8\hsize}X@{}}
+\caption{\textbf{Fixed plausibility values and their recorded rationale.}
+Each row gives a method tradition and the fixed plausibility value assigned to it. The methods column lists the methods under test that belong to that tradition. The last column gives the rationale recorded with the value. Each method in a row receives the same plausibility value. The values express how convincing the typical explanations are taken to be. They are not measurements and do not come from human participants.}\label{supp:tab:plausrubric}\\
+\toprule
+Tradition & Plausibility & Methods & Rationale recorded with the values \\
+\midrule
+\endfirsthead
+\toprule
+Tradition & Plausibility & Methods & Rationale recorded with the values \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+gradient & 0.9 & saliency, gradient times input, guided backpropagation, SmoothGrad, integrated gradients, expected gradients, KernelSHAP, LIME, RISE, attribution patching & sharp heatmaps, the typical output that looks right \\
+probing & 0.85 & linear probing with control tasks & a high decoding accuracy reads as evidence that the concept is there \\
+correlational & 0.8 & tuning curves, spike-word correlations, local field potentials, Granger causality & tuning curves and correlation matrices read as mechanism \\
+dimension reduction & 0.75 & dimension reduction, dictionaries, sparse autoencoder & latent factors and features presented as interpretable \\
+intervention & 0.55 & connectomics, single-unit lesions, occlusion, extremal perturbation, on-distribution counterfactual & perturbation maps look plausible but less polished \\
+causal & 0.5 & activation patching, interchange interventions with alignment search, path patching, automated circuit discovery, causal scrubbing, logit and tuned lens & circuits and patching results read as technical \\
+descriptive & 0.3 & whole-state recording & a full record of the state explains nothing on its face \\
+\end{xltabular}
+}

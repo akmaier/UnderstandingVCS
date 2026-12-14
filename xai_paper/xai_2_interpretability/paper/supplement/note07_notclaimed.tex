@@ -1,0 +1,48 @@
+% note07_notclaimed.tex: Supplementary Note 7 (what this study does not claim), replaces the old S6.
+% Step G3 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code; on
+% insertion \~ -> ~ and 95% -> 95\% only. Facts: Notes 1-5, the two runner audits
+% (scores by construction, disclosed scoring issues), Discussion.
+% Temporary alias label supp:notclaimed (cited by the old SI introduction); remove in step G4.
+
+\section*{Supplementary Note 7: What this study does not claim}\label{supp:note-notclaimed}\label{supp:notclaimed}
+
+This study does not claim that any method recovers what a program computes. The methods under test
+are scored against exact causes. Meaning labels come from two external annotation sets and are
+checked, not discovered. Of the 625 labelled memory cells in the 44 scored games, 407 pass the label
+check. None of the methods recovered the program's meaning, algorithm, variables or design from
+scratch. The study measures the distance between causal structure and meaning. It does not claim
+that no method could close this distance.
+
+The subject is a game console from 1977 running fixed programs, with no learning and no learned
+agent. Candidate causes are labelled memory cells, the background colour and one joystick action,
+not every register. Memory cells are set to their value plus 17 or to 0. The neural-network
+counterparts in Fig. 5 are documented in the literature, not demonstrated here. Passing this test is
+necessary, but not sufficient, for trusting a method on neural networks.
+
+Each game is scored at one shared state. This state follows 90 frames of random joystick actions
+with seed 0. The intervention is at frame 90, and outputs are read at frame 105 after a 15-frame
+window. Each method runs with one fixed setting (Supplementary Tables~\ref{supp:tab:proto-neuro}
+to~\ref{supp:tab:proto-mech}). Other states, windows or settings may give other scores. The two
+groups follow method traditions, not whether a method re-runs the program.
+
+Some scores follow from the construction of the tests. Activation patching and interchange
+interventions with alignment search score 1 by construction. Whole-state recording also scores 1.
+Causal scrubbing's sufficiency equals its faithfulness. Single-unit lesions have minimality 1 in
+every game. Occlusion's attribution equals the true effect on 38 to 48\% of the candidate causes.
+These scores show that a method repeats the operation of the exact intervention reference, not that
+it explains well.
+
+Known scoring issues remain in the reported numbers. Path patching's F1 is 1 by convention in 13
+games without a true direct link. Automated circuit discovery's threshold is chosen against the true
+links. Its sufficiency test counts the cells it overwrites. Linear probing read an earlier
+interchange-intervention record in some games. Expected gradients take faithfulness from one seed
+but sufficiency and minimality from the mean of five seeds. These issues are disclosed, not
+corrected. Supplementary Notes 2 and 3 give their effects.
+
+Plausibility is a fixed rubric (Supplementary Note 8), not a measurement with human participants.
+
+The smooth position read-out was tested on 6 games at a separate state. The whole-program gradient
+covers only the 15-frame window.
+
+The cartridge programs are third-party software and are not redistributed. Their SHA-256 hashes are
+listed in a Supplementary Table.
