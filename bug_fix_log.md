@@ -14,6 +14,26 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### ⚠️ ROM provenance: 11 of the 64 pinned ROMs are not the files AutoROM installs — 2026-12-14
+- **Check**: AutoROM 0.6.1 (`AutoROM --accept-license --install-dir <dir>`, 108 files) hashed with
+  `shasum -a 256` and compared with `tools/rom_sweep/rom_sha256.txt`, by name and by content.
+- **Result**: 53 of 64 identical (52 by name; `videochess.bin` = AutoROM's `video_chess.bin`),
+  including all six Paper 2 running examples (pong, breakout, space_invaders, seaquest, ms_pacman,
+  qbert). 11 differ in content, same file size: boxing 26 bytes, enduro 1, ice_hockey 28, pacman
+  3,195, pitfall 2, skiing 26, tennis 26, venture 1, video_pinball 2 (all nine in the Paper 2
+  scored set `XAI_SCORED`), asteroids 2,627 and surround 113 (not scored).
+- **Why**: `tools/rom_sweep/resolve_roms.py` picked the 64 files from a large ROM collection by
+  title (`tools/rom_sweep/manifest.txt` lists the source titles). Several are other releases:
+  Ice Hockey "Canal 3 - Intellivision", Skiing from a "2600 Screen Search Console" multicart,
+  Tennis "Star Game", Venture "(1987) (Atari)", Boxing and Video Pinball "(Unknown)", Pac-Man and
+  Asteroids "Sears", Surround "(PAL)"; pitfall and enduro are "(curated)" files.
+- **Not affected**: conformance (PXC1/PXC-S) and all results, because every emulator ran the same
+  pinned bytes.
+- **Affected**: statements that the ROMs are "acquired through AutoROM" (Paper 2 Methods, Data
+  availability, Supplement S8; the code-archive READMEs "via ALE / AutoROM"). A third party using
+  AutoROM runs different programs for these 11 games. Wording / follow-up to be decided by
+  Andreas; the SHA-256 table remains the definition of the ROMs.
+
 ### ⚠️ FASTHARD full-system Pallas kernel: exact on the GPU but ~100 frames/s; 15 min compiles — 2026-12-06
 - **Measured** (lme49, RTX A6000): the compiled full-system kernel (`tools/fasthard/pallas_full`)
   is bit-exact vs the XLA engine (pong/seaquest, fb) and its flips equal `fast/flip.py`, but runs
