@@ -150,7 +150,7 @@ zero delta on both outputs of \texttt{space\_invaders}, \texttt{ms\_pacman}, \te
 content output of \texttt{enduro}, where its perturbation does not move the shared output at that frame; those cells record $F=0$ and enter
 the mean at that value. Expected Gradients scores low on the content regime of every core game except \texttt{pong},
 because the causal byte it should land on is static there. The end-to-end gradient control of
-\Sectionname\ref{sec:results-b} (\texttt{e2e\_gradient.jl}, all $44$ scored games, records
+\Sectionname\ref{sec:repair} (\texttt{e2e\_gradient.jl}, all $44$ scored games, records
 \texttt{e2e\_\{saliency,gradxinput\}\_$\langle$game$\rangle$\_*}, merged in \texttt{e2e\_core\_summary.json} and
 compared with the single read in \texttt{compare/out/e2e\_vs\_single.json}) is not a
 separate leaderboard row. It differentiates the end-of-horizon output back to the RAM at the

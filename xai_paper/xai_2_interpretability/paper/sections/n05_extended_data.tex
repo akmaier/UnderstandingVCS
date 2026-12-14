@@ -1,6 +1,43 @@
-% n05_extended_data.tex — Extended Data (NMI Article format).
+% n05_extended_data.tex -- Extended Data (NMI Article format).
 % NMI allows at most 10 Extended Data items (figures or tables); we plan at most 9 so one
 % slot stays free for a reviewer request. Each item gets its own legend and is cited in the
 % main text as "Extended Data Fig. N" or "Extended Data Table N".
 %
-% Empty for now: the items are moved in when the Results are rewritten.
+% Step F, 2026-12-14: Extended Data Tables 1 to 4 are built from the committed records by
+% extended_data/make_ed_tables.py (pure read; self-checks the numbers the main text quotes).
+% Do not edit the *_body.tex files by hand; rerun the script. LEGENDS PENDING: the captions
+% below are placeholders until the legends come back from ChatGPT (step F fact sheet).
+
+\clearpage
+\setcounter{table}{0}
+\renewcommand{\tablename}{Extended Data Table}
+
+\begin{table}[p]
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{[Legend to follow (step F).]}\label{tab:ed1}
+\input{extended_data/ed_table1_body}
+\end{table}
+
+\begin{table}[p]
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{[Legend to follow (step F).]}\label{tab:ed2}
+\input{extended_data/ed_table2_body}
+\end{table}
+
+\begin{table}[p]
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{[Legend to follow (step F).]}\label{tab:ed3}
+\input{extended_data/ed_table3_body}
+\end{table}
+
+\begin{table}[p]
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{[Legend to follow (step F).]}\label{tab:ed4}
+\input{extended_data/ed_table4_body}
+\end{table}
+
+\clearpage
