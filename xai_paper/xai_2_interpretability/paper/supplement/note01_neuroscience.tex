@@ -1,0 +1,85 @@
+% note01_neuroscience.tex: Supplementary Note 1 (neuroscience analyses).
+% Step G1, 2026-12-14: text by ChatGPT from a fact sheet (round 1; round 2 corrected three
+% sentences), checked by Claude Code against the per-game records (commit 56e3a03) and Extended Data
+% Tables 1 to 3. Facts from the runner audit of all 30 methods (code and records).
+% Checked: connectomics 46 of 60 reported links true, 409 true links (38 games); lesions Space
+% Invaders 8 of 55 pairs missed, deviation 40 below tolerance 124.8; Granger Pong one false link;
+% skipped games as in bug_fix_log.md (battery of 2026-10-26).
+
+\section*{Supplementary Note 1: Neuroscience analyses}\label{supp:note-neuro}
+
+We applied eight analyses of Jonas and Kording~\cite{jonas2017could}, treating memory cells as
+neurons. Faithfulness ranges from 0.157 (Granger causality) to 1.000 (whole-state recording), with a
+mean of 0.46 (Extended Data Table 1 and Extended Data Fig. 2). The shared state follows 90 frames of
+random joystick actions with seed 0. Interventions occur at frame 90, with outputs read at frame 105
+after a 15-frame window. Recordings replay shared actions from start-up through frame 105, then omit
+joystick input. Comparisons with true causes use the shared state.
+
+\textbf{Connectomics.} Each candidate cell is set to its value plus 17 at frame 90. Cells changing
+one frame later define reported links. True links include indirect paths: changes at frame 105 after
+writes of 0, plus 17 or plus 37. Across 38 games, 46 of the 60 reported links are true, out of 409
+true links. Faithfulness is 0.213. Sufficiency (0.957) counts agreement over all cell pairs,
+including absent links, thus mostly measuring graph sparsity. Six games lack true links at this
+state and thus have no records for connectomics, Granger causality and automated circuit discovery:
+Bank Heist, Fishing Derby, Freeway, Gopher, Kung-Fu Master and Name This Game.
+
+\textbf{Single-unit lesions.} Each cell is set to 0 and to its bit-flipped value. Importance takes
+the larger effect, summing candidate-cell changes and changed pixels at frame 105. The true role
+uses the same maximum over 0, plus 17, plus 37 and flipped values. Spearman correlation with the
+true role averages 0.997 across the six running examples and 0.964 across the 44 scored games.
+Enduro scores lowest (0.50); 26 of 44 games score at least 0.99. Lesion values are a subset of
+reference values, and both measures take maxima. Thus minimality is 1 in all 44 games and
+faithfulness is favoured by construction.
+
+The interaction test flips pairs among the 11 most important cells (at most 60 pairs). A pair is
+missed if its joint effect differs from the sum of single effects by more than 5\% of the game's
+mean single effect. In Space Invaders, 8 of 55 pairs are missed (0.145); the mean across 44 games is
+0.190. The largest super-additive deviation in Space Invaders (40) falls below tolerance (124.8), so
+it is not among the 8 missed pairs. The importance measure mixes value changes with pixel counts.
+
+\textbf{Tuning curves.} Selectivity is the largest absolute Pearson correlation of a cell with
+another candidate cell or the game score over a 150-frame recording. True importance is the maximum
+pixel change at frame 105 over writes of 0, plus 17 and plus 37. Faithfulness, their Spearman
+correlation, averages 0.207 (0.117 before setting negative correlations to 0). The spurious-tuning
+rate is the share of strongly tuned cells (absolute correlation at least 0.7) whose tuning does not
+match their causal role. It is 0.50 on Pong (2 of 4). In five games, all selectivities and
+faithfulness are 0.
+
+\textbf{Spike-word correlations.} Pairwise correlations use 150 frames (200 for Q*bert). True
+coupling measures changes at frame 105 when the other cell is set to 0 or plus 17. Faithfulness is
+the Spearman correlation of absolute pairwise correlations with true coupling: 0.251 (0.242 before
+setting negative correlations to 0). In 24 of 36 games, median absolute correlation is below 0.5,
+yet the three largest components explain at least 0.6 of the variance. Sufficiency is correlation
+with coupling under the unseen value plus 37 (0.147). Eight games lack coupled pairs and have no
+record: the six excluded from connectomics, Ms. Pac-Man and Pac-Man.
+
+\textbf{Local field potentials.} We detrend and Fourier transform the mean of standardized varying
+memory cells over 256 frames (400 for Ms. Pac-Man). The clock basis contains the two slowest periods
+of the window and harmonics of detected counters or periodic cells. It explains a mean share of
+spectral energy of 0.606 (above 0.5 in 29 of 42 games). Faithfulness is 1 minus this share (mean
+0.394). Without detected clock cells, Q*bert and Video Pinball use only the slowest periods.
+Carnival and H.E.R.O. have no record because the basis explains all variance.
+
+\textbf{Granger causality.} Pairwise tests between candidate-cell series use lag 2 and significance
+0.05 without multiple-test correction or a parameter sweep. Recordings span 150 frames (200 for
+Q*bert, 400 for Ms. Pac-Man). Faithfulness is the F1 score against the true links of connectomics
+(0.157). On Pong, the sole inferred link is false and all 12 true links are missed (faithfulness 0).
+Mean false-link and missed-link rates are 0.771 and 0.759, respectively. Pooled, 763 of 861 inferred
+links are false (0.886). The per-game false-link rate is set to 0 when no link is inferred (Alien,
+Kangaroo and Pac-Man). Only the cell-to-cell graph is scored.
+
+\textbf{Dimension reduction.} Non-negative matrix factorization (rank 8) and principal component
+analysis use 150 frames (200 for Q*bert, 400 for Ms. Pac-Man). The top 5 components are matched to
+known signals or game variables. Matching requires purity of at least 0.5 and at least a quarter of
+loading on candidate cells. Alternatively, correlation with the frame clock, read-write activity or
+vertical sync phase must reach 0.5. The matched share for factorization is 0.600 across the six
+running examples (principal components 0.567). Across 44 games, it is 0.523 (principal components
+0.341). Of 115 matches, 99 concern the frame clock and 6 game variables. This score does not compare
+the components with the true causes (Methods).
+
+\textbf{Whole-state recording.} Recording all 128 memory cells includes every causal cell
+(faithfulness 1). Restoring the recorded state reproduces the machine (sufficiency 1), an identity
+check. Minimality is the number of causal cells divided by 128 (mean 0.075, range 0.016 to 0.148).
+
+Lesions and connectomics recover causal rankings or graphs. Correlation methods mostly detect
+activity driven by the frame clock. None recovers the computation performed by the program.
