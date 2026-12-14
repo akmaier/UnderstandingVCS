@@ -1,0 +1,183 @@
+% note04_protocol_tables.tex: Supplementary Tables of the per-method protocols (step G2).
+% Table bodies written by Claude Code (2026-12-14) from the runner code (commit 56e3a03, unchanged
+% since) and the records: second runner audit, every cell checked against the code or the
+% records. Legends: ChatGPT (one round), with one hand edit approved by Siqi Chen in the neuroscience
+% and mechanistic legends (the +17/+37 convention sentence). Labels supp:tab:proto-neuro, supp:tab:proto-attr,
+% supp:tab:proto-mech; numbering is fixed in step G4.
+% Conventions in the cells: "+17" and "+37" are the cell's value plus 17 or 37; "standard rule"
+% is the minimality rule of the Methods; "signed" means effects keep their sign, so only increases
+% count for minimality; "--" means not defined.
+
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}
+  >{\raggedright\arraybackslash\hsize=1.3\hsize}X
+  >{\raggedright\arraybackslash\hsize=1.0\hsize}X
+  >{\raggedright\arraybackslash\hsize=0.9\hsize}X
+  >{\raggedright\arraybackslash\hsize=0.8\hsize}X@{}}
+\caption{\textbf{Protocols for the eight neuroscience analyses of Jonas and Kording.} The columns give the method, what it reads and its settings, and the comparisons for faithfulness, sufficiency and minimality. The standard rule for minimality is defined in the Methods. No analysis uses the value plus 37 to build its claims. It is also one of the values used to define true effects for single-unit lesions, tuning curves, connectomics and Granger causality. Local field potentials and dimension reduction are ranked by their own scores, not by comparison with true causes. Dimension-reduction records also contain such a comparison. In the cells, +17 and +37 denote the cell's value plus 17 or plus 37. A dash denotes an undefined score.}\label{supp:tab:proto-neuro}\\
+\toprule
+Method & Reads and settings & Faithfulness & Sufficiency & Minimality \\
+\midrule
+\endfirsthead
+\toprule
+Method & Reads and settings & Faithfulness & Sufficiency & Minimality \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Connectomics & Shared state. Each candidate cell set to +17 at frame 90; a link to every candidate
+cell that differs at frame 91. & F1 of reported links against true links: a cell changes at frame
+105 after another is set to 0, +17 or +37. & Agreement over all ordered cell pairs with the true
+links under +37 alone. & True links over reported links, capped at 1; -- if none. \\
+Single-unit lesions & Shared state. Each candidate cell set to 0 and to its bit-flipped value;
+importance is the larger effect (summed change of the candidate cells plus changed pixels at frame
+105). Interactions: pairs of the 11 most important cells (at most 60), flipped together; tolerance
+5\% of their mean single-flip effect (at least 1). & Spearman correlation of importance with the
+true role (same measure over 0, +17, +37 and the bit flip). & Spearman correlation with the role
+under +37 alone. & Standard rule; 1 in every game by construction. \\
+Tuning curves & 150-frame recording. Selectivity: largest absolute Pearson correlation with another
+candidate cell or the first cell labelled as a score; strongly tuned at 0.7 or more. & Spearman
+correlation of selectivity with true importance (largest pixel change at frame 105 over 0, +17,
++37). & Pearson correlation of selectivity with the pixel change under +37. & Standard rule. \\
+Spike-word correlations & 150-frame recording (200 for Q*bert). Absolute Pearson correlation of each
+pair of candidate cells. & Spearman correlation with true coupling (largest change of one cell at
+frame 105 when the other is set to 0 or +17). & Pearson correlation with the coupling under +37. &
+Standard rule over cell pairs. \\
+Local field potentials & 256-frame recording (400 for Ms. Pac-Man). Mean of all standardized
+varying memory cells, detrended, Hann window, Fourier transform. Clock basis: the two slowest
+periods of the window and harmonics 1 to 3 of detected counters and periodic cells. & 1 minus the
+share of spectral energy explained by the clock basis; no comparison with true causes. & -- & --
+\\
+Granger causality & 150-frame recording (200 for Q*bert, 400 for Ms. Pac-Man). F test for each
+ordered pair of candidate cells, lag 2, significance 0.05, no correction for multiple tests. & F1
+of inferred links against the true links of connectomics. & Agreement over all ordered cell pairs
+with the true links under +37 alone. & True links over inferred links, capped at 1; -- if none. \\
+Dimension reduction & 150-frame recording of all 128 cells (200 for Q*bert, 400 for Ms. Pac-Man).
+Non-negative matrix factorization (8 factors, 300 iterations) and principal component analysis.
+The top 5 components are matched to a game variable (at least a quarter of the squared loading on
+candidate cells, purity 0.5) or to a known signal (absolute correlation 0.5 with the frame number,
+the number of cells changed per frame, or a sine fitted to that count). & Ranked by the matched
+share of the factorization's components. The records also hold the Spearman correlation of a
+per-cell recovery score with true importance (0 and +17). & -- in the ranking & -- in the ranking
+\\
+Whole-state recording & Shared state; all 128 memory cells. & 1 by construction: every causal cell
+is recorded. & 1: writing the recorded memory back reproduces memory and screen (identity check). &
+Causal cells divided by 128. \\
+\end{xltabular}
+
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}
+  >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X@{}}
+\caption{\textbf{Protocols for the 12 attribution methods.} The columns give the method, the attribution of a candidate cause, and the settings and budget used to compute the attributions. Every method is applied to the value output and the position output. Gradient methods differentiate a single read at frame 90. Attributions are magnitudes. Zeroing means setting a memory cell or the background colour to 0, or removing the joystick action. The accompanying note describes the common rules for faithfulness, sufficiency and minimality.}\label{supp:tab:proto-attr}\\
+\toprule
+Method & Attribution of a candidate cause & Settings and budget \\
+\midrule
+\endfirsthead
+\toprule
+Method & Attribution of a candidate cause & Settings and budget \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Saliency & Absolute gradient of the single read with respect to the cause's memory cell. & None. \\
+Gradient times input & Absolute value of the cell's value times that gradient; equal to DeepLIFT
+with an all-zero reference. Uses its own value cell (Methods). & None. \\
+Guided backpropagation & Absolute gradient after keeping only positive gradients (the rule is
+applied once; there are no layers). & None. \\
+SmoothGrad & Mean absolute gradient at noisy copies of the memory. & 50 samples; noise standard
+deviation 8 on all 128 cells. \\
+Integrated gradients & Absolute value of (cell value minus reference) times the mean gradient along
+the straight path. & Reference all zeros; 64 steps. Other references (mean value, random bytes,
+frame 45) in Supplementary Note~\ref{supp:note-attribution}. \\
+Expected gradients & Absolute value of the mean, over drawn references and path points, of (cell
+value minus reference) times the gradient. & 64 references drawn from the memory after frames 1 to
+90 of the same run; 5 seeds; faithfulness from the first seed, sufficiency and minimality from the
+mean over 5. \\
+Occlusion & Absolute output change after zeroing the cause's cell (or the background colour, or the
+joystick action). & One re-run per cause. \\
+Extremal perturbation & Absolute output change after zeroing the cause alone; causes in the selected
+mask receive their larger change plus the largest single change. & Greedy mask of at most a quarter
+of the causes, adding the cause that changes the output most. \\
+RISE & Absolute deviation from the mean over cells of the cell's importance: the output averaged
+over masks, weighted by whether the mask keeps the cell. & 500 masks; keep probability 0.5; dropped
+cells set to 0. \\
+LIME & Absolute coefficient of a weighted linear fit of the output to which cells are kept. & 300
+samples (the first keeps all cells); keep probability 0.5; dropped cells set to 0; exponential
+kernel on cosine distance, width 0.75 times the square root of the number of cells; ridge
+$10^{-6}$; 4 further refits for variability only. \\
+KernelSHAP & Absolute Shapley value from a weighted least-squares fit; the values sum to the change
+between keeping all cells and setting all to 0. & 512 coalitions; sizes drawn from the Shapley
+kernel and rows also weighted by it; ridge $10^{-8}$. \\
+On-distribution counterfactual & Absolute output change when the cell takes its value from the chosen
+earlier frame. & Frames 15, 22, 30, 45, 60, 67, 75 and 80; per output, the frame whose values,
+substituted for all candidate cells at once, change that output most. \\
+\end{xltabular}
+
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}
+  >{\raggedright\arraybackslash\hsize=1.3\hsize}X
+  >{\raggedright\arraybackslash\hsize=1.0\hsize}X
+  >{\raggedright\arraybackslash\hsize=0.9\hsize}X
+  >{\raggedright\arraybackslash\hsize=0.8\hsize}X@{}}
+\caption{\textbf{Protocols for the 10 mechanistic methods.} The columns give the method, what it reads and its settings, and the comparisons used for faithfulness, sufficiency and minimality. The scoring columns describe what each score compares for the method named in the row. The term signed indicates that effects retain their sign. For minimality with signed effects, only increases count as changes. The fitted-line test denotes the sufficiency test defined in the Methods. In the cells, +17 and +37 denote the cell's value plus 17 or plus 37. A dash in a scoring column denotes an undefined score for that method.}\label{supp:tab:proto-mech}\\
+\toprule
+Method & Reads and settings & Faithfulness & Sufficiency & Minimality \\
+\midrule
+\endfirsthead
+\toprule
+Method & Reads and settings & Faithfulness & Sufficiency & Minimality \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Activation patching & Shared state. For $n$ candidate cells, $3n+1$ patches: +17, the cell's value
+from runs with LEFT or RIGHT as action 90 (different in 22 of 1,250), and the background colour.
+Outputs: the 2 candidate cells moved most by any cause, and the position output. & Own outputs: 1
+minus the largest difference from the same writes repeated from a fresh start; position output:
+Pearson correlation of the same. 1 in every game (determinism check). & Fitted-line test. &
+Standard rule, signed. \\
+Attribution patching & Same patches and outputs. Slope from two re-runs at the value plus and minus
+1 (one-sided at 0 and 255), times the patch size. & Pearson correlation of estimated with exact
+effects. & Fitted-line test. & Standard rule, signed. \\
+Interchange interventions with alignment search & One variable per candidate cell, plus the
+background colour. Writes +17 (or the light colour) into the aligned cell; control: the next cell.
+& Share of variables whose aligned cell reads back the written value at frame 90; 1 by
+construction. & Fitted-line test. & Standard rule, signed. \\
+Path patching & Sender cell +17 at frame 90; after one frame, all other candidate cells restored; a
+link if the receiver differs at frame 105. & F1 against true direct links (same procedure with 0,
++17, +37); 1 by convention if both sets are empty. & -- & True links over recovered links; -- if
+none. \\
+Automated circuit discovery & Effect of +17 on each cell on every other cell at frame 105; 2 to 10
+thresholds (midpoints between effects); the best F1 is kept. & F1 at the best threshold against
+true links (0, +17, +37). & Share of all candidate cells unchanged at frame 105 after +17 on every
+cell without a kept outgoing link, the overwritten cells included. & True links over discovered
+links; -- if none. \\
+Causal scrubbing & Hypothesis from the true data flow: its end cells (1 to 18 per game) and all
+cells upstream. Each outside cell set to its other values among 0, +17 and +37, one at a time and
+all at once. Wrong hypothesis: one upstream cell swapped for one outside cell. & Share of output
+read-outs unchanged. & Same trials and value as faithfulness. & Standard rule; named cells are the
+circuit cells. \\
+Linear probing with control tasks & 600-frame recording. Each candidate cell's value in 4 bins,
+predicted from the other 127 cells (least squares, ridge 0.01; 70\% of frames to fit, 30\% to
+test). Control task: a random label for each value. Decodable: accuracy at least 0.5 and
+selectivity at least 0.1. & Pearson correlation of selectivity with whether a +17 write persists in
+the cell (interchange record). & -- & Standard rule on positive selectivity. \\
+Logit and tuned lens & 48 runs of frames 90 to 105: 1 unchanged, 1 with RIGHT as action 90, 46 with
+one cell raised by 17, 34, 64, 128 or 200. Ridge maps (penalty 0.001) from the 128 cells at each
+frame; 34 runs to fit, 14 to test. & Share of map weight on true causes at the first frame where
+held-out $R^2$ reaches 0.9, over the variables that reach it. & -- & Standard rule over all 128
+cells. \\
+Sparse autoencoder & Recording as for dimension reduction; standardized cells. ReLU autoencoder,
+4,000 steps of gradient descent; 9 settings (16, 32 or 64 features; sparsity 0.01, 0.05 or 0.2);
+the best held-out reconstruction is kept (every fifth frame held out). A feature matches a cell at
+absolute correlation 0.7. & Spearman correlation of per-cell recovery (best correlation times
+decoder weight) with true importance (largest pixel change under 0 or +17). & Pearson correlation
+of recovery with the pixel change under +37. & Standard rule. \\
+Dictionaries & Same recording. Factorization, principal components and a small autoencoder with 8
+factors (also 4 and 12); only the factorization with 8 factors is scored. An atom's effect: remove
+it, write the reconstruction at frame 90, re-run to frame 105. & Spearman correlation of match
+strength with causal effect. & Pearson correlation of the effect with that of the same removal
+under a fixed, different joystick sequence. & Named: matched atoms; true: atoms with an effect. \\
+\end{xltabular}
+}

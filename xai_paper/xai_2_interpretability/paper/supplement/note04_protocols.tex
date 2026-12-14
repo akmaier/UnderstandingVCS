@@ -1,0 +1,49 @@
+% note04_protocols.tex: Supplementary Note 4 (per-method protocols), replaces the old S1.
+% Step G2 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code
+% against the runner code (commit 56e3a03, unchanged since) and the records; on insertion \~ -> ~ and
+% no other change. Tables in note04_protocol_tables.tex (bodies by Claude Code, legends by ChatGPT).
+% Temporary alias label supp:protocols for the old S-files that still cite S1; remove in step G4.
+
+\section*{Supplementary Note 4: Per-method protocols}\label{supp:note-protocols}\label{supp:protocols}
+
+Supplementary Table~\ref{supp:tab:proto-neuro}, Supplementary Table~\ref{supp:tab:proto-attr} and
+Supplementary Table~\ref{supp:tab:proto-mech} describe the protocols for the 30 methods. They
+specify what each method reads, its settings and budget, and what its scores compare. The Methods
+define the shared state, the candidate causes, the outputs, and faithfulness, sufficiency and
+minimality. Supplementary Notes 1 to 3 and Extended Data Tables 1 to 3 report the results.
+
+The shared state follows 90 frames of random joystick actions with seed 0. Interventions occur at
+frame 90, and outputs are read at frame 105, after a 15-frame window. Each labelled memory cell is
+set separately to its value plus 17 and to 0. The other causes are setting the graphics chip's
+background colour register to a light value and taking the joystick action RIGHT at frame 91. There
+are 8 to 54 candidate causes per game.
+
+Each method runs with one fixed setting for ranking. Automated circuit discovery is the only method
+whose setting is chosen by comparison with the true causes. It reports the F1 at the best of 2 to 10
+thresholds, which favours this method. The sparse autoencoder selects its size and sparsity from 9
+settings by reconstruction of held-out frames, without using the true causes. Other references for
+integrated gradients and other dictionary methods and sizes are tested but not ranked.
+
+All random seeds are fixed, including each sampling method's own fixed seed. Supplementary Note 2
+reports variation in the scores of LIME, expected gradients, RISE and KernelSHAP. The 12 attribution
+methods and activation patching have two records per game. One record covers the value output for
+attribution methods or the method's own outputs for activation patching. The other covers the
+position output. All other methods have one record per game. Supplementary Notes 1 to 3 list missing
+game records and undefined scores.
+
+All 12 attribution methods use the same scoring rules. Faithfulness is the Pearson correlation
+between attribution magnitudes and absolute true effects across candidate causes. Sufficiency uses
+the fitted-line test. Minimality uses the standard rule. It divides the number of candidate causes
+whose intervention changes the output by the number the method names, capped at 1. A method names a
+cause if its attribution exceeds one millionth of the largest attribution. Eleven of the 12 methods
+assign the same attribution to both causes of a memory cell. No attribution method assigns weight to
+the background colour or the joystick action in any record.
+
+For activation patching, attribution patching and interchange interventions with alignment search,
+the scored items are pairs of a patch and an output. Effects retain their sign, and only increases
+count as changes for minimality.
+
+Recordings begin at start-up, follow the shared random actions to frame 105 and continue without
+joystick input. The tables give their lengths, and their true effects come from the shared state.
+
+\input{supplement/note04_protocol_tables}

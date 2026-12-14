@@ -1,0 +1,49 @@
+% note05_coverage.tex: Supplementary Note 5 (games, labels and coverage), replaces the old S3 text
+% (its tables are in Extended Data Table 6).
+% Step G2 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code
+% against the runner code (commit 56e3a03, unchanged since) and the records; on insertion \~ -> ~ and
+% one hand edit approved by Siqi Chen ("in OCAtari's code for"). Facts: t3/import_labels.py and
+% candidates_<game>.json (Amidar, Robot Tank, Up'n Down: 0 labels), common/game_sets.jl (scored set
+% from the label check and the reference only), repro/p2_stream_check.md (44/44, frames 0-105),
+% bug_fix_log.md (Pitfall negative control).
+% Temporary alias labels for the old S-files that still cite S3 (supp:coverage, supp:scoredset,
+% supp:tab:coverage, supp:tab:t3coverage); remove in step G4.
+
+\section*{Supplementary Note 5: Games, labels and coverage}\label{supp:note-coverage}\label{supp:coverage}\label{supp:scoredset}\label{supp:tab:coverage}\label{supp:tab:t3coverage}
+
+All 64 games run on the software copy in Julia. With a fixed joystick sequence, the copy matched the
+reference emulator xitari~\cite{xitari} exactly across all 64 games. The comparison covered memory
+over 30 frames and the screen over 60 frames~\cite{maier2025vcs}.
+
+External labels come from the published source code of two annotation sets.
+AtariARI~\cite{anand2019unsupervised} provides memory addresses for 22 games, all of which are also
+covered by OCAtari. OCAtari~\cite{delfosse2023ocatari} provides memory-mode code for 54 of the 64
+games and converts memory values to screen positions. Our import finds no memory-cell label in
+OCAtari's code for Amidar, Robot Tank or Up'n Down. Thus 51 games carry labels and 13 carry none
+(listed in the legend of Extended Data Table 6). A label spanning several cells becomes one label
+per cell.
+
+A game is scored if at least 4 candidate causes change the position output by more than 0.5. At
+least one labelled cell must also move an object in the label check. A cell passes if changing it
+changes the screen. Both criteria come from the exact intervention reference and the label check,
+not from any method's output. Seven labelled games fail. Crazy Climber, Pooyan and Time Pilot have
+too few causes meeting the threshold. Beam Rider has no moving object in the label check. Asteroids,
+Battle Zone and Star Gunner fail both criteria. Extended Data Table 6 lists every labelled game.
+
+Frame 105 lies beyond the 30 and 60 frames checked previously. For each of the 44 scored games, we
+replayed the exact action stream through the methods' start-up and step code. Start-up comprises 60
+frames without action, 4 reset frames and the game's own start-up actions. The comparison uses
+xitari with its random seed fixed rather than taken from the clock. All 128 memory cells and every
+screen pixel match at every frame from start-up to frame 105 in all 44 games. As a negative control,
+Pitfall's stream was compared with a run without its start-up actions. The runs differ at the first
+frame, so the check detects such errors. Each scored state is also run twice from start-up and
+checked for identity (Methods).
+
+Most methods have records in all 44 scored games. Connectomics, Granger causality and automated
+circuit discovery have records in 38 games. Spike-word correlations have records in 36, and local
+field potentials and the sparse autoencoder in 42. Linear probing has records in 44 games, but
+faithfulness is defined in 26. Supplementary Notes 1 to 3 explain these gaps, and Extended Data
+Tables 1 to 3 give the counts.
+
+Cartridge programs are third-party software and are not redistributed. A Supplementary Table lists
+their SHA-256 hashes.
