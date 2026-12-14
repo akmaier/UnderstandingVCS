@@ -1,0 +1,49 @@
+% tab_cartridges.tex: Supplementary Tables of the cartridge files (hashes; sources of the 11 files that
+% differ from AutoROM 0.6.1). Replaces the old S8. Table bodies and the \hash macro kept from S8 (checked
+% 2026-12-14); legends by ChatGPT (step G4), as received.
+
+\makeatletter
+\def\hash#1{{\ttfamily\footnotesize\@hashaux#1\relax}}
+\def\@hashaux#1{\ifx\relax#1\else#1\discretionary{}{}{}\expandafter\@hashaux\fi}
+\makeatother
+
+\begin{longtable}{@{}p{3.0cm}p{9.0cm}@{}}
+\caption{\textbf{SHA-256 hashes of the cartridge files.}
+The columns identify each of the 64 games and give the hash computed over its raw cartridge image with \texttt{shasum -a 256}. The cartridge programs (ROMs) are third-party software and are not redistributed. Readers can check their own files against these hashes. All scores and checks refer to these files. For 53 games, including the six running examples, the files are identical to those installed by AutoROM version 0.6.1 (checked on 14 December 2026). Our file \texttt{videochess} is AutoROM's \texttt{video\_chess}. A dagger marks the six running examples. A double dagger marks the 11 games with files from other releases of the same games.}
+\label{supp:tab:romhashes} \\
+\toprule
+Game & SHA-256 \\
+\midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{\footnotesize Supplementary Table~\ref{supp:tab:romhashes} (continued)}\\
+\toprule
+Game & SHA-256 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\input{supplement/rom_hash_rows}
+\end{longtable}
+
+\begin{table}[h]
+\footnotesize
+\caption{\textbf{Sources of cartridge files that differ from AutoROM.}
+The rows cover the 11 games whose files differ from those installed by AutoROM version 0.6.1. The columns give the game, the source title in the ROM collection as recorded in the repository's ROM manifest, and the number of differing bytes. Byte counts compare our file with the AutoROM file of the same name. File sizes agree in every case. The final column indicates whether the game is one of the 44 scored games. Nine of the 11 games are scored.}\label{supp:tab:romsources}
+\begin{tabular}{@{}lp{7.0cm}rl@{}}
+\toprule
+Game & Source of our file & Bytes differing & Scored \\
+\midrule
+\texttt{asteroids} & Asteroids (1981) (Atari, Brad Stewart -- Sears) (CX2649 -- 49-75163) & 2,627 & no \\
+\texttt{boxing} & Boxing (Unknown) & 26 & yes \\
+\texttt{enduro} & curated file (no collection title recorded) & 1 & yes \\
+\texttt{ice\_hockey} & Ice Hockey (Canal 3 -- Intellivision) & 28 & yes \\
+\texttt{pacman} & Pac-Man (1982) (Atari, Tod Frye -- Sears) (CX2646 -- 49-75185) & 3,195 & yes \\
+\texttt{pitfall} & curated file (no collection title recorded) & 2 & yes \\
+\texttt{skiing} & Skiing (2600 Screen Search Console) (Jone Yuan Telephonic Enterprise Co) & 26 & yes \\
+\texttt{surround} & Surround (1977) (Blockade) (Atari, Alan Miller) (CX2641, CX2641P) (PAL) & 113 & no \\
+\texttt{tennis} & Tennis (Star Game) (007) & 26 & yes \\
+\texttt{venture} & Venture (1987) (Atari) (CX26145) & 1 & yes \\
+\texttt{video\_pinball} & Video Pinball (Unknown) & 2 & yes \\
+\botrule
+\end{tabular}
+\end{table}

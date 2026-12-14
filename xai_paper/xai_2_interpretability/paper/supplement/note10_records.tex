@@ -1,0 +1,73 @@
+% note10_records.tex: Supplementary Note 10 (records and glossary), replaces the old S2.
+% Step G4 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code, inserted
+% as received (\~ -> ~ only). Glossary rows by ChatGPT, typeset by Claude Code.
+% Facts: record fields (e.g. phaseC_mechanistic/out/das_pong.json), compare/leaderboard.py.
+
+\section*{Supplementary Note 10: Records and glossary}
+\label{supp:note-records}
+
+Each method writes one record per game and output. The record is a JSON file, often accompanied by
+an array file, in an \texttt{out/} folder of its group. It identifies the method, the game, the
+state and the output. It also stores the method's own score and the name of that score. The seed,
+code version and time are stored in the record.
+
+The field \texttt{extra} contains method-specific results. Its part \texttt{triad} holds the values
+of faithfulness, sufficiency and minimality, with a note on how each score was computed.
+
+The script \texttt{compare/leaderboard.py} reads the records to obtain the scores. It skips records
+from the single-game pilot runs and those for the whole-program gradient. The results of these runs
+are reported separately. The script takes the values of faithfulness, sufficiency and minimality
+from \texttt{extra.triad}. For local field potentials and dimension reduction, it uses the record's
+own score. Each score is limited to the range 0 to 1. The scores are averaged within each game and
+then over games.
+
+Supplementary Table~\ref{supp:tab:glossary} defines the terms used in the article and the
+Supplementary Information. It distinguishes a record, which contains results for a method, from a
+recording, which is a run of the program. It also distinguishes the true effect of a candidate cause
+on an output from the true causal map, which contains all such effects. The definitions of the value
+output and position output specify what is read at the end of the intervention window. The table
+distinguishes the single read used by gradient methods from the whole-program gradient. It also
+defines the scoring terms, the external labels and the label check.
+
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}
+  >{\raggedright\arraybackslash}X@{}}
+\caption{\textbf{Glossary of terms used in the article and the Supplementary Information.}
+Each row gives a term and its meaning. The definitions specify the interventions, the shared state, the outputs and the scores. Other entries define the method groups, the external labels and the label check, the forms of gradient computation, and the games. Where given, frame numbers specify the timing of a change, state, read or recording.}\label{supp:tab:glossary}\\
+\toprule
+Term & Meaning \\
+\midrule
+\endfirsthead
+\toprule
+Term & Meaning \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+candidate cause & At frame 90, setting a labelled memory cell to its value plus 17 or 0, or the background colour register to a light value; joystick action RIGHT at frame 91. \\
+exact intervention reference & Re-running the exact program from the shared state with one candidate cause applied and everything else unchanged. \\
+true effect & The change of an output at frame 105 under one candidate cause. \\
+true causal map & The true effects of all candidate causes on an output. \\
+shared state & State after 90 frames of random joystick actions (seed 0) from start-up. Every method uses this state. Outputs are read at frame 105, after a 15-frame window. \\
+value output & The value of one labelled memory cell at frame 105. \\
+position output & The number of screen pixels at frame 105 that differ from the frame without intervention. \\
+method under test & One of the 30 interpretability methods. \\
+faithfulness & Agreement from 0 to 1 between an explanation and the true causal map. Negative correlations count as 0. \\
+sufficiency & Whether an explanation predicts the effects of interventions not used to build it. \\
+minimality & Number of candidate causes whose intervention changes the output, divided by the number of causes the method names, capped at 1. \\
+plausibility & One fixed value per method tradition for how convincing its explanations are taken to be. Not a measurement. \\
+groups & Causal and intervention methods (11), gradient and correlation methods (14) and neither (5), assigned by method tradition. \\
+convincing but not faithful & Plausibility at least 0.7 and faithfulness at most 0.4. \\
+external labels & Names of memory cells taken from the AtariARI and OCAtari annotation sets. \\
+label check & A labelled cell passes if changing it by 4 or 8 in either direction changes the screen within 1 to 4 frames without joystick input. \\
+single read & The one read of memory at frame 90 that gradient methods differentiate. \\
+smooth position read-out & An interpolation that makes a pixel vary smoothly with the memory value holding an object's position, without changing the program's outputs. \\
+whole-program gradient & The gradient from an output at frame 105 back to memory at frame 90 through every instruction. \\
+six running examples & Pong, Breakout, Space Invaders, Seaquest, Ms. Pac-Man and Q*bert. \\
+44 scored games & The labelled games with at least 4 candidate causes that change the position output by more than 0.5 and a labelled cell that moves an object. \\
+record & The JSON file of one method on one game and output. \\
+recording & A run from start-up that follows the shared random actions to frame 105 and continues without joystick input. \\
+\end{xltabular}
+}

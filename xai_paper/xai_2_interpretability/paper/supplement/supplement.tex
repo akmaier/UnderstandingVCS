@@ -20,12 +20,13 @@
 \appendix
 
 %% Breakable monospaced JSON key: lets long under_scored keys wrap inside narrow table
-%% columns. Used by S5 (number provenance). Defined here so the S-files stay self-contained.
+%% columns (breaks after _, . and /). Used by the tables of Notes 9 and 10.
 \providecommand{\jkey}[1]{\texttt{\expandafter\jkeyaux#1\relax}}
 \makeatletter
 \def\jkeyaux#1{\ifx\relax#1\else
   \ifx_#1\discretionary{}{}{}\char`\_\else
-    \ifx.#1\discretionary{}{}{}.\else#1\fi\fi
+    \ifx.#1\discretionary{}{}{}.\else
+      \ifx/#1/\discretionary{}{}{}\else#1\fi\fi\fi
   \expandafter\jkeyaux\fi}
 \makeatother
 
@@ -37,20 +38,7 @@
 \renewcommand{\thesection}{S\arabic{section}}
 \setcounter{section}{0}
 
-This Supplementary Information records what the main paper summarizes. We give the
-per-method protocols (\Sectionname\ref{supp:protocols}) and the leaderboard schema with its glossary
-(\Sectionname\ref{supp:schema}). We give the coverage and applicability of every method across games
-and output regimes (\Sectionname\ref{supp:coverage}). We map each headline claim to its evidence
-(\Sectionname\ref{supp:claims}). We trace the provenance of every headline number down to the record
-file and command that produced it (\Sectionname\ref{supp:provenance}). We state plainly what the
-paper does not claim (\Sectionname\ref{supp:notclaimed}). We give the plausibility-proxy rubric and
-its sensitivity analysis (\Sectionname\ref{supp:plausibility}). We list a SHA-256 hash for
-each ROM in the bit-exact roster (\Sectionname\ref{supp:romhashes}), so the exact game
-binaries can be verified without our redistributing them.
-The correctness triad $\mathrm{F}\wedge\mathrm{S}\wedge\mathrm{M}$ used throughout is the
-one defined in the main Methods (\Sectionname\ref{sec:triad}); we reference it here rather than restating it. The
-benchmark scores 30 interpretability methods together with the intervention oracle (\Sectionname\ref{sec:oracle})
-as a positive control, for 31 leaderboard rows in total.
+%% Step G4 (2026-12-14): the old introduction (a guide to S1 to S8) is removed; S1 to S8 are replaced.
 
 %% NMI rewrite, step G1 (2026-12-14): Supplementary Notes 1 to 3 (method-by-method results).
 %% Step G2 (2026-12-14): Notes 4 and 5 replace S1 and S3 (files kept, no longer input). The rest of
@@ -65,6 +53,7 @@ as a positive control, for 31 leaderboard rows in total.
 \input{supplement/note07_notclaimed}
 \input{supplement/note08_plausibility}
 
-\input{supplement/S2_benchmark_schema}
-\input{supplement/S5_number_provenance}
-\input{supplement/S8_rom_hashes}
+%% Step G4 (2026-12-14): Notes 9 and 10 and the cartridge tables replace S5, S2 and S8.
+\input{supplement/note09_provenance}
+\input{supplement/note10_records}
+\input{supplement/tab_cartridges}
