@@ -265,18 +265,21 @@ omitting one tradition each. See Supplementary Information for the rubric and an
 % E3, written 2026-12-14: "Methods under test and aggregation", "Smooth position read-out and
 % whole-program gradient", "Statistics", "Use of large language models" -- text by ChatGPT from a
 % fact sheet in two rounds (round 2: corrections C1 to C14 for omissions and unclear sentences),
-% as received; changes on insertion only: \~ -> ~ and 95% -> 95\%. Facts from the code and every
-% record: method list and traditions (compare/leaderboard.py TRADITION), not-applicable methods
-% (na_audit records), games per method, read-out (common/shared_testbed_impl.jl
-% _st_pick_position_cause, _st_sampler_position_read), six-game test
+% as received; changes on insertion only: \~ -> ~ and 95% -> 95\%; then six hand edits approved
+% by Siqi Chen, shortened to stay within 960 words (opening sentence, cells 49 and 54, "They do
+% not apply", integrated-gradients references, whole-program gradient not ranked, last sentence
+% on LLM use), and the Spearman sentence of Statistics removed because it repeats the
+% Plausibility subsection. Facts from the code and every record: method list and traditions
+% (compare/leaderboard.py TRADITION), not-applicable methods (na_audit records), games per
+% method, read-out (common/shared_testbed_impl.jl _st_pick_position_cause,
+% _st_sampler_position_read), six-game test
 % (phaseB_attribution/sampler_on/run_sampler_faithfulness.jl: cells 49 and 54 in all six games),
 % whole-program gradient (NUMBERS_OF_RECORD.md), resampling (compare/position_bootstrap.py
 % 20,000; compare/uncertainty.py 2,000), LLM use (git history; Paper 1 statement as model).
 
 \subsection{Methods under test and aggregation}\label{sec:scoring}
 
-We test 30 methods at the shared state with identical candidate causes, grouping by tradition,
-not program re-runs.
+We test 30 methods and group them by tradition, not by whether they re-run the program.
 
 Eight analyses follow Jonas and Kording~\cite{jonas2017could}, replacing neurons with memory
 cells: connectomics, single-unit lesions (causal and intervention); tuning curves, spike-word
@@ -309,7 +312,7 @@ and linear probes trained from the shared state through frame 600 without joysti
 Supplementary Information.
 
 Six further methods require parts this machine lacks: convolutional feature maps, attention,
-learned channels or a learned policy. They are unscored (Fig.~\ref{fig:taxonomy}):
+learned channels or a learned policy. They do not apply (Fig.~\ref{fig:taxonomy}):
 Grad-CAM~\cite{selvaraju2017gradcam}, Grad-CAM++~\cite{chattopadhyay2018gradcampp}, class
 activation mapping, attention rollout~\cite{abnar2020quantifying}, policy distillation into a
 decision tree (VIPER)~\cite{bastani2018verifiable} and feature visualization with concept
@@ -346,26 +349,26 @@ its first changed pixel. Gradients reach a candidate cause in 32 of 44 games. In
 cell moves a compact object (zero gradient); in one, the gradient reaches a non-candidate cell.
 
 The six-game test (Fig.~\ref{fig:sampler}) intervenes at frame 120, reading 30 frames later
-without joystick input throughout. All six games use cells 49 and 54, holding Pong's horizontal
-and vertical ball positions. We choose whichever changes more pixels when increased by 24. We
-read the first pixel changed by either increase. In Breakout, Ms. Pac-Man and Seaquest, neither
-cell changes the screen. The read pixel defaults to the screen centre; the read-out has nothing
-to move. That pixel's value is the position output. We test saliency, gradient times input,
+without joystick input throughout. All six games use cells 49 and 54, which hold the ball's
+coordinates in Pong. We choose whichever changes more pixels when increased by 24. We read the
+first pixel changed by either increase. In Breakout, Ms. Pac-Man and Seaquest, neither cell
+changes the screen. The read pixel defaults to the screen centre; the read-out has nothing to
+move. That pixel's value is the position output. We test saliency, gradient times input,
 SmoothGrad, integrated gradients (all-zero input) and expected gradients. Faithfulness is the
 Pearson correlation between attribution weights and true pixel changes. Attributions list cause
 weights, not game concepts, so concept-naming scores are zero by construction for every method,
 with the read-out off and on.
 
-Ranking integrated gradients use 64 steps from all-zero memory. Other references are the mean
-memory value, one random memory state and the same game's earlier memory. Faithfulness varies by
-up to 1.00 across games and outputs (Fig.~\ref{fig:representativeness}).
+In the ranking, integrated gradients use 64 steps from all-zero memory. Other references are the
+mean memory value, one random memory state and the same game's earlier memory. Changing the
+reference changes faithfulness by up to 1.00 (Fig.~\ref{fig:representativeness}).
 
 For saliency and gradient times input, we differentiate both frame 105 outputs back to frame 90
 memory across 44 games (57,073 to 106,547 processor instructions each). Reads from the graphics
 chip and the memory and timer chip are constants. The backward pass uses the surrogate gradient
 of the straight-through estimator~\cite{bengio2013estimating}. We save states every 200
-instructions, checking each segment's forward memory and registers against the exact machine. We
-score these like saliency outside the ranking.
+instructions, checking each segment's forward memory and registers against the exact machine.
+These gradients are scored like saliency but not ranked.
 
 \subsection{Statistics}\label{sec:statistics}
 
@@ -373,9 +376,8 @@ Confidence intervals are 95\% percentile intervals from resampling scored games 
 Each resample recomputes method means, group means and their difference. A game drawn twice
 counts twice; methods skip missing records. Group differences for all outputs and position
 outputs use 20,000 resamples. Other intervals use 2,000 (including Extended Data Table 4 and
-Figs.~\ref{fig:taxonomy} and~\ref{fig:representativeness}). Random seeds are fixed. Spearman rank
-correlation compares plausibility and faithfulness across 30 methods, with the sensitivity
-analysis above. We report no hypothesis tests or P values.
+Figs.~\ref{fig:taxonomy} and~\ref{fig:representativeness}). Random seeds are fixed. We report no
+hypothesis tests or P values.
 
 \subsection{Use of large language models}\label{sec:llm}
 
@@ -385,8 +387,8 @@ the scoring, statistics and figure scripts. ChatGPT (OpenAI) drafted the prose o
 from fact sheets. Claude Code prepared fact sheets from code and committed records, checking
 drafts against them. The authors designed the study and experiments, directed implementation and
 analyses, and checked every statement and number against code and committed results. Every
-experiment is versioned in Git. These practices reduce, but do not eliminate, specification risks
-in AI-generated code.
+experiment is versioned in Git. These practices limit, but do not eliminate, the risk that
+AI-generated code departs from its specification.
 
 % The old Methods (sections/03_methods.tex) is no longer input; the file stays in the repository
 % for comparison (fully disabled with \iffalse).
