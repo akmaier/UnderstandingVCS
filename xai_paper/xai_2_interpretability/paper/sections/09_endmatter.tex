@@ -8,7 +8,8 @@
 % GitHub link), with a Zenodo DOI snapshot for the published Code Availability statement
 % and an optional Code Ocean capsule for code peer review — NOT "released upon
 % acceptance". The companion emulator substrate is already public (arXiv:2606.22447;
-% github.com/akmaier/UnderstandingVCS). ROMs are not redistributed (AutoROM + SHA-256
+% github.com/akmaier/UnderstandingVCS). ROMs are not redistributed (SHA-256 hashes define them;
+% 53/64 identical to AutoROM 0.6.1, 11 other releases, checked 2026-12-14; SHA-256
 % hash table in the SI). The companion-paper roadmap is a brief forward pointer only
 % and does not lean on unpublished Papers 4/5 (improvement P3#37).
 %
@@ -22,17 +23,17 @@
 
 \backmatter
 
-\bmhead{Data availability}
-The interpretability scores reported here come from the committed analysis
-records in the repository. These records hold the per-method, per-game §R
-results and the aggregated cross-tradition leaderboard~\cite{leaderboardP2,faithfuldemoP2}.
-Every quantitative claim in the Article reads from one of these committed artifacts. No
-number is re-run or estimated. The game cartridges used as the subject are
-third-party Atari~2600 ROMs that we do \emph{not} redistribute. We follow the
-practice of the underlying emulator port~\cite{maier2025vcs}. We acquire the ROMs through
-the \texttt{AutoROM} retrieval procedure and report a SHA-256 hash for each ROM
-in the Supplementary Information. This lets others reproduce and verify the exact binaries
-independently. The recorded state trajectories used to
+\bmhead{Data availability} The interpretability scores reported here come from the committed
+analysis records in the repository. These records hold the per-method, per-game §R results
+and the aggregated cross-tradition leaderboard~\cite{leaderboardP2,faithfuldemoP2}. Every
+quantitative claim in the Article reads from one of these committed artifacts. No number is
+re-run or estimated. The game cartridges used as the subject are third-party Atari~2600 ROMs
+that we do \emph{not} redistribute. A SHA-256 hash for each ROM in the Supplementary
+Information defines the exact binaries, so others can verify that they run the same
+programs. For 53 of the 64 games, including all six running examples, these binaries are the
+files installed by the \texttt{AutoROM} tool (version 0.6.1). For the other 11 games, nine
+of them in the scored set, they are other releases of the same games, which the
+Supplementary Information lists with their sources. The recorded state trajectories used to
 train the sparse autoencoders and to run the patching and probing experiments are
 regenerated deterministically from those ROMs and the published action streams.
 

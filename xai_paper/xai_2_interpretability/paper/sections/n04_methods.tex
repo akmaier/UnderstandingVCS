@@ -12,6 +12,8 @@
 % value cell (gradxinput.jl select_content_cell: differs in 31/44 games; counterfactual.jl
 % pick_cf_content_idx: 15/44), all other attribution methods share saliency.jl's cell; the
 % position output counts every changed pixel and is the same for all methods.
+% ROM provenance stated as checked on 2026-12-14 (53/64 identical to AutoROM 0.6.1; bug_fix_log),
+% option chosen by Siqi Chen.
 % Hand edits by Siqi Chen, 2026-12-14: "excludes" -> "does not cover"; "On this machine," before n(u);
 % the two-case proof sketch and the pointer to a Supplementary proof replaced by the full proof
 % (drafted by Claude Code, approved by Siqi Chen).
@@ -48,9 +50,12 @@ effect.
 Of the 64 games, 54 have external labels for some memory cells. We require a verified moving
 object and at least 4 candidate causes (specified interventions) that change the position
 output by more than 0.5. Ten labelled games fail either condition, leaving 44 scored games
-(see Supplementary Information). Cartridge programs (ROMs) are obtained through AutoROM and
-are not redistributed. A Supplementary Table lists SHA-256 hashes identifying the ROM files
-for all 64 games.
+(see Supplementary Information). Cartridge programs (ROMs) are third-party software and are
+not redistributed. Their identities are fixed by SHA-256 hashes, listed for all 64 games in
+a Supplementary Table. For 53 of the 64 games, including all six running examples, the files
+are identical to those installed by the AutoROM tool (version 0.6.1). For the other 11
+games, among them 9 of the 44 scored games, our files are other releases of the same games;
+the table marks them and gives their sources.
 
 \subsection{Exact intervention reference}\label{sec:oracle}
 

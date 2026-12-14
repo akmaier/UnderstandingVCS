@@ -5,7 +5,8 @@
 > the substrate + commit pins, the result-record schema (SPEC §R) and where the
 > records live, the seeds + exact run command per phase, the packaged benchmark (so a
 > third party can score a new method end-to-end), the ROM provenance + action-stream
-> hashes (SHA-256 + AutoROM; ROMs are **not** redistributed — §5, `tools/xai_study/repro/`),
+> hashes (SHA-256; 53 of 64 identical to AutoROM 0.6.1, 11 are other releases — §5.2; ROMs are
+> **not** redistributed — §5, `tools/xai_study/repro/`),
 > the per-number artifact-traceability table (§6.5), and the figure-regeneration scripts.
 >
 > **Read-only doc.** Reproduces what is committed; it does not change any experiment
@@ -326,6 +327,14 @@ pip install autorom && AutoROM --accept-license          # the licensed ALE/Gymn
 python3 tools/xai_study/repro/make_hash_tables.py --verify   # asserts your bytes match
 ```
 This mirrors Paper 1 and `document_check.md` §D (Data availability).
+
+**Not all 64 ROMs are AutoROM's files** (checked 2026-12-14 against AutoROM 0.6.1; see
+`bug_fix_log.md`). The six core games and 47 others are identical. Eleven differ: boxing,
+enduro, ice_hockey, pacman, pitfall, skiing, tennis, venture, video_pinball (all in the 44-game
+scored set) and asteroids, surround. Their identities are the hashes in
+`tools/rom_sweep/rom_sha256.txt`; their source titles are in `tools/rom_sweep/manifest.txt`.
+With AutoROM's files these 11 games run different programs, so their records cannot be
+reproduced bit for bit.
 
 ---
 
