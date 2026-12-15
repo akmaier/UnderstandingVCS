@@ -1,14 +1,19 @@
 %% supplement.tex: body of the Supplementary Information (Paper 2, NMI rewrite, step G).
 %% Input by supplementary.tex, the separate SI document (step G4, 2026-12-14); main.tex no longer
-%% inputs it. Notes are numbered by input order (numbering of the Paper 2 plan, chosen by Siqi Chen on
-%% 2026-12-14): 1-3 results by method (old Results 04-07), 4 protocols (old S1), 5 records and
-%% glossary (old S2), 6 games, labels and coverage (old S3 text), 7 claims and evidence (old S4),
-%% 8 sources of the numbers (old S5), 9 what the study does not claim (old S6), 10 plausibility
-%% rubric (old S7 text); then the cartridge tables (old S8). Supplementary Tables are numbered in
-%% order of appearance. The old S-files are kept in this folder but no longer input.
+%% inputs it. Notes are numbered by input order, and Supplementary Tables in order of appearance.
+%% Renumbered 2026-12-15 (approved by Siqi Chen) so that the main text and Methods cite every Note
+%% and Table in sequence (NMI; final checklist of the Paper 2 plan). The content of each Note is
+%% unchanged. Order now: 1-3 results by method (old Results 04-07), 4 claims and evidence (old S4;
+%% was Note 7), 5 what the study does not claim (old S6; was 9), 6 games, labels and coverage (old S3
+%% text; was 6), followed by the cartridge tables (old S8; until 2026-12-15 a separate section at the
+%% end), 7 protocols (old S1; was 4), 8 plausibility rubric (old S7 text; was 10), 9 sources of the
+%% numbers (old S5; was 8), 10 records and glossary (old S2; was 5). Tables: 1 claims (was 5), 2-3
+%% cartridge files (were 8-9), 4-6 protocols (were 1-3), 7 plausibility rubric (unchanged), 8 sources
+%% of the numbers (was 6), 9 glossary (was 4). The old S-files are kept in this folder but no longer
+%% input.
 
 %% Breakable monospaced file name: wraps after _, . and / inside narrow table columns. Used by the
-%% tables of Notes 5 and 8.
+%% tables of Notes 9 and 10.
 \providecommand{\jkey}[1]{\texttt{\expandafter\jkeyaux#1\relax}}
 \makeatletter
 \def\jkeyaux#1{\ifx\relax#1\else
@@ -27,14 +32,11 @@
 \input{supplement/note01_neuroscience}
 \input{supplement/note02_attribution}
 \input{supplement/note03_mechanistic}
-\input{supplement/note04_protocols}
-\input{supplement/note05_records}
+\input{supplement/note04_claims}
+\input{supplement/note05_notclaimed}
 \input{supplement/note06_coverage}
-\input{supplement/note07_claims}
-\input{supplement/note08_provenance}
-\input{supplement/note09_notclaimed}
-\input{supplement/note10_plausibility}
-
-\clearpage
-\section*{Supplementary Tables on the cartridge files}
-\input{supplement/tab_cartridges}
+\input{supplement/tab_cartridges}% cartridge tables, part of Note 6
+\input{supplement/note07_protocols}
+\input{supplement/note08_plausibility}
+\input{supplement/note09_provenance}
+\input{supplement/note10_records}
