@@ -1,0 +1,38 @@
+# The 31 battery runners re-run by p2_regress.sbatch, one line each: name|path|game flag.
+# path is relative to tools/xai_study/. The flag takes the game name: most runners accept
+# --game <g>; gradxinput and na_audit only take --games <list>. All other settings are the
+# runners' defaults, which are the battery's (shared testbed: seed 0, 90-frame prefix,
+# 15-frame horizon; guided_backprop's sanity check on). Pilots and the e2e gradient control
+# are not part of the battery and are not listed.
+# Order: longest first (2026-12-11 timings), so the parallel slots finish together.
+lime|phaseB_attribution/lime.jl|--game
+rise|phaseB_attribution/rise.jl|--game
+gradxinput|phaseB_attribution/gradxinput.jl|--games
+kernelshap|phaseB_attribution/kernelshap.jl|--game
+expected_gradients|phaseB_attribution/expected_gradients.jl|--game
+path_patching|phaseC_mechanistic/path_patching.jl|--game
+activation_patching|phaseC_mechanistic/activation_patching.jl|--game
+ig_baseline_sweep|phaseB_attribution/ig_baseline_sweep.jl|--game
+guided_backprop|phaseB_attribution/guided_backprop.jl|--game
+counterfactual|phaseB_attribution/counterfactual.jl|--game
+smoothgrad|phaseB_attribution/smoothgrad.jl|--game
+perturbation|phaseB_attribution/perturbation.jl|--game
+occlusion|phaseB_attribution/occlusion.jl|--game
+saliency|phaseB_attribution/saliency.jl|--game
+attribution_patching|phaseC_mechanistic/attribution_patching.jl|--game
+sae|phaseC_mechanistic/sae.jl|--game
+dictionaries|phaseC_mechanistic/dictionaries.jl|--game
+das|phaseC_mechanistic/das.jl|--game
+A2_lesions|phaseA_kording/A2_lesions.jl|--game
+A3_tuning|phaseA_kording/A3_tuning.jl|--game
+acdc|phaseC_mechanistic/acdc.jl|--game
+A6_granger|phaseA_kording/A6_granger.jl|--game
+causal_scrubbing|phaseC_mechanistic/causal_scrubbing.jl|--game
+linear_probing|phaseC_mechanistic/linear_probing.jl|--game
+A7_dimred|phaseA_kording/A7_dimred.jl|--game
+A4_correlations|phaseA_kording/A4_correlations.jl|--game
+A5_lfp|phaseA_kording/A5_lfp.jl|--game
+logit_lens|phaseC_mechanistic/logit_lens.jl|--game
+A1_connectomics|phaseA_kording/A1_connectomics.jl|--game
+A8_wholestate|phaseA_kording/A8_wholestate.jl|--game
+na_audit|phaseB_attribution/na_audit.jl|--games

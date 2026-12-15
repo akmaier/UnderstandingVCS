@@ -34,6 +34,35 @@ measured before/after, and any conformance (PXC) numbers that moved.
   AutoROM runs different programs for these 11 games. Wording / follow-up to be decided by
   Andreas; the SHA-256 table remains the definition of the ROMs.
 
+### 📊 P2 regression check: the battery re-run on the 6 core games at 6560fe81 changes no paper number — 2026-12-11
+- **Why**: the P2 records come from the battery at 56e3a03 (2026-10-26). Later, jutari got the
+  exact STE join (52e8ac5e) and the relaxed-CPU hook (48670207).
+- **Run**: all 31 runners, default settings, `--game <g>`, in a separate worktree at 6560fe81
+  (Julia 1.12.6, Zygote 0.7.22). Pong ran first as a pilot (job 783780); the other five ran as an
+  array (job 783794). All 186 runs exited with 0.
+- **Result**: of the 263 committed records of these games,
+  - 145 are identical (pong: all 44, bit for bit, npz included);
+  - 107 differ by less than 1e-6;
+  - 11 differ more: three only in text, and eight are rounding effects in iterative fits
+    (largest: A4 qbert F 0.0487 → 0.0481; A5 clock-variance fractions up to 8.5e-4).
+  Regenerated aggregates: 0 values change at 3 decimals. The headline 0.324 [0.297, 0.351] and
+  the position gap 0.338 [0.293, 0.383] are unchanged.
+  Details: `tools/xai_study/repro/p2_regress_check.md`.
+- **Gotchas**:
+  - `tools/cluster/xai_array_jl.sbatch --array=0-5` does not fit this. It takes one runner per
+    submission and passes `--shard`, which most runners ignore, so every array task would run
+    all core games into the same files. Use `tools/xai_study/repro/p2_regress.sbatch`.
+  - Single-game runs also rewrite the combined and summary files (`A1_connectomics.json`,
+    `*_core_summary.json`, `na_audit_combined.json`, `phaseB_attribution/na_audit.md`). Reset
+    them before regenerating the leaderboard.
+  - Some records store `extra.candidates_file` as an absolute path (A1, A2, A8, ACDC), so it
+    differs between machines. The compare script ignores it.
+  - The LME compute nodes have no numpy, so `compare/uncertainty.py`,
+    `position_bootstrap.py` and `faithful_demo.py` fail there. The aggregates were regenerated on
+    a laptop from the re-run records.
+  - Pong (one node) was bit-identical, while the five others (another node) drift at the
+    rounding level. Node vs. STE join was not separated.
+
 ### ⚠️ FASTHARD full-system Pallas kernel: exact on the GPU but ~100 frames/s; 15 min compiles — 2026-12-06
 - **Measured** (lme49, RTX A6000): the compiled full-system kernel (`tools/fasthard/pallas_full`)
   is bit-exact vs the XLA engine (pong/seaquest, fb) and its flips equal `fast/flip.py`, but runs

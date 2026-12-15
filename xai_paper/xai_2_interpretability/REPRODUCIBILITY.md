@@ -227,6 +227,18 @@ The leaderboard re-orients each committed record's `value`/`extra.triad.F` onto 
 reporting axes (faithfulness X vs a transparent plausibility proxy Y) and runs an
 embedded self-check; it does **not** re-run any experiment.
 
+### Regression check — re-run the battery on the core games and diff with the records
+`tools/xai_study/repro/p2_regress.sbatch` re-runs all 31 runners on one game, in a separate
+checkout, because the runners overwrite `out/`. The runners and their flags are listed in
+`tools/xai_study/repro/p2_regress_runners.txt`.
+
+`tools/xai_study/repro/p2_regress_compare.py` compares the re-run records and the
+regenerated aggregates with the committed ones.
+
+Run at `6560fe81` on 2026-12-11 for the 6 core games, after the jutari changes of
+2026-12-03: no paper number changes at 3 decimals. The method, the per-record table and the
+explained differences are in `tools/xai_study/repro/p2_regress_check.md`.
+
 ---
 
 ## 4. The packaged benchmark (E6-2) — score a new method end-to-end

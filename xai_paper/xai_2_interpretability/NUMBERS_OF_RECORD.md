@@ -4,6 +4,11 @@ From compare/out/leaderboard.json + position_bootstrap.json. Scored battery = **
 Re-derived 2026-10-26 after every game boots with its real RomSettings (was GenericRomSettings for 37 games):
 the gate and T3 labels were recomputed, which added asterix, enduro, skiing and removed beam_rider (42 → 44),
 and the whole battery was re-run (cluster jobs 780453/780454). Previous 42-game values in git history (f547e960^).
+**Re-checked 2026-12-11 at `6560fe81`** (after the STE join and the relaxed-CPU hook landed in jutari).
+- The 31 runners were re-run on the 6 core games. Of the 263 committed records, 145 are identical,
+  107 differ by less than 1e-6, and 11 show small differences that are explained.
+- The regenerated aggregates change no value at 3 decimals; the headline gaps below are unchanged.
+- Details: `tools/xai_study/repro/p2_regress_check.md`.
 
 ## Headline (family-mean gaps; CI = bootstrap over games, the paper's convention)
 - **All-regime gap = 0.324**, 95% CI **[0.297, 0.351]** (excludes zero). Family means: causal/intervention **0.709** (n=11 methods) vs gradient/correlational **0.384** (n=14). (6-game: 0.297 [0.232,0.375].)
