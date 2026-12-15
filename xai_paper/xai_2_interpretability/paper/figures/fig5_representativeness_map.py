@@ -260,8 +260,8 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
             score_label="gradient, positions",
             score_ci=None,  # position-specific number has no CI in the records
             score_note=f"{grad_n_games} games",
-            nn_main=("Shattered or saturated gradients;\n"
-                     "non-differentiable argmax and\nindex read-outs."),
+            nn_main=("Noise-like or flat gradients;\n"
+                     "selecting the largest entry or\nan index gives no useful gradient."),
             nn_full=("Shattered / saturated gradients; non-\n"
                      "differentiable argmax & index readouts\n"
                      "(analogue refs G1, G2)."),
@@ -272,7 +272,7 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
             vcs_main=("Scrambling the program changes\n"
                       f"{ade_ram_lo:.0f} to {ade_ram_hi:.0f} of 128 memory bytes,\n"
                       "yet the saliency map stays\n"
-                      f"identical (cosine {ade_cos:.3f}) in all\n"
+                      f"identical (similarity {ade_cos:.3f}) in all\n"
                       f"{ade_games} games."),
             vcs_full=("Program-randomization test: saliency\n"
                       f"cosine = {ade_cos:.3f} to the real map while\n"
@@ -283,8 +283,8 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
             score_label="change in the map",
             score_ci=None,            # derived margin, no CI in the records
             score_note=f"{ade_games} games",
-            nn_main=("Saliency unchanged under model\n"
-                     "and label randomization; behaves\nlike an edge detector."),
+            nn_main=("Saliency unchanged with random\n"
+                     "network weights or labels;\nlooks like an edge detector."),
             nn_full=("Saliency unchanged under model- & label-\n"
                      "randomization; behaves like an edge\n"
                      "detector (analogue ref S1)."),
@@ -324,7 +324,7 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
             vcs_score=connect,
             score_label="wiring diagram",
             score_ci=cifor("A1_connectomics"),
-            nn_main=("Single-unit ablation misleads;\n"
+            nn_main=("Removing single units misleads;\n"
                      "computation is spread over\nmany units."),
             nn_full=("Single-unit ablation misleading;\n"
                      "computation distributed across units\n"
@@ -346,8 +346,8 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
             vcs_score=probe_F,
             score_label="probing",
             score_ci=cifor("linear_probing_control_tasks"),
-            nn_main=("Probes read information that is\n"
-                     "not used; units shared by many\nconcepts (superposition)."),
+            nn_main=("Probes read unused information;\n"
+                     "the same units can represent\nseveral concepts."),
             nn_full=("Control-task selectivity gap;\n"
                      "superposition / polysemantic neurons\n"
                      "(analogue refs P1, P2)."),
@@ -367,8 +367,8 @@ def build_rows(lb, demo, gbp, igsw, sae, prb, ci):
             vcs_score=eg_F,
             score_label="expected gradients",
             score_ci=cifor("expected_gradients"),
-            nn_main=("Attribution depends on an\n"
-                     "arbitrary baseline; no canonical\nreference input."),
+            nn_main=("Attribution depends on the\n"
+                     "chosen starting input; no unique\nreference input."),
             nn_full=("Attribution depends on the (arbitrary)\n"
                      "baseline choice; no canonical reference\n"
                      "input (analogue refs B1, B2)."),

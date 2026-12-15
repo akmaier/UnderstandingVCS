@@ -174,7 +174,7 @@ def load_records(leaderboard_path):
 PRETTY = {
     "vanilla_saliency": "Saliency",
     "smoothgrad": "SmoothGrad",
-    "guided_backprop": "Guided backprop",
+    "guided_backprop": "Guided backpropagation",
     "gradxinput_deeplift": "Gradient × input",
     "integrated_gradients": "Integrated gradients",
     "expected_gradients": "Expected gradients",
@@ -202,7 +202,7 @@ TAXONOMY = [
     (
         "grad",
         "1  Gradient failures",
-        "zero on positions · blind to the program",
+        "zero on positions · scrambled program, same map",
         ["vanilla_saliency", "smoothgrad", "guided_backprop",
          "gradxinput_deeplift", "integrated_gradients", "expected_gradients"],
         "gradient of the exact program = 0 on positions",
@@ -210,7 +210,7 @@ TAXONOMY = [
     (
         "sample",
         "2  Sampling and approximation error",
-        "random masks · choice of baseline",
+        "random masks · choice of starting input",
         ["lime", "kernelshap", "rise"],
         "baseline of integrated gradients: see branch 1",
     ),
@@ -232,7 +232,7 @@ TAXONOMY = [
     (
         "comp",
         "5  Blind to interactions",
-        "single-site or greedy analyses miss joint effects",
+        "cell-by-cell or stepwise tests miss joint effects",
         ["A2_lesions", "attribution_patching", "ACDC", "path_patching"],
         "first-order or greedy approximations",
     ),

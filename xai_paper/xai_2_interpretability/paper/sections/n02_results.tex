@@ -21,6 +21,19 @@
 % reproduce behaviour (see step G2a); R1 minimality = causes whose intervention changes the output over
 % causes named (triad_sm.jl), not a smallest set; R1 sufficiency is a tolerance share or a correlation.
 % Step G4 (2026-12-14): citation of Supplementary Notes 1 to 3 added (approved by Siqi Chen).
+% Jargon check (2026-12-15; see n01_intro.tex): flagged sentences rewritten by ChatGPT in two rounds
+% (as received; on insertion only \~ -> ~ and % -> \%). Inaccuracies found through the reader's
+% questions and fixed from code and records: value outputs are the value of a labelled memory
+% cell at frame 105, not colours; events and the score are not scored (Methods "Output types";
+% saliency.jl pick_content_idx; shared_testbed_impl.jl n_changed_px); the 128-cell example is
+% whole-state recording; minimality 1 does not check which causes are named; extremal
+% perturbation is a greedy search, not a "realistic values" method (perturbation.jl; SI Note 2);
+% read-out test: in Breakout, Ms. Pac-Man and Seaquest cells 49 and 54 do not change the
+% screen, and on Space Invaders cell 49 is not a candidate cause (sampler_on/out records);
+% circuit discovery: cells are compared at frame 105 with the run without the test, and the
+% test's own +17 writes explain low sufficiency (acdc.jl scrubbing_preserved); the 14 unused
+% cells are in the six example games; Fig. 4 shows six non-applicable methods in five rows
+% (fig6_failure_taxonomy.py NA_LEAF), not three; Fig. 2 star and arrow explained.
 \section{Results}\label{sec:results}
 % R1, rewritten 2026-12-11: text and Fig. 1 legend by ChatGPT from a fact sheet (two rounds
 % for the text, one for the legend), checked by Claude Code; one hand edit by Siqi Chen on
@@ -35,37 +48,30 @@
 % own check in the whole-program gradient runs (e2e_gradient.jl asserts it per 200-instruction chunk).
 \subsection{A computer whose causes are known}\label{sec:machine}
 
-We study the Atari 2600 home video game console of 1977, not a game-playing agent. Its
+We study the Atari 2600 home video game console of 1977, not a game-playing neural network. Its
 cartridge holds the program; the machine is fully known. The software copy has two
 independent implementations, checked against the reference emulator \cite{maier2025vcs}. Identical inputs give identical outputs. Any memory cell, register,
 program byte or joystick input can be set to any value. Every memory cell and register is
-recorded. Surrogate gradients leave the exact outputs unchanged, as proved earlier \cite{maier2025vcs} and confirmed in our whole-program gradient runs (Methods). For all 44 scored games,
+recorded. Surrogate gradients are substitute derivatives for gradient computation only. Outputs stay exact, as proved earlier \cite{maier2025vcs} and confirmed in our whole-program gradient runs (Methods). For all 44 scored games,
 the copy matched the reference emulator in memory and on screen on every frame from start-up
 to frame 105. Each scored state was run twice from start-up and checked to be identical
 before any effect was trusted.
 
-The exact intervention reference maps each candidate cause's effect on each output
-(Fig.~\ref{fig:platform}, centre). We can set values the running program never writes. No
-world model or smoothness assumption is needed. Outputs include values that flow smoothly
-into the picture, such as colours (value outputs), on-screen positions of moving objects,
-game events, scores and individual pixels. Positions depend on whole-number timing counts.
+The exact intervention reference maps output effects of candidate causes: machine variables with specified changes (Fig.~\ref{fig:platform}, centre). Changes add 17 or set values to 0 per labelled memory cell, set the background to white or replace joystick input with RIGHT. We can set values the running program never writes. No game model or smoothness assumption is needed. At frame 105, value outputs are labelled memory values; position outputs count pixels differing from the unperturbed run, for example after movement. Events and scores are excluded. Counting whole clock ticks gives whole-number object positions.
 The gradient of the exact program is exactly zero for positions and events (Methods).
 Gradients are informative only for smoothly varying outputs. Each gradient method is a
 method under test, never part of the reference.
 
 All tests use the exact intervention reference. Faithfulness ranges from 0 (chance) to 1
 (exact), usually as correlation between attributed and known effects, with negative values
-counted as 0. Sufficiency tests whether an explanation predicts the effects of interventions not used to build it. Depending on the method, it is the share of such effects predicted within a tolerance or a correlation (Methods). Minimality divides the number of candidate causes whose intervention changes the output by the number of causes named, capped at 1. A score of 1 means that no superfluous cause is named. Correct explanations score at least 0.5 on each test. Naming all 128 memory cells gives
-faithfulness of 1.0 but minimality of 0.075, because few cells matter. In the 44-game
+counted as 0. Sufficiency tests whether an explanation predicts the effects of interventions not used to build it. Depending on the method, it is the share of such effects predicted within a tolerance or a correlation (Methods). Minimality divides the count of output-changing candidate causes by the count named, capped at 1. At minimality 1, named causes do not outnumber output-changing causes, regardless of identity. Correct explanations score at least 0.5 on each test. Whole-state recording names all 128 memory cells, covering every cause (faithfulness 1.0), but few matter (minimality 0.075). In the 44-game
 ranking, all methods are scored at the same state of each game, reached after 90 frames of
 random joystick inputs and followed by a 15-frame analysis window.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{fig1_platform_oracle.pdf}
-  \caption{\textbf{The machine, reference and scoring procedure.} MACHINE (left): the software copy
-  of the Atari 2600 provides exact re-runs, exact interventions, full observability and
-  surrogate gradients. REFERENCE (centre): the solid box shows how changing a value,
+  \caption{\textbf{The machine, reference and scoring procedure.} MACHINE (left): the software copy of the Atari 2600 provides exact re-runs, exact interventions, full observability and surrogate gradients (substitute derivatives that leave computed outputs unchanged). REFERENCE (centre): the solid box shows how changing a value,
   re-running exactly and measuring the output change reveals the known causes. Dashed
   outlines mark methods under test. The gradient of the exact program is zero for positions
   of moving objects and events. SCORE (right): each explanation is tested for faithfulness,
@@ -102,8 +108,7 @@ gradient and correlation methods (Fig.~\ref{fig:faithfulness}). Of the 30 method
 to the former group, 14 to the latter, and five to neither. The grouping follows the
 tradition of each method rather than whether it re-runs the program. The average scores are
 0.709 and 0.384, respectively. The difference is 0.324. The 95\% confidence interval of the
-difference (0.297 to 0.351), from resampling games, does not include zero. Activation patching writes values into memory cells at the intervention frame and runs the program on. Interchange interventions with alignment search write a value into the memory cell aligned with a supplied variable and read it back; both methods score 1.000 by construction. At the lower end of the ranking, Granger causality, which tests whether past
-values help predict later ones, scores 0.157. Per-method results are given in Extended Data Tables 1 to 3 and Supplementary Notes 1 to 3. Weighting games equally rather than methods gives a similar difference of
+difference (0.297 to 0.351), from resampling games, does not include zero. Activation patching writes values into memory cells at the intervention frame and runs the program on. Interchange interventions with alignment search receive a game variable's name and memory cell from external labels. They write and read back a value there at the same frame. Both methods score 1.000 by construction. Granger causality ranks low (0.157). Per-method results are given in Extended Data Tables 1 to 3 and Supplementary Notes 1 to 3. Weighting games equally rather than methods gives a similar difference of
 0.329 (Extended Data Table 4). Excluding methods whose operation matches that of the exact
 intervention reference lowers the causal and intervention group's average to 0.507. The
 difference falls to 0.122, but its confidence interval (0.082 to 0.159) still does not
@@ -118,19 +123,13 @@ moving objects, the groups average 0.560 and 0.222, respectively. The difference
 with a 95\% confidence interval of 0.293 to 0.383. The gradient methods were scored on
 positions with a smooth position read-out switched on. Without it, the gradient is exactly
 zero for positions (Methods). Re-running the program instead of differentiating it can
-improve faithfulness on positions. Occlusion sets a memory cell or the background colour to 0 and re-runs the program. Setting a cell to 0 is also a reference intervention, so for every cause that sets a cell to 0 (38 to 48\% of the candidate causes), the attribution equals the true effect. Its score of 0.619 on positions and its overall score of 0.685 therefore hold partly by construction. The overall score is the highest among the attribution methods. Extremal perturbation and the on-distribution
-counterfactual, which keep the changed values realistic, score 0.342 and 0.280 on positions.
-The clearest contrast is between activation patching (1.000) and saliency (0.092) on
-positions, although saliency has higher plausibility (0.9 against 0.5).
+improve faithfulness on positions. Occlusion sets a memory cell or the background colour to 0 and re-runs the program. Setting cells to 0 is a reference intervention. For these causes (38 to 48\% of candidates), occlusion repeats the intervention, recovering the exact effect. Its score of 0.619 on positions and its overall score of 0.685 therefore hold partly by construction. The overall score is the highest among the attribution methods. Extremal perturbation successively selects up to a quarter of causes to maximise output change and re-runs the program. The on-distribution counterfactual replaces cell values with earlier ones from the same game. They score 0.342 and 0.280 on positions. On positions, activation patching is more faithful (1.000 versus 0.092), but saliency is rated more convincing (plausibility 0.9 against 0.5; see below).
 
 We can also score the neuroscience analyses that Jonas and Kording applied to a
-microprocessor \cite{jonas2017could}. Across eight analyses, faithfulness ranges from 0.157 to 1.000 and averages 0.46 (Extended Data Fig. 2). The single-unit lesion, which disables individual units to test
-their effects, is itself a causal intervention and scores 0.964. Connectomics, which maps
-links between units, reports 60 links, of which 46 are real. It finds only 46 of the 409
+microprocessor \cite{jonas2017could}. Across eight analyses, faithfulness ranges from 0.157 to 1.000 and averages 0.46 (Extended Data Fig. 2). Single-unit lesions disable individual memory cells to test effects, a causal intervention scoring 0.964. Connectomics maps data flow between cells: 46 of its 60 links are real. It finds only 46 of the 409
 true links, with a faithfulness of 0.21. These scores quantify the difficulties identified
 by Jonas and Kording. Activation patching recovers the true table of causal effects exactly.
-On the six running examples, its effects match the reference to the last bit (largest
-deviation 0.0). Its faithfulness is 1.000 on all 44 games. On this fully observable machine, writing a value into a memory cell and re-running the program is the reference's own operation.
+Across six example games (Methods), its effects match the reference exactly (largest deviation 0.0). Its faithfulness is 1.000 on all 44 games. On this fully observable machine, writing a value into a memory cell and re-running the program is the reference's own operation.
 
 Methods whose explanations look convincing are not necessarily faithful
 (Fig.~\ref{fig:faithfulness}). Plausibility is a fixed rubric for how convincing a
@@ -141,8 +140,7 @@ rank (Spearman correlation minus 0.50). This relationship remains negative under
 least 0.7 and faithfulness of at most 0.4. Linear probing, which reads information using a
 simple linear model, has a plausibility of 0.85 but a faithfulness of 0.211. Expected
 gradients, which average gradient-based attributions over reference inputs, score 0.9 and
-0.186, respectively. Tuning curves, which relate a unit's activity to a variable, score 0.8
-and 0.207, respectively.
+0.186, respectively. Tuning curves, relating cell values to a variable, score 0.8 and 0.207, respectively.
 
 \begin{figure}[t]
 \centering
@@ -152,11 +150,9 @@ faithfulness (0, chance; 1, exact), or agreement with the exact intervention ref
 vertical axis shows plausibility (a fixed rubric per tradition, not a human study). Each of
 the 30 points represents a method averaged over the games where it applies (up to 44).
 Colours distinguish method types. Circles indicate neuroscience analyses, squares
-attribution methods and triangles mechanistic methods. The open star at (1, 1) marks the
-exact intervention reference, which no method reaches. The shaded box marks methods that are
+attribution methods and triangles mechanistic methods. The open star marks the exact intervention reference, drawn at (1, 1) as an ideal point. The reference is not a method and has no plausibility rating. No method reaches this point. The shaded box marks methods that are
 convincing but not faithful (plausibility at least 0.7, faithfulness at most 0.4). Labels
-identify selected methods and their faithfulness scores. A dashed arrow connects saliency to
-activation patching. Points with identical coordinates are spread by less than 0.012 for
+identify selected methods and their faithfulness scores. The dashed arrow marks the contrast between saliency and activation patching. Saliency is rated more convincing (plausibility 0.9 against 0.5) but is much less faithful. Points with identical coordinates are spread by less than 0.012 for
 visibility. Per-method 95\% confidence intervals are not shown here but are given in
 Extended Data Tables 1 to 3.}\label{fig:faithfulness}
 \end{figure}
@@ -190,9 +186,7 @@ With the read-out off, faithfulness was 0.000 in all 30 cases. With it on, faith
 only on Pong and Q*bert, reaching at most 0.791 and 0.529, respectively
 (Fig.~\ref{fig:sampler}). The highest mean faithfulness across the games was about 0.22.
 Integrated gradients, when started from an all-zero input, still gave no gradient on Pong.
-In some games, the tracked object did not move in this state, so there was no change in
-position to recover. On Space Invaders, the restored gradient pointed to a memory cell that
-did not affect the output.
+We tested cells 49 and 54, Pong's ball coordinates, across all six games. Changing either leaves the screen unchanged in Breakout, Ms. Pac-Man and Seaquest, so the read-out gives no gradient. In Space Invaders, the restored gradient falls on cell 49, not a candidate cause. Without a reference effect for comparison, faithfulness remains 0.
 
 On Pong, the restored gradient falls entirely on memory cell 54. An external annotation
 identifies this cell as holding the ball's vertical position, and the exact intervention
@@ -200,18 +194,12 @@ reference confirms that it is a true cause. The method therefore finds one of th
 causes. But an attribution is a list of weights over causes. It does not say that the cell
 holds the ball's vertical position, that reading it tracks the ball, or that a routine
 computes a bounce. We use the annotation to check where the attribution lands, but the
-method under test does not produce this label. None of the methods named a game concept in
-any of the 30 cases, with the read-out off or on. On Pong, the attribution tells us which
+method under test does not produce this label. By construction, attributions weight causes, not concepts; none names a game concept in the 30 cases, with the read-out off or on. On Pong, the attribution tells us which
 signals matter, not what they mean.
 
 We also tested the gradient through the whole running program on all 44 games (Methods). We
 traced the gradient from the output at the end of the 15-frame window back to memory at its
-start, through every intervening instruction. The program's outputs remained exact. For 35
-of the 44 games, the resulting attribution map matched that of the single read, for value
-outputs and positions alike. On 8 games, the gradient vanished. Mean faithfulness for value
-outputs fell from 0.631 to 0.598. The surrogate gradient follows copied or added values, including those read from computed addresses, not branch choices or address computations. Reads from the graphics chip and the memory and timer chip are constants, blocking gradients. This
-independent check, on different outputs, agrees with our earlier finding that branches,
-computed addresses and bit operations block the gradient \cite{maier2025vcs}. These repairs
+start, through every intervening instruction. The program's outputs remained exact. For 35 of the 44 games, attribution maps matched those from the intervention-frame memory read for value outputs and positions. On 8 games, gradients vanished. Mean value-output faithfulness fell from 0.631 to 0.598. Surrogate gradients follow copied or added values, even from computed addresses, not branches (next-instruction choices) or address calculations. Graphics and memory/timer chip reads count as constants, stopping gradients. This independent check on different outputs matches our earlier finding: branches, computed addresses and bit operations block gradients \cite{maier2025vcs}. These repairs
 restore gradients in some games, but they do not make gradient methods faithful in general
 or reveal what the causes mean.
 
@@ -223,8 +211,7 @@ for on-screen positions of moving objects (0 = chance, 1 = exact), with the read
 (grey) and on (blue). Dots show scores for individual games with the read-out on. Labels on
 the blue bars give the number of games with non-zero faithfulness. The test covers n = 6
 games. Each ran for 150 frames without joystick input, with scoring at frame 120 over a
-30-frame window. Bottom: whether each method names a game concept, with the read-out off and
-on. No method does.}\label{fig:sampler}
+30-frame window. Bottom: whether each method names a game concept, with the read-out off and on. No method does, by construction: attributions assign weights to causes, not concepts.}\label{fig:sampler}
 \end{figure}
 
 % R4, rewritten 2026-12-12: text and Fig. 4 legend by ChatGPT from a fact sheet (one round),
@@ -246,14 +233,12 @@ on. No method does.}\label{fig:sampler}
 
 Even a method that recovers the causal structure exactly need not explain what the program
 does. It returns a map of causal effects or a wiring diagram, not the meaning of a memory
-cell or the algorithm of a routine. It shows which signals matter, not what they mean. Three
-separations, each checked against the exact intervention reference, show this distinction
-(Fig.~\ref{fig:taxonomy}). Correct wiring need not explain what the cells compute. Features can match
+cell or the algorithm of a routine. It shows which signals matter, not what they mean. Three separations checked against the exact intervention reference show this distinction (Fig.~\ref{fig:taxonomy}, groups 5, 4 and 3). Correct wiring need not explain what the cells compute. Features can match
 named variables without being used by the program. A value can be read from memory even when
 the program does not use it.
 
 Automated circuit discovery identifies the connections that matter for an output
-\cite{conmy2023towards}. On Q*bert, the method finds the single true link (faithfulness 1.0, minimality 1.0). Its sufficiency test adds 17 to the values of the 19 of 20 cells without a kept outgoing link, including the receiving cell; 2 of the 20 cells remain unchanged at frame 105 (sufficiency 0.10). In all 38 games, sufficiency (mean 0.314) is at least the share of cells not overwritten, so low scores mainly reflect overwriting, not failure to reproduce behaviour. A correct diagram of which memory cells feed which is not the function those cells
+\cite{conmy2023towards}. On Q*bert, the method finds the single true link (faithfulness 1.0, minimality 1.0). With Q*bert's one kept link, the sufficiency test adds 17 to candidate cells without kept outgoing links: 19 of 20, including the receiving cell. After re-running, 2 of 20 candidate cell values match the no-test run at frame 105 (sufficiency 0.10). Across all 38 games, sufficiency (mean 0.314) is at least the fraction of cells untouched by the test. Low scores mainly reflect the test's changes, not failure to reproduce behaviour. A correct diagram of which memory cells feed which is not the function those cells
 compute. Activation patching, which writes values into memory cells and re-runs the program, already recovers the table of causal effects exactly. No further tuning can improve that agreement. Yet the
 table does not explain the routine that computes, for example, the bounce of the ball.
 
@@ -262,17 +247,9 @@ features \cite{cunningham2023sparse}. On Pong, it reconstructs more than 0.99 of
 variance in memory values on held-out frames. Each of the 4 changing game variables has a
 feature that tracks it, with a correlation of at least 0.7. Across 42 games, the share of
 changing variables with a matching feature averages 0.88. By this measure, the features
-match the named game concepts well. Yet on Pong, their faithfulness is 0.04 and their
-sufficiency is minus 0.46, worse than making no prediction. Removing the feature that tracks
-the ball and re-running the program changes 0 pixels on the screen. Interchange interventions with alignment search write a value into the memory cell aligned with the supplied variable and immediately read that cell back. The method therefore scores 1.0 by construction. It confirms the variable supplied to the method rather than
-discovering it.
+match the named game concepts well. Yet on Pong, their faithfulness is 0.04 and sufficiency (a correlation) is minus 0.46, worse than no prediction. We set the ball feature to zero, reconstruct memory with the autoencoder, write those values back and re-run the program. The screen differs by 0 pixels from the unchanged reconstruction. Interchange interventions with alignment search score 1.0 by construction (see above), confirming the supplied variable rather than discovering it.
 
-Linear probes are simple classifiers that read a value from the rest of the memory. We test
-them against control tasks to check that they are not simply memorising
-\cite{hewitt2019designing}. Their mean accuracy is 0.95 across the six running examples,
-showing that information about game concepts is present. The exact intervention reference
-instead tests whether changing a memory cell changes the output. It identifies 14 concept
-cells that the program does not use within the analysis window, of which 2 are decodable.
+Linear probes classify memory values from other cells. Controls train the same probe on random labels to check for memorisation \cite{hewitt2019designing}. Mean accuracy across six example games is 0.95, revealing information about game concepts. Decodability requires accuracy of at least 0.5 and at least 0.1 above control. The exact intervention reference tests whether cell changes affect outputs. Here, 14 memory cells externally labelled by game concept go unused within the analysis window; 2 are decodable.
 One is memory cell 50 in Pong, which the external labels identify as the opponent's vertical
 position. The probe reads it with an accuracy of 0.82, against 0.39 for its control. Yet
 changing that cell leaves the output unchanged. Across the 44 games, 17 cells are decodable
@@ -285,22 +262,17 @@ labelled memory cells in the 44 games pass, 288 of them by moving an object (Met
 label is discovered by a method under test. The gap cannot be explained simply by saying
 that the methods need further tuning. Wiring can be exactly right without explaining what the cells compute, while features and probes identify variables the program does not use. The gap
 remains even when the table of causal effects is already exact. None of the methods
-recovered the program's meaning, algorithm, variables or design from scratch. We measure the
-distance between causal structure and meaning. We do not claim that no method could ever
+recovered the program's meaning, algorithm, variables or design from scratch. We demonstrate the gap between causal structure and meaning. We do not claim that no method could ever
 close it.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig6_failure_taxonomy.pdf}
-\caption{\textbf{Failure mechanisms of explanation methods.} The five coloured boxes on the left
-group failures by mechanism: gradient failures, sampling and approximation error,
-correlation taken for cause, non-unique decompositions and missed interactions. A grey box
-marks methods that do not apply. The middle shows the 20 methods assigned to failure groups,
+\caption{\textbf{Failure mechanisms of explanation methods.} The five coloured boxes on the left group failures by mechanism: gradient failures, sampling and approximation error, correlation taken for cause, non-unique decompositions and missed interactions. Sampling and approximation error arises from estimates based on random samples or a chosen starting input. Non-unique decompositions occur when different sets of features fit the same data. Missed interactions are effects that appear only when several cells change together. A grey box marks methods that do not apply. The middle shows the 20 methods assigned to failure groups,
 one per row, connected to their respective groups. On the right, each row shows the mean
 faithfulness as a number, shaded from pale (low) to dark (high), and as a bar from 0 to 1.
 Whiskers indicate the 95\% confidence intervals obtained by resampling games. Means are
-calculated over the games to which each method applies (up to 44). The three non-applicable
-methods are marked ``does not apply''. The most faithful causal methods are not shown.}\label{fig:taxonomy}
+calculated over the games to which each method applies (up to 44). Six methods are marked ``does not apply''. They occupy five rows because Grad-CAM and Grad-CAM++ share a row. Methods lists every method with its citation. The most faithful causal methods are not shown.}\label{fig:taxonomy}
 \end{figure}
 
 % The old Results files (sections/04_results_A ... 07_results_compare) are no longer input

@@ -13,6 +13,10 @@
 % and Supplementary Table 1 (approved by Siqi Chen).
 % Step I (2026-12-15, ChatGPT, as received): the machine was released with the earlier paper
 % (maier2025vcs); this paper releases its exact causes.
+% Jargon check (2026-12-15; see n01_intro.tex): "define and measure" changed to "define and
+% demonstrate"; "learned agents" to neural networks trained to play games; Fig. 5 legend glosses
+% (shattered gradients, scrambled program, randomized weights, attention, baseline). Text by
+% ChatGPT in two rounds, as received.
 \section{Discussion}\label{sec:discussion}
 
 On a machine whose causes are known exactly, we scored each method under test for
@@ -67,11 +71,8 @@ tradition of methods, not by human participants. We studied one machine without 
 game state. Gradients were followed through the program for only 15 frames. The meaning
 labels came from outside the machine, and 407 of the 625 labelled memory cells passed our
 check (Methods). None of the methods recovered the meaning of the program, its algorithm,
-the meanings of its variables or its design from scratch. We define and measure the semantic
-gap (the distance between causal structure and meaning), but do not close it. The next step
-is to recover a program's documentation and design from the bare machine. The longer-term
-challenge is to do the same for learned agents, for which there is no program listing to
-check against.
+the meanings of its variables or its design from scratch. We define and demonstrate the semantic gap between causal structure and meaning, without closing it. The next step
+is to recover a program's documentation and design from the bare machine. Doing likewise for neural networks trained to play games, without program listings, is the longer-term challenge.
 
 \begin{figure}[t]
 \centering
@@ -79,16 +80,6 @@ check against.
 \caption{\textbf{Failure modes on the machine and their neural-network counterparts.} The first two
 columns identify each measured failure mode and present evidence, including 95\% confidence
 intervals from resampling games where available. The third gives a documented neural-network
-analogue, and the fourth distinguishes findings proven here from analogues. The rows pair
-vanishing gradients on positions with shattered gradients \cite{balduzzi2017shattered}, and
-saliency maps insensitive to program scrambling with maps insensitive to network
-randomization \cite{adebayo2018sanity}. Correlation mistaken for cause is paired with
-attention mistaken for explanation \cite{jain2019attention}, and missed interactions with
-limitations of removing individual units \cite{morcos2018single,leavitt2020falsifiable}.
-Features and information that can be read but need not be used are paired with probes
-reading unused information and units carrying several concepts
-\cite{hewitt2019designing,elhage2022toy}. Baseline dependence is paired with the same
-problem in neural networks
-\cite{sundararajan2017axiomatic,kindermans2019unreliability,sturmfels2020baselines}. The
+analogue, and the fourth distinguishes findings proven here from analogues. The rows pair vanishing gradients on positions with shattered gradients (gradients that become noise-like in deep networks) \cite{balduzzi2017shattered}. Saliency maps unchanged when the program is replaced by scrambled versions are paired with maps unchanged when network weights are randomized \cite{adebayo2018sanity}. Correlation mistaken for cause is paired with attention mistaken for explanation \cite{jain2019attention}. Attention assigns weights to parts of a network's input. Missed interactions are paired with limitations of removing individual units \cite{morcos2018single,leavitt2020falsifiable}. Features and information that can be read but need not be used are paired with probes reading unused information and units carrying several concepts \cite{hewitt2019designing,elhage2022toy}. Baseline dependence means that attribution depends on the starting input chosen for comparison. It is paired with the same problem in neural networks \cite{sundararajan2017axiomatic,kindermans2019unreliability,sturmfels2020baselines}. The
 analogues are documented in the literature, not proven here.}\label{fig:representativeness}
 \end{figure}

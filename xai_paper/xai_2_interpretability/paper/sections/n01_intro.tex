@@ -12,23 +12,24 @@
 % Step I (2026-12-15): "in the runs tested" added (ChatGPT, as received): the earlier paper shows
 % identity on its tested runs only (and short differences in three games over 3,600 frames). Comma
 % before "and able to compute gradients": hand edit approved by Siqi Chen.
+% Jargon check (2026-12-15; Paper 2 plan, jargon rules): a biologist-reader pass by ChatGPT listed
+% unclear terms; Claude Code checked them against the text, code and records; ChatGPT rewrote the
+% flagged sentences from a numbered correction prompt in two rounds (text as received; on
+% insertion only \~ -> ~ and % -> \%). Here: saliency-map sentence (game-playing networks, not
+% "agents"), sanity checks glossed, Granger causality and Shapley values glossed, the single read
+% defined (gradient methods differentiate one memory read at the intervention frame, Methods),
+% and "define and measure" the semantic gap changed to "define and demonstrate" (no number
+% measures the gap; decided by Siqi Chen, to be confirmed by Andreas Maier).
 
-Can methods for explaining artificial intelligence reveal how a computer works? A saliency
-map, a heat map showing which input pixels matter, can look convincing, as in Atari
-game-playing agents \cite{greydanus2018visualizing}. Yet it may identify the wrong causes.
+Can methods for explaining artificial intelligence reveal how a computer works? An Atari-playing neural network's saliency map (heat map of relevant pixels) can look convincing \cite{greydanus2018visualizing}. Yet it may identify the wrong causes.
 The field judges explanations by their faithfulness, or how well they identify the true
 causes of an output \cite{jacovi2020towards}. These causes are unknown in real neural
-networks. Sanity checks can expose failures but cannot establish correctness without a known
-reference \cite{adebayo2018sanity}.
+networks. Sanity checks test whether explanations change with randomized network weights, exposing failures but not proving correctness without a known reference \cite{adebayo2018sanity}.
 
 Jonas and Kording applied standard neuroscience methods to a microprocessor with every
 transistor known while it ran Atari games \cite{jonas2017could}. They found rich structure
 but did not recover how the chip computes. Three traditions of interpretability rarely cite
-one another. Neuroscience methods record and perturb systems through lesions, tuning curves,
-correlations and Granger causality. Attribution methods identify relevant inputs using
-saliency maps \cite{simonyan2014deep}, integrated gradients (accumulating gradients along a
-path between inputs) \cite{sundararajan2017axiomatic} and Shapley-value attributions
-\cite{lundberg2017unified}. Mechanistic interpretability seeks internal circuits through
+one another. Neuroscience methods include lesions, tuning curves, correlations and Granger causality (testing whether past values help predict later ones). Attribution methods use saliency maps \cite{simonyan2014deep}. They also use integrated gradients (accumulating gradients along a path between inputs) \cite{sundararajan2017axiomatic} and Shapley-value attributions (sharing output credit among inputs, as in cooperative games) \cite{lundberg2017unified}. Mechanistic interpretability seeks internal circuits through
 automated circuit discovery (identifying connections that contribute to an output)
 \cite{conmy2023towards} and sparse autoencoders (separating internal activity into distinct
 features) \cite{cunningham2023sparse}. All three mostly validate methods against one another
@@ -47,10 +48,8 @@ We score 30 interpretability methods on 44 games, with faithfulness from 0 (chan
 correlation methods. The 95\% confidence interval of the difference (0.297 to 0.351) does
 not include zero. For on-screen positions of moving objects, the gradient of the exact
 program is exactly zero (Methods). A smooth position read-out restores a gradient, but
-faithfulness rises on only 2 of the 6 games tested. Gradients through the whole running
-program give the same map as a single read on 35 of the 44 games. Faithful methods identify
+faithfulness rises on only 2 of the 6 games tested. Gradient methods differentiate one intervention-frame memory read in our comparison. Following gradients through every instruction of the 15-frame run matches that read's attribution map on 35 of the 44 games. Faithful methods identify
 which signals matter, not what they mean. We call this the semantic gap. Repairing the
 gradient does not close it. Plausibility scores reflect how convincing each tradition's
 explanations are considered, using a fixed rubric, not a human study. No method recovered
-meaning, algorithm or design from scratch. We define and measure the semantic gap but do not
-close it.
+meaning, algorithm or design from scratch. We define and demonstrate the semantic gap using the exact intervention reference, but do not close it.

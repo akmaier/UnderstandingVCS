@@ -179,7 +179,7 @@ caps = [
     ("Exact re-runs", "same output every time"),
     ("Exact interventions", "set any memory cell, register or input"),
     ("Full observability", "every memory cell, register and pixel"),
-    ("Gradients", "surrogate; the outputs stay exact"),
+    ("Gradients", "substitute gradients; exact outputs"),
 ]
 cy = 31.0
 for i, (h, sub) in enumerate(caps):
@@ -279,7 +279,7 @@ arrow(84.5, 20.2, 84.5, 18.4, col=C_SCORE, lw=1.7, mut=13)
 box(71.5, 5.0, 26.0, 6.6, C_CAVEAT_FILL, C_CAVEAT, lw=1.5, rad=0.8)
 txt(84.5, 9.6, "reported: faithfulness vs plausibility", size=8.2,
     col=C_INK, weight="bold")
-txt(84.5, 6.8, "flags: convincing but not faithful", size=8.2,
+txt(84.5, 6.8, "convincing but unfaithful explanations", size=8.2,
     col=C_CAVEAT, weight="bold")
 
 # ---------------------------------------------------------------------------

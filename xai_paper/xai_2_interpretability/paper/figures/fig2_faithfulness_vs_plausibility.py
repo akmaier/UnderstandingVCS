@@ -117,7 +117,7 @@ TRAD_COLOR = {
     "oracle":        C_ORACLE,
 }
 TRAD_LABEL = {
-    "causal": "causal (patching, mediation)",
+    "causal": "causal (activation and path patching)",
     "intervention": "intervention (occlusion, lesions)",
     "gradient": "attribution: gradients, SHAP, LIME, RISE",
     "correlational": "correlational (tuning, Granger, …)",
@@ -173,7 +173,7 @@ def pretty(method):
         "expected gradients": "expected gradients",
         "extremal perturbation": "extremal perturbation",
         "gradxinput deeplift": "Grad×Input / DeepLIFT",
-        "guided backprop": "guided backprop",
+        "guided backprop": "guided backpropagation",
         "integrated gradients": "integrated gradients",
         "kernelshap": "KernelSHAP",
         "lime": "LIME",
@@ -254,7 +254,7 @@ ax.text(0.385, 0.972, "plausibility ≥ 0.7,  faithfulness ≤ 0.4", ha="right",
         fontsize=8.3, style="italic", color=C_DANGER, zorder=6)
 
 # faithful corner cue (right side, above the causal ceiling cluster, clear of legends)
-ax.text(1.045, 0.66, "FAITHFUL\nCLUSTER", ha="right", va="bottom",
+ax.text(1.045, 0.66, "FAITHFUL\nMETHODS", ha="right", va="bottom",
         fontsize=9.0, fontweight="bold", color=TRAD_COLOR["causal"], zorder=6,
         linespacing=1.0)
 
@@ -341,7 +341,9 @@ label("expected_gradients",            dx=-0.120, dy=0.060, ha="center", va="bot
       weight="bold")
 label("A3_tuning",                      dx=-0.075, dy=0.060, ha="right", va="bottom")
 label("A6_granger",                     dx=-0.060, dy=0.012, ha="right", va="center")
-label("guided_backprop",               dx=-0.072, dy=-0.052, ha="right", va="top",
+# Jargon check (2026-12-15): full name "guided backpropagation"; the longer label moved to the
+# free space right of its point so it no longer covers the linear-probing marker.
+label("guided_backprop",               dx=0.015, dy=-0.030, ha="left", va="top",
       weight="bold")
 label("linear_probing_control_tasks",  dx=0.090, dy=-0.052, ha="left",  va="top",
       weight="bold")
