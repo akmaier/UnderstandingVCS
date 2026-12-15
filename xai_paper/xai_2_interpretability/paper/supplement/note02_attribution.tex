@@ -12,6 +12,10 @@
 % references, occlusion by construction, KernelSHAP's double kernel, counterfactual frame choice,
 % sanity check on value outputs (position: zero against zero).
 
+% Step I (2026-12-15, ChatGPT from a correction prompt, as received): read-out counts aligned with the
+% Methods (saliency_<game>_position.json over the 44 scored games: attribution on candidate causes in 32;
+% zero gradient in 11 = 3 + 2 + 6; Enduro non-zero on cell 49, not a candidate). Hand edit approved by
+% Siqi Chen: the 3 + 2 + 6 list joined by semicolons, as in the Methods.
 \suppnote{Attribution methods}\label{supp:note-attribution}
 
 Each labelled memory cell contributes candidate causes that set it to its value plus 17 or to 0.
@@ -36,9 +40,7 @@ for saliency and 0.850 for gradient times input. The different output-cell choic
 entire difference.
 
 For position outputs, these methods differentiate one pixel through the smooth position read-out.
-Its gradient with respect to the memory cell is negative in all 32 games where it is non-zero. It
-vanishes in 12 games: 3 lack a compact moving object, and in 3 the read-out cell is not a candidate
-cause. In the remaining 6, the slope is zero at the current value. Position-output faithfulness is
+The read-out gradient reaches a candidate cause in 32 of the 44 games and is negative in those games. In 11 games the gradient is zero: in 3, no labelled cell moves a compact object; in 2, the read-out cell is not a candidate cause; in the remaining 6, the slope is zero at the read pixel. In one game (Enduro), the gradient is non-zero but reaches a memory cell that is not a candidate cause. Position-output faithfulness is
 0.092 for saliency and gradient times input, and 0.029 for expected gradients. Guided
 backpropagation retains only positive gradients, giving zero position attribution in all 44 games.
 Its score of 0.000 reflects the read-out's sign rather than the games.

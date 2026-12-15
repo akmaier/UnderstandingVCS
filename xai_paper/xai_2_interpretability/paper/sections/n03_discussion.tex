@@ -9,6 +9,8 @@
 % The old Discussion stays unchanged in 08_discussion.tex for comparison.
 % Step G4 (2026-12-14): citation of Supplementary Notes 7 and 9 and Supplementary Table 5 added
 % (approved by Siqi Chen).
+% Step I (2026-12-15, ChatGPT, as received): the machine was released with the earlier paper
+% (maier2025vcs); this paper releases its exact causes.
 \section{Discussion}\label{sec:discussion}
 
 On a machine whose causes are known exactly, we scored each method under test for
@@ -52,8 +54,7 @@ These findings suggest three recommendations. First, prefer causal to correlatio
 evidence. The methods the field reaches for first have the highest plausibility on our
 rubric but are among the least faithful. Plausibility alone is therefore a poor basis for
 choosing a method. Second, test interpretability methods on systems whose causes are known
-before trusting them on systems whose causes are not. We release the machine and its exact
-causes as a benchmark for such tests. Third, do not treat faithfulness as understanding.
+before trusting them on systems whose causes are not. We released the machine earlier \cite{maier2025vcs}; here we release its exact causes as a benchmark for such tests. Third, do not treat faithfulness as understanding.
 Even a faithful explanation must be related to what the system was designed to do. This
 requires an external reference, namely the documented behaviour of the system. No method
 that reads only the mechanism supplies that reference.

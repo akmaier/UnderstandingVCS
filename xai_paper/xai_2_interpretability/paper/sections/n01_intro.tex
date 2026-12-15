@@ -9,6 +9,9 @@
 % The old Introduction stays unchanged in 01_intro.tex for comparison. Its long citation lists
 % go to the Methods ("Methods under test"), its external-labels paragraph to the Results.
 % Fig. 1 (fig:platform) is now placed in n02_results.tex.
+% Step I (2026-12-15): "in the runs tested" added (ChatGPT, as received): the earlier paper shows
+% identity on its tested runs only (and short differences in three games over 3,600 frames). Comma
+% before "and able to compute gradients": hand edit approved by Siqi Chen.
 
 Can methods for explaining artificial intelligence reveal how a computer works? A saliency
 map, a heat map showing which input pixels matter, can look convincing, as in Atari
@@ -32,7 +35,7 @@ features) \cite{cunningham2023sparse}. All three mostly validate methods against
 or human intuition rather than the true mechanism \cite{atrey2020exploratory}.
 
 We previously built a software copy of the Atari 2600, a home video game console from 1977,
-identical in every byte and pixel to the reference emulator and able to compute gradients
+identical in every byte and pixel to the reference emulator in the runs tested, and able to compute gradients
 \cite{maier2025vcs}. Its program and hardware are fully known. Exact intervention gives us
 the exact causes by changing one memory value, re-running the program and measuring the
 output change (Fig.~\ref{fig:platform}). We test whether explanations identify the true

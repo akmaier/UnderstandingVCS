@@ -16,7 +16,8 @@ the RESOLVED PO decisions in revision_plan.md:
 Three clean columns, left to right, each carrying ONE visual idea:
 
   (1) THE SUBSTRATE — the differentiable VCS (jutari / jaxtari), bit-exact to the
-      xitari C++ reference (Paper-1: 64/64 games, RAM + screen). It grants four
+      xitari C++ reference (Paper-1: 64/64 games, RAM + screen; the badge now shows
+      this study's own check, 44/44 scored games to frame 105). It grants four
       capabilities no neural network gives for free: exact forward, exact
       interventions do(u), full state observability, content-path gradients.
 
@@ -166,10 +167,12 @@ box(3.5, 41.5, 26.0, 7.6, C_SUBSTRATE_FILL, C_SUBSTRATE, lw=1.8, rad=1.2)
 txt(16.5, 46.7, "Atari 2600 (1977)", size=11.5, weight="bold", col=C_SUBSTRATE)
 txt(16.5, 43.7, "software copy, two implementations", size=9.0, col=C_INK)
 
-# Paper-1 conformance badge (kept — it is the load-bearing fact)
-box(3.5, 36.6, 26.0, 3.8, "#ffffff", C_SUBSTRATE, lw=1.1, rad=0.7)
-txt(16.5, 38.5, "identical to reference · 64/64 games", size=8.6, col=C_SUBSTRATE,
-    weight="bold")
+# Conformance badge. Step I (2026-12-15): this study's own check (44 of 44 scored games, every
+# frame from start-up to frame 105; repro/p2_stream_check.md) replaces the earlier paper's 64/64,
+# so that no result of that paper appears in a display item here (approved by Siqi Chen).
+box(3.5, 35.2, 26.0, 5.2, "#ffffff", C_SUBSTRATE, lw=1.1, rad=0.7)
+txt(16.5, 38.6, "identical to reference", size=8.6, col=C_SUBSTRATE, weight="bold")
+txt(16.5, 36.5, "44/44 scored games, up to frame 105", size=8.0, col=C_SUBSTRATE)
 
 # the four capabilities the substrate grants — short labels, no prose paragraphs
 caps = [

@@ -29,14 +29,17 @@
 % (03_methods.tex sec:substrate; supplement S3); 128 cells, faithfulness 1.0 and minimality
 % 0.075 (../../NUMBERS_OF_RECORD.md, row A8_wholestate); threshold 0.5 (sec:triad); 90 + 15
 % frames (supplement S3). Fig. 1 was relabelled the same day (figures/fig1_platform_oracle.py).
+% Step I (2026-12-15, text by ChatGPT from a correction prompt, as received): the earlier paper's game
+% count (64) is no longer stated here; the paragraph reports this study's own 44-game check. Forward
+% exactness of the surrogate gradient is attributed to the earlier paper (Theorem 1) and to this study's
+% own check in the whole-program gradient runs (e2e_gradient.jl asserts it per 200-instruction chunk).
 \subsection{A computer whose causes are known}\label{sec:machine}
 
 We study the Atari 2600 home video game console of 1977, not a game-playing agent. Its
 cartridge holds the program; the machine is fully known. The software copy has two
-independent implementations, checked against the reference emulator on all 64 games
-\cite{maier2025vcs}. Identical inputs give identical outputs. Any memory cell, register,
+independent implementations, checked against the reference emulator \cite{maier2025vcs}. Identical inputs give identical outputs. Any memory cell, register,
 program byte or joystick input can be set to any value. Every memory cell and register is
-recorded. Surrogate gradients leave the exact outputs unchanged. For all 44 scored games,
+recorded. Surrogate gradients leave the exact outputs unchanged, as proved earlier \cite{maier2025vcs} and confirmed in our whole-program gradient runs (Methods). For all 44 scored games,
 the copy matched the reference emulator in memory and on screen on every frame from start-up
 to frame 105. Each scored state was run twice from start-up and checked to be identical
 before any effect was trusted.
@@ -170,6 +173,11 @@ Extended Data Tables 1 to 3.}\label{fig:faithfulness}
 % and its runner (150 no-op frames, frame 120, 30-frame window); whole-program gradient =
 % ../../NUMBERS_OF_RECORD.md (35/44 same map, 8 vanish, value outputs 0.631 -> 0.598).
 % Fig. 3 (file fig7_...) was relabelled the same day.
+% Step I (2026-12-15, ChatGPT, as received): the mechanism sentence now matches the earlier paper (a
+% value read from a computed address carries a gradient; the choice of branch or address does not;
+% graphics-chip and memory-and-timer-chip reads are constants); the Fig. 3 legend cites the earlier paper
+% for the read-out. Hand edit approved by Siqi Chen: "the graphics chip and the memory and timer chip".
+
 \subsection{Repairing the gradient does not change the picture}\label{sec:repair}
 
 The smooth position read-out replaces the whole-number position read with an interpolation
@@ -201,8 +209,7 @@ traced the gradient from the output at the end of the 15-frame window back to me
 start, through every intervening instruction. The program's outputs remained exact. For 35
 of the 44 games, the resulting attribution map matched that of the single read, for value
 outputs and positions alike. On 8 games, the gradient vanished. Mean faithfulness for value
-outputs fell from 0.631 to 0.598. The gradient follows values that are copied or added, but
-not paths through branches or reads from computed memory addresses or hardware. This
+outputs fell from 0.631 to 0.598. The surrogate gradient follows copied or added values, including those read from computed addresses, not branch choices or address computations. Reads from the graphics chip and the memory and timer chip are constants, blocking gradients. This
 independent check, on different outputs, agrees with our earlier finding that branches,
 computed addresses and bit operations block the gradient \cite{maier2025vcs}. These repairs
 restore gradients in some games, but they do not make gradient methods faithful in general
@@ -211,7 +218,7 @@ or reveal what the causes mean.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig7_sampler_faithful_no_semantics.pdf}
-\caption{\textbf{The smooth position read-out rarely improves faithfulness.} Top: mean faithfulness
+\caption{\textbf{The smooth position read-out rarely improves faithfulness.} We introduced this read-out earlier \cite{maier2025vcs} and describe it in Methods. Top: mean faithfulness
 for on-screen positions of moving objects (0 = chance, 1 = exact), with the read-out off
 (grey) and on (blue). Dots show scores for individual games with the read-out on. Labels on
 the blue bars give the number of games with non-zero faithfulness. The test covers n = 6
