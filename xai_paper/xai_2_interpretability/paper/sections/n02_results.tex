@@ -118,7 +118,7 @@ random joystick inputs and followed by a 15-frame analysis window.
 
 Across the 44 games, causal and intervention methods have higher average faithfulness than
 gradient and correlation methods (Fig.~\ref{fig:faithfulness}). Of the 30 methods, 11 belong
-to the former group, 14 to the latter, and five to neither. The grouping follows method types rather than whether a method re-runs the program. KernelSHAP, LIME and RISE re-run it but belong to the gradient and correlation group as attribution methods (Methods; Extended Data Table 2). The average scores are
+to the former group, 14 to the latter, and five to neither. The grouping follows method types rather than whether a method re-runs the program. KernelSHAP, LIME and RISE re-run it but belong to the gradient and correlation group as attribution-type methods (Methods; Extended Data Table 2). The average scores are
 0.709 and 0.384, respectively. The difference is 0.324. The 95\% confidence interval of the
 difference (0.297 to 0.351), from resampling games, does not include zero. Activation patching writes values into memory cells at the intervention frame and runs the program on. Interchange interventions with alignment search receive a game variable's name and memory cell from external labels. They write and read back a value there at the same frame. Both methods score 1.000 by construction. Granger causality ranks low (0.157). Per-method results are given in Extended Data Tables 1 to 3 and Supplementary Notes 1 to 3. Weighting games equally rather than methods gives a similar difference of
 0.329 (Extended Data Table 4). Excluding methods whose operation matches that of the exact
