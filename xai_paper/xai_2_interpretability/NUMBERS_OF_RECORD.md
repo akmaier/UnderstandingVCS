@@ -8,6 +8,9 @@ and the whole battery was re-run (cluster jobs 780453/780454). Previous 42-game 
 - The 31 runners were re-run on the 6 core games. Of the 263 committed records, 145 are identical,
   107 differ by less than 1e-6, and 11 show small differences that are explained.
 - The regenerated aggregates change no value at 3 decimals; the headline gaps below are unchanged.
+- 2026-12-15, at `f6987a03`: jutari's frame 0-105 streams of the 44 games are byte-identical to
+  those at `9103eb8e`, so the 44/44 jutari-xitari stream table still holds. The optional
+  end-to-end gradient check (pong) did not finish within the 24 h job limit.
 - Details: `tools/xai_study/repro/p2_regress_check.md`.
 
 ## Headline (family-mean gaps; CI = bootstrap over games, the paper's convention)

@@ -22,6 +22,9 @@ the exact STE join `hard + (soft - sg(soft))` (`52e8ac5e`) and the relaxed-CPU h
 No commit between `6560fe81` and this file changes `jutari/` or `tools/`, so the result also
 holds for the code at this commit.
 
+Follow-up checks on 2026-12-15: the frame-105 streams are unchanged (44/44); the optional
+end-to-end gradient check did not finish within 24 h. See [Follow-up checks](#follow-up-checks-2026-12-15).
+
 ## What was run
 
 1. **Checkout.** A separate git worktree at `6560fe81`.
@@ -108,6 +111,50 @@ The `A7_dimred` records of the five non-pong games are in the rounding-only grou
   - It takes one runner per submission.
   - It passes `--shard`, which most runners ignore: every array task would run all core games
     and write the same files.
+
+## Follow-up checks, 2026-12-15
+
+The Paper 2 plan lists two more checks for this regression: the frame-105 stream check and an
+optional end-to-end gradient spot check.
+
+### Frame-105 streams: 44/44 unchanged
+
+- **Question.** [`p2_stream_check.md`](p2_stream_check.md) (commit `9103eb8e`) shows that
+  jutari and xitari agree on RAM and screen at every frame 0-105 of the 44 scored games. Does
+  this still hold after the jutari changes?
+- **What was compared.** Only that table was committed, not the xitari dumps behind it. xitari
+  is the fixed reference, so jutari was compared with itself: `p2_stream_dump.jl` dumped the 44
+  streams at `9103eb8e` and at `f6987a03`, and the files were compared byte for byte.
+- **Result** (cluster job 784682, 2 min). All 44 games are identical: the RAM and screen of
+  every frame (`<game>.jutari.bin`) and the effective actions (`<game>.actions.txt`). Only the
+  ROM path in `<game>.meta.json` differs, because the two checkouts are in different folders.
+- So the 44/44 table still holds at `f6987a03`. No commit between `f6987a03` and this one
+  changes `jutari/` or the dump script.
+
+```bash
+# in a worktree at 9103eb8e (ROM links as in Reproduce below) and in the checkout under test:
+julia --project=jutari tools/xai_study/repro/p2_stream_dump.jl --out <dir>/old   # resp. <dir>/new
+cmp <dir>/old/<game>.jutari.bin <dir>/new/<game>.jutari.bin   # and <game>.actions.txt, per game
+```
+
+### End-to-end gradient spot check (optional): not completed
+
+- **What.** `e2e_gradient.jl --game pong` at `f6987a03`. This arm runs the soft CPU
+  (`jutari/src/diff/`) through every instruction of the 15-frame horizon, the code that the
+  STE join and the relaxed-CPU hook changed. The goal was to compare its maps with the 4
+  committed pong `e2e_*` records.
+- **Outcome.** Cluster job 784683 (1 core, 8 GB, qos `miti`, node lme51) reached the 24 h
+  limit between chunk 451 and 501 of 510 (about 485 at the measured pace). The script writes
+  nothing until every chunk is done, so there was nothing to compare. The check was not
+  repeated, since the plan marks it optional.
+- **Cost.** The time per 50 chunks kept growing: 15, 40, 71, 105, 135, 166, 202, 231 and 266 min
+  (read from the log every 5 min). Memory stayed at about 1 GB. Extrapolated, the whole run
+  needs about 27 h. The committed pong records (run at `3d9f8be`) report `backward_seconds`
+  66,264 (18.4 h). The cause of the difference (node, load or code) is not known.
+- **To run it** the job needs more than 24 h (qos `miti48`, which this account does not have;
+  users cannot raise a running job's limit) or a resume option in `e2e_gradient.jl`.
+  `p2_regress_compare.py records` skips `e2e_*` records; comparing them needs a switch that
+  selects them and ignores `backward_seconds`.
 
 ## Reproduce
 

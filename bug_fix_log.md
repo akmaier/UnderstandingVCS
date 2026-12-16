@@ -14,6 +14,26 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### 📊 P2 regression follow-ups: frame-105 streams 44/44 unchanged; e2e pong does not fit in 24 h — 2026-12-15
+- **Streams**: `p2_stream_dump.jl` at 9103eb8e (the commit of the 44/44 xitari table) and at
+  f6987a03 (after the STE join and the relaxed-CPU hook). All 44 `.jutari.bin` (RAM + screen,
+  frames 0-105) and `.actions.txt` are byte-identical; only the ROM path in `.meta.json`
+  differs. Cluster job 784682, 2 min. So the xitari table still holds.
+- **e2e pong**: `e2e_gradient.jl --game pong` at f6987a03 (job 784683, 1 core) reached the 24 h
+  limit at about chunk 485 of 510 and wrote nothing. Not repeated, since the check is optional.
+  Details: `tools/xai_study/repro/p2_regress_check.md`.
+- **Gotchas**:
+  - The xitari dumps behind `p2_stream_check.md` were never committed, only the table. To
+    re-check, compare jutari's dumps across commits (xitari is the fixed reference), or
+    produce the xitari side again with `p2_stream_xitari.sh`.
+  - e2e chunks keep slowing down even with a job of its own: minutes per 50 chunks for pong
+    were 15, 40, 71, 105, 135, 166, 202, 231, 266, so about 27 h in all, against 66,264 s
+    (18.4 h) of backward time in the committed record. Memory stays at about 1 GB, so it is
+    not memory pressure; the cause (horizon position, process state or node) is not known.
+    The script keeps no intermediate state and users cannot raise `TimeLimit`, so the October
+    advice (games with > 480 chunks get their own job) is not enough: pong (510 chunks)
+    needs `miti48` or a resume option.
+
 ### ⚠️ ROM provenance: 11 of the 64 pinned ROMs are not the files AutoROM installs — 2026-12-14
 - **Check**: AutoROM 0.6.1 (`AutoROM --accept-license --install-dir <dir>`, 108 files) hashed with
   `shasum -a 256` and compared with `tools/rom_sweep/rom_sha256.txt`, by name and by content.

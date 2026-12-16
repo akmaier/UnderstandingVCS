@@ -238,6 +238,8 @@ regenerated aggregates with the committed ones.
 Run at `6560fe81` on 2026-12-11 for the 6 core games, after the jutari changes of
 2026-12-03: no paper number changes at 3 decimals. The method, the per-record table and the
 explained differences are in `tools/xai_study/repro/p2_regress_check.md`.
+The same file has the follow-ups of 2026-12-15: the frame-105 streams are unchanged (44/44),
+and the optional end-to-end gradient check did not finish within the 24 h job limit.
 
 ---
 
