@@ -111,7 +111,7 @@ tradition of each method rather than whether it re-runs the program. The average
 difference (0.297 to 0.351), from resampling games, does not include zero. Activation patching writes values into memory cells at the intervention frame and runs the program on. Interchange interventions with alignment search receive a game variable's name and memory cell from external labels. They write and read back a value there at the same frame. Both methods score 1.000 by construction. Granger causality ranks low (0.157). Per-method results are given in Extended Data Tables 1 to 3 and Supplementary Notes 1 to 3. Weighting games equally rather than methods gives a similar difference of
 0.329 (Extended Data Table 4). Excluding methods whose operation matches that of the exact
 intervention reference lowers the causal and intervention group's average to 0.507. The
-difference falls to 0.122, but its confidence interval (0.082 to 0.159) still does not
+difference falls to 0.122, but its confidence interval (0.081 to 0.159) still does not
 include zero.
 
 The difference between the groups depends on the type of output (Extended Data Fig. 1). On value outputs, causal
@@ -120,7 +120,7 @@ The difference of minus 0.005 has a 95\% confidence interval of minus 0.056 to 0
 includes zero. Here, saliency, which uses gradients to identify influential inputs, can
 agree closely with the true effects, scoring 0.999 on Q*bert. On the on-screen positions of
 moving objects, the groups average 0.560 and 0.222, respectively. The difference is 0.338,
-with a 95\% confidence interval of 0.293 to 0.383. The gradient methods were scored on
+with a 95\% confidence interval of 0.293 to 0.382. The gradient methods were scored on
 positions with a smooth position read-out switched on. Without it, the gradient is exactly
 zero for positions (Methods). Re-running the program instead of differentiating it can
 improve faithfulness on positions. Occlusion sets a memory cell or the background colour to 0 and re-runs the program. Setting cells to 0 is a reference intervention. For these causes (38 to 48\% of candidates), occlusion repeats the intervention, recovering the exact effect. Its score of 0.619 on positions and its overall score of 0.685 therefore hold partly by construction. The overall score is the highest among the attribution methods. Extremal perturbation successively selects up to a quarter of causes to maximise output change and re-runs the program. The on-distribution counterfactual replaces cell values with earlier ones from the same game. They score 0.342 and 0.280 on positions. On positions, activation patching is more faithful (1.000 versus 0.092), but saliency is rated more convincing (plausibility 0.9 against 0.5; see below).

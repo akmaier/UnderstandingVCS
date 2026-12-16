@@ -12,7 +12,7 @@ and the scope and known limits of that evidence. The numbers come from the per-g
 Supplementary Notes 1 to 3 give method-level details.
 
 For the comparison between method groups, weighting games equally gives a difference of 0.329. The
-difference also remains, at 0.122 (0.082 to 0.159), when five causal methods whose operation matches
+difference also remains, at 0.122 (0.081 to 0.159), when five causal methods whose operation matches
 that of the exact intervention reference are excluded (Results). These are activation patching,
 interchange interventions, causal scrubbing, single-unit lesions, and logit and tuned lens. Path
 patching's F1 is 1 by convention in 13 games.
@@ -40,8 +40,8 @@ Claim & Evidence & Scope and limits \\
 \endhead
 \bottomrule
 \endfoot
-Causal and intervention methods have higher average faithfulness than gradient and correlation methods (0.709 against 0.384; difference 0.324; 95\% confidence interval 0.297 to 0.351). & Fig. 2; Extended Data Tables 1 to 4. & 44 games, one shared state each; groups follow method traditions (11 and 14 methods; 5 in neither). Excluding the five methods gives 0.122 (0.082 to 0.159). \\
-The difference depends on the output type. & Extended Data Fig. 1; Extended Data Table 4. & Value outputs: minus 0.005 (minus 0.056 to 0.050); position outputs: 0.338 (0.293 to 0.383). Gradient methods were scored on positions with the smooth position read-out on. \\
+Causal and intervention methods have higher average faithfulness than gradient and correlation methods (0.709 against 0.384; difference 0.324; 95\% confidence interval 0.297 to 0.351). & Fig. 2; Extended Data Tables 1 to 4. & 44 games, one shared state each; groups follow method traditions (11 and 14 methods; 5 in neither). Excluding the five methods gives 0.122 (0.081 to 0.159). \\
+The difference depends on the output type. & Extended Data Fig. 1; Extended Data Table 4. & Value outputs: minus 0.005 (minus 0.056 to 0.050); position outputs: 0.338 (0.293 to 0.382). Gradient methods were scored on positions with the smooth position read-out on. \\
 The gradient of the exact program is exactly zero for on-screen positions and events. & Proposition and proof in the Methods; Fig. 3: 0.000 in all 30 cases of the six-game test with the read-out off. & Holds for whole-number position reads. \\
 Repairing the gradient does not make gradient methods faithful in general. & Fig. 3; Results; Methods. & Smooth position read-out: 6 games, separate state; at most 0.791 (Pong), 0.529 (Q*bert). Whole-program gradient: 15-frame window, 44 games; 35 maps match single read, 8 vanish; value faithfulness 0.631 to 0.598. \\
 Plausibility and faithfulness are negatively related. & Fig. 2; Extended Data Table 5; Supplementary Note~\ref{supp:note-plausibility}. & Plausibility is a fixed rubric, not a measurement. Spearman correlation: minus 0.50; minus 0.82 to minus 0.10 under 12 alternatives. 12 methods are convincing but not faithful. \\

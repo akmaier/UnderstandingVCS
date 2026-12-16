@@ -12,7 +12,7 @@ and the whole battery was re-run (cluster jobs 780453/780454). Previous 42-game 
 
 ## Headline (family-mean gaps; CI = bootstrap over games, the paper's convention)
 - **All-regime gap = 0.324**, 95% CI **[0.297, 0.351]** (excludes zero). Family means: causal/intervention **0.709** (n=11 methods) vs gradient/correlational **0.384** (n=14). (6-game: 0.297 [0.232,0.375].)
-- **Position gap = 0.338**, 95% CI **[0.293, 0.383]** — **EXCLUDES ZERO (SIGNIFICANT)**. Family means: causal/intervention **0.560** (n=4) vs gradient/correlational **0.222** (n=9). (6-game: 0.238, CI [-0.05, 0.32], crossed zero.)
+- **Position gap = 0.338**, 95% CI **[0.293, 0.382]** — **EXCLUDES ZERO (SIGNIFICANT)**. Family means: causal/intervention **0.560** (n=4) vs gradient/correlational **0.222** (n=9). (6-game: 0.238, CI [-0.05, 0.32], crossed zero.)
 - Both CIs are bootstrap-over-games of the FAMILY-MEAN gap (position_bootstrap.py), so each point estimate lies inside its own CI. Do NOT use per-game-gap variants.
 
 ### Provenance of the position-regime family (2026-07-09 — pilot exclusion + activation-patching position records)

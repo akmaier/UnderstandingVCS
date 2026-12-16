@@ -351,10 +351,16 @@ def acdc_threshold_curve(n_grid=25):
 # ---------------------------------------------------------------------------------------
 # Aggregation robustness (review P1#17)
 # ---------------------------------------------------------------------------------------
-def aggregation_robustness(groups, rng, n_boot):
+def aggregation_robustness(groups, rng, n_boot, ndigits=4):
     """Recompute the headline causal/intervention vs gradient/correlational faithfulness
     GAP under six aggregation rules, each with a bootstrap CI over games.  The headline
-    claim survives iff every variant's gap CI excludes 0 (or at least stays positive)."""
+    claim survives iff every variant's gap CI excludes 0 (or at least stays positive).
+
+    `ndigits` rounds the reported values (4 for the committed CSV). ndigits=None keeps full
+    precision, for tables that round to 3 decimals: rounding the stored 4-decimal values again
+    would double-round (e.g. 0.0815 stored for 0.081495 -> 0.082 instead of 0.081)."""
+    def _r(x):
+        return x if ndigits is None else round(x, ndigits)
     CAUSAL = {"causal", "intervention"}
     GRAD = {"gradient", "correlational"}
     ORACLE_LIKE = {  # methods that are exact-by-construction (near-ceiling positive controls)
@@ -442,13 +448,13 @@ def aggregation_robustness(groups, rng, n_boot):
         variants.append({
             "variant": name,
             "regime": regime or "all",
-            "causal_intervention_mean": "" if point is None else round(
-                float(np.mean([np.mean(list(v.values())) for _, v in clist])), 4) if clist else "",
-            "gradient_correlational_mean": "" if point is None else round(
-                float(np.mean([np.mean(list(v.values())) for _, v in glist])), 4) if glist else "",
-            "gap": "" if point is None else round(point, 4),
-            "gap_ci_lo": "" if lo is None else round(lo, 4),
-            "gap_ci_hi": "" if hi is None else round(hi, 4),
+            "causal_intervention_mean": "" if point is None else _r(
+                float(np.mean([np.mean(list(v.values())) for _, v in clist]))) if clist else "",
+            "gradient_correlational_mean": "" if point is None else _r(
+                float(np.mean([np.mean(list(v.values())) for _, v in glist]))) if glist else "",
+            "gap": "" if point is None else _r(point),
+            "gap_ci_lo": "" if lo is None else _r(lo),
+            "gap_ci_hi": "" if hi is None else _r(hi),
             "n_causal_methods": nc, "n_gradient_methods": ng,
             "gap_excludes_zero": "" if lo is None else bool(lo > 0 or hi < 0),
         })
