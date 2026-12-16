@@ -1,3 +1,6 @@
+% Read-through corrections, 2026-12-16 (text by ChatGPT, facts checked by Claude Code against code
+% and records): 1,862 method records include 18 linear probing records without
+% a defined faithfulness (leaderboard.py load_per_game_records); label files are imported data.
 % Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
 % Claude Code against code and records): 1,906 = 1,862 scored records + 44 na_audit
 % records; also e2e (176 + 44 summaries), sampler_on (30) and t3/out label files.
@@ -23,10 +26,9 @@
 \backmatter
 
 \bmhead{Data availability}
-The public repository \url{https://github.com/akmaier/UnderstandingVCS}, under \texttt{tools/xai\_study}, contains the 1,906 records (JSON files, often with array files) and the files combining them. These comprise 1,862 scored records and 44 records, one per game, listing the methods that do not apply. The repository also contains 176 whole-program gradient records with 44 per-game summaries, 30 records of the six-game read-out test and the external label files. A versioned archive will be deposited on Zenodo [DOI to be added].
+The public repository \url{https://github.com/akmaier/UnderstandingVCS}, under \texttt{tools/xai\_study}, contains the 1,906 records (JSON files, often with array files) and the files combining them. These comprise 1,862 method records, of which 18 are linear probing records with no defined faithfulness score. A further 44 records, one per game, list the methods that do not apply. The repository also contains 176 whole-program gradient records with 44 per-game summaries, 30 records of the six-game read-out test and the external label files. A versioned archive will be deposited on Zenodo [DOI to be added].
 
-The study involves no human participants, animals or personal data. All data were produced by
-running the software copy of the console.
+The study involves no human participants, animals or personal data. All data except the external label files were produced by running the software copy of the console. The external label files came from AtariARI and OCAtari.
 
 The cartridge programs (ROMs) of the 64 games are third-party software and are not redistributed.
 For 53 games, our files match those installed by AutoROM (version 0.6.1) exactly. For 11 games, they

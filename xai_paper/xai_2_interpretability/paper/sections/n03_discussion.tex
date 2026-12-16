@@ -1,3 +1,6 @@
+% Read-through corrections, 2026-12-16 (text by ChatGPT, facts checked by Claude Code against code
+% and records): label check tests screen effects; Fig. 5 numbers are
+% faithfulness except row 2 (map change), scrambling test in SI Note 2; repeated sentences cut.
 % Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
 % Claude Code against code and records): "method type" = the seven plausibility groups
 % (compare/leaderboard.py).
@@ -29,8 +32,7 @@ higher on average than gradient and correlation methods, with mean faithfulness 
 returns a wiring diagram, not an account of what the program computes. Jonas and Kording
 demonstrated this problem qualitatively on a microprocessor \cite{jonas2017could}. Our
 answer to the corresponding question about interpretability is that methods can find the
-causes, but not what the causes mean. Faithfulness establishes which signals matter, not
-what they mean. Unlike benchmarks with answers built in or curated in advance
+causes, but not what the causes mean. Unlike benchmarks with answers built in or curated in advance
 \cite{lindner2023tracr,gupta2024interpbench,yang2019bim,m4_2023,mib2025}, our reference
 comes from a human-written program that was never designed to be interpretable.
 
@@ -70,18 +72,13 @@ that reads only the mechanism supplies that reference.
 
 Our study has several limits (Supplementary Notes 4 and 5 and Supplementary Table 1). Plausibility was scored using a fixed rubric for each method type, not by human participants. We studied one machine without learning and
 44 deterministic games. The smooth position read-out was tested on 6 games at a separate
-game state. Gradients were followed through the program for only 15 frames. The meaning
-labels came from outside the machine, and 407 of the 625 labelled memory cells passed our
-check (Methods). None of the methods recovered the meaning of the program, its algorithm,
-the meanings of its variables or its design from scratch. We define and demonstrate the semantic gap between causal structure and meaning, without closing it. The next step
+game state. Gradients were followed through the program for only 15 frames. The meaning labels were external; 407 of the 625 labelled memory cells affected the screen (Methods), without validating their labels. We define and demonstrate the semantic gap between causal structure and meaning, without closing it. The next step
 is to recover a program's documentation and design from the bare machine. Doing likewise for neural networks trained to play games, without program listings, is the longer-term challenge.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig5_representativeness_map.pdf}
-\caption{\textbf{Failure modes on the machine and their neural-network counterparts.} The first two
-columns identify each measured failure mode and present evidence, including 95\% confidence
-intervals from resampling games where available. The third gives a documented neural-network
+\caption{\textbf{Failure modes on the machine and their neural-network counterparts.} The first two columns identify each measured failure mode and present evidence, including 95\% confidence intervals from resampling games where available. Supplementary Note 2 describes the scrambling test in row 2. Each number gives the named method's or group's faithfulness, except in row 2, where it gives the change in the saliency map. The third gives a documented neural-network
 analogue, and the fourth distinguishes findings proven here from analogues. The rows pair vanishing gradients on positions with shattered gradients (gradients that become noise-like in deep networks) \cite{balduzzi2017shattered}. Saliency maps unchanged when the program is replaced by scrambled versions are paired with maps unchanged when network weights are randomized \cite{adebayo2018sanity}. Correlation mistaken for cause is paired with attention mistaken for explanation \cite{jain2019attention}. Attention assigns weights to parts of a network's input. Missed interactions are paired with limitations of removing individual units \cite{morcos2018single,leavitt2020falsifiable}. Features and information that can be read but need not be used are paired with probes reading unused information and units carrying several concepts \cite{hewitt2019designing,elhage2022toy}. Baseline dependence means that attribution depends on the starting input chosen for comparison. It is paired with the same problem in neural networks \cite{sundararajan2017axiomatic,kindermans2019unreliability,sturmfels2020baselines}. The
 analogues are documented in the literature, not proven here.}\label{fig:representativeness}
 \end{figure}

@@ -1,3 +1,6 @@
+% Read-through corrections, 2026-12-16 (text by ChatGPT, facts checked by Claude Code against code
+% and records): six gradient methods differentiate a single read at frame 90;
+% list of what no method recovered aligned with the end of the Results.
 % Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
 % Claude Code against code and records): whole-program gradient matches 35 of 44 games per output type,
 % both in 30 (compare/out/e2e_vs_single.json); "method type" = the seven plausibility groups of
@@ -52,7 +55,6 @@ We score 30 interpretability methods on 44 games, with faithfulness from 0 (chan
 correlation methods. The 95\% confidence interval of the difference (0.297 to 0.351) does
 not include zero. For on-screen positions of moving objects, the gradient of the exact
 program is exactly zero (Methods). A smooth position read-out restores a gradient, but
-faithfulness rises on only 2 of the 6 games tested. Gradient methods differentiate one intervention-frame memory read in our comparison. Following gradients through every instruction of the 15-frame run matches that read's attribution map in 35 of the 44 games for each output type. Both value and position maps match in 30 games. Faithful methods identify
+faithfulness rises on only 2 of the 6 games tested. In our comparison, the six gradient methods differentiate one memory read at intervention frame 90, not the 15 subsequent frames of play. Following gradients through every instruction of the 15-frame run matches that read's attribution map in 35 of the 44 games for each output type. Both value and position maps match in 30 games. Faithful methods identify
 which signals matter, not what they mean. We call this the semantic gap. Repairing the
-gradient does not close it. Plausibility scores reflect how convincing each method type's explanations are considered, using a fixed rubric, not a human study. No method recovered
-meaning, algorithm or design from scratch. We define and demonstrate the semantic gap using the exact intervention reference, but do not close it.
+gradient does not close it. Plausibility scores reflect how convincing each method type's explanations are considered, using a fixed rubric, not a human study. No method recovered the program's meaning, algorithm, variables or design from scratch. We define and demonstrate the semantic gap using the exact intervention reference, but do not close it.

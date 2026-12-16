@@ -186,7 +186,7 @@ PRETTY = {
     "A6_granger": "Granger causality",
     "linear_probing_control_tasks": "Linear probing (with control tasks)",
     "sparse_autoencoder": "Sparse autoencoder",
-    "nmf_pca_dictionaries": "Dictionaries (NMF, PCA)",
+    "nmf_pca_dictionaries": "Dictionaries (NMF)",  # read-through 2026-12-16: only NMF is scored
     "A7_dim_reduction": "Dimension reduction",
     "A2_lesions": "Single-unit lesions",
     "attribution_patching": "Attribution patching",
@@ -299,8 +299,8 @@ def build(lb, demo, ci, out_path, variant="simple"):
     n_leaf = len(leaf_rows)
 
     # Taller rows so every glyph clears 8 pt without overlap.
-    # Read-through fix (2026-12-16): rows 0.52 -> 0.47 so the figure and its legend fit one page.
-    fig_h = 0.47 * n_leaf + (3.1 if full else 2.4)
+    # Read-through fix (2026-12-16): rows 0.52 -> 0.41 so the figure and its legend fit one page.
+    fig_h = 0.41 * n_leaf + (3.1 if full else 2.4)
     fig = plt.figure(figsize=(12.6, fig_h))
     # In-image title removed (it duplicated the LaTeX caption); the axes top is
     # raised to fill the band the headline used to occupy.

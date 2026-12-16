@@ -198,7 +198,8 @@ arrow(32.2, 35.0, 34.3, 35.0, col=C_INK, lw=2.4, mut=18)
 # (2a) the PRIMARY intervention oracle — vermillion, solid, heavy (= "the oracle")
 box(36.0, 35.5, 30.0, 13.6, C_ORACLE_FILL, C_ORACLE, lw=2.2, rad=1.2)
 txt(51.0, 46.8, "Exact intervention reference", size=10.8, weight="bold", col=C_ORACLE)
-txt(51.0, 44.4, "the known causes of every output", size=8.4, col=C_MUTE, style="italic")
+txt(51.0, 44.4, "the known causes of each scored output",  # read-through 2026-12-16
+    size=8.4, col=C_MUTE, style="italic")
 
 
 # the do -> re-run -> Δy mini-pipeline inside the oracle (short labels)

@@ -1,3 +1,10 @@
+% Read-through corrections, 2026-12-16 (text by ChatGPT, facts checked by Claude Code against code
+% and records): frame 90 holds for the 44-game ranking (read-out test 120);
+% value cells can be score-labelled (saliency.jl pick_content_idx, Tennis; gradxinput.jl prefers score
+% cells); both causes of a cell share its attribution in 11 of 12 methods; attribution patching
+% correlates signed effects (attribution_patching.jl:366-367); true links = any of 0, +17, +37 on A
+% changes B at frame 105 (true_dataflow_graph), path patching direct links; circuit-discovery bound is
+% observed in 38/38, not implied; 20,000 resamples only for the main-text group intervals.
 % Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
 % Claude Code against code and records): "method type" (compare/leaderboard.py);
 % path patching values drop its 13 games from its own mean only; dictionaries held-out effect is
@@ -64,7 +71,7 @@ an alternative to the exact derivative \cite{maier2025vcs}.
 
 Each game uses its Arcade Learning Environment settings and required start-up actions, as in
 the tests. We play 90 frames with random joystick actions (seed 0) drawn from the 18
-possible actions. All methods use the state reached at frame 90. We intervene at that frame,
+possible actions. All methods in the 44-game ranking use the state reached at frame 90. The six-game read-out test uses frame 120 (Results). We intervene at that frame,
 run the machine for a 15-frame window with the same recorded actions, and read the outputs
 at frame 105. Frame 105 exceeds the validation window, so we checked these runs (Supplementary Note 6). For each of
 the 44 scored games, memory and screen match xitari on every frame from start-up to frame
@@ -101,8 +108,7 @@ memory cell with an external label receives two separate interventions. One adds
 current value modulo 256, retaining the remainder after division by 256. The other sets the
 cell to 0. We also set the background colour register, which controls the background colour
 of the screen, to white. A further intervention replaces the joystick action at the
-intervention frame with the action RIGHT. All methods in all three traditions use the same
-set of candidate causes.
+intervention frame with the action RIGHT. Methods in all three traditions are scored against the same candidate causes. Some methods also apply their own changes, such as plus 37, plus or minus 1, or plus 24.
 
 An intervention can assign a value that the game program never writes during normal
 operation. The exact machine still determines the effect of this assignment. The reference
@@ -127,16 +133,14 @@ same game; this cell differs in 15 of the 44 games.
 
 A position output is the number of screen pixels at frame 105 that differ from the frame
 without intervention. It changes when an intervention moves, adds or removes an object, or
-repaints part of the screen in another way. All methods use the same position output.
-Gradient methods read the position output through one pixel of a moving object. In the
+repaints part of the screen in another way. All methods are scored on the same position output, the count of changed pixels. Gradient methods cannot differentiate this count and instead differentiate a smooth read-out of one pixel of a moving object. In the
 44-game ranking, they use the smooth position read-out, a differentiable surrogate described
 in the subsection entitled ``Smooth position read-out and whole-program gradient''.
 
 We score the 12 attribution methods, which assign importance to candidate causes, on both
 output types. We also score activation patching, which writes values into memory cells and re-runs the program, on position outputs. Neuroscience analyses and other mechanistic results produce importance
 maps, wiring diagrams or tables of effects. We score these against the causal roles and data
-flow given by the reference at the same state. Game events, such as a collision flag, and
-the game score are not scored.
+flow given by the reference at the same state. Game events, such as a collision flag, are not scored. A value output can be a memory cell labelled as a score, as used by most methods in Tennis.
 
 \subsection{Zero gradient of a position read}
 
@@ -185,20 +189,18 @@ smooth position read-out \cite{maier2025vcs,jaderberg2015spatial}.
 Faithfulness asks whether the method under test names true causes. We score it from 0 to 1
 against the true causal map from the exact intervention reference.
 
-Attributions are scores assigned to candidate causes. For all 12 attribution methods, Pearson correlation (linear association) compares the magnitudes (absolute values) of attributions with true effect sizes across candidate causes. Occlusion sets a cell to 0, which is also a reference intervention. For every cause that sets a cell to 0 (38 to 48\% of the candidate causes), its attribution equals the true effect. Attribution patching estimates each output's slope from two re-runs of the program, with the cell's value raised and lowered by 1. At 0 and 255, the estimate uses a change in only one direction. The method multiplies this slope by the size of the patch and does not use automatic differentiation. Pearson correlation compares estimated and true effects. Activation patching sets memory cells to their value plus 17 or sets the background colour. Patches from runs that differ only in the joystick action at the intervention frame changed a cell's value in only 22 of 1,250 cases. Its own record scores 1 minus the largest absolute difference between its effects and those of the same writes repeated from a fresh start. Its position output uses Pearson correlation between the two sets of effects. Both score 1 in every game. The comparison checks that the machine is deterministic (Results).
+Attributions are scores assigned to candidate causes. For all 12 attribution methods, Pearson correlation (linear association) compares the magnitudes (absolute values) of attributions with true effect sizes across candidate causes. In 11 methods, both candidate causes for a memory cell (adding 17 and setting it to 0) receive the cell's attribution. Extremal perturbation scores them separately. Occlusion sets a cell to 0, which is also a reference intervention. For every cause that sets a cell to 0 (38 to 48\% of the candidate causes), its attribution equals the true effect. Attribution patching estimates each output's slope from two re-runs of the program, with the cell's value raised and lowered by 1. At 0 and 255, the estimate uses a change in only one direction. The method multiplies this slope by the size of the patch and does not use automatic differentiation. Pearson correlation compares signed estimated and signed true effects across all pairs of a patch and an output. Activation patching sets memory cells to their value plus 17 or sets the background colour. Patches from runs that differ only in the joystick action at the intervention frame changed a cell's value in only 22 of 1,250 cases. Its first record contains the effects of its patches on the labelled memory cells and on the screen. The score is 1 minus the largest absolute difference from the effects of the same writes repeated from a fresh start. Its position output uses Pearson correlation between the two sets of effects. Both score 1 in every game. The comparison checks that the machine is deterministic (Results).
 
-For connectomics, Granger causality, automated circuit discovery and path patching, we score
-wiring diagrams against true data-flow links using F1. F1 is the harmonic mean of the fractions of recovered links that are true and true links that are recovered. In 13 games, path patching has no true direct link and finds none, so its F1 is set to 1 by convention. Excluding these 13 games from the mean for path patching alone gives 0.437 instead of 0.603. All other methods retain all their games. Mean faithfulness for causal and intervention methods is then 0.694 instead of 0.709. The difference between the groups is 0.309 instead of 0.324. For automated circuit discovery, we take the F1 at the pruning threshold (cutoff for removing links) that maximises it against the true links, which favours the method. In all 38 games, every link it keeps is a true link. Its F1 therefore depends only on the share of true links it finds. Its ablation always sets a cell to its value plus 17 because the replacement run never differs from the original run. Single-unit lesions, tuning curves, spike-word
+For connectomics, Granger causality, automated circuit discovery and path patching, we score wiring diagrams against true data-flow links using F1. A true link from cell A to cell B means an intervention on A at frame 90 changes B at frame 105. The interventions are setting A to 0 or adding 17 or 37. Path patching is scored against direct links only (Supplementary Table 6). F1 is the harmonic mean of the fractions of recovered links that are true and true links that are recovered. In 13 games, path patching has no true direct link and finds none, so its F1 is set to 1 by convention. Excluding these 13 games from the mean for path patching alone gives 0.437 instead of 0.603. All other methods retain all their games. Mean faithfulness for causal and intervention methods is then 0.694 instead of 0.709. The difference between the groups is 0.309 instead of 0.324. For automated circuit discovery, we take the F1 at the pruning threshold (cutoff for removing links) that maximises it against the true links, which favours the method. In all 38 games, every link it keeps is a true link. Its F1 therefore depends only on the share of true links it finds. Its ablation always sets a cell to its value plus 17 because the replacement run never differs from the original run. Single-unit lesions, tuning curves, spike-word
 correlations, dictionaries and the sparse autoencoder rank cells, cell pairs or features.
 Spearman correlation (agreement between ranks) compares these rankings with true causal
 importance.
 
-For causal scrubbing, the hypothesis comes from the true cell-to-cell data flow. Its outputs are the cells at the end of this flow (1 to 18 per game), not the value or position output. The circuit contains these cells and all cells upstream of them. Faithfulness is the share of performance preserved when
-everything outside this circuit is resampled. Interchange interventions with alignment search score the share of variables for which the aligned memory cell reads back its written value at the same frame after a write of its value plus 17. This score is 1 by construction. The run with a different joystick action never changes a candidate cell, so no value is ever taken from another run. The logit and tuned lens use
+For causal scrubbing, the hypothesis comes from the true cell-to-cell data flow. Its outputs are the cells at the end of this flow (1 to 18 per game), not the value or position output. The circuit contains these cells and all cells upstream of them. Faithfulness is the share of the circuit's output cells left unchanged when cells outside the circuit are changed. These cells are set to 0 or receive changes of plus 17 or plus 37. Interchange interventions with alignment search score the share of variables for which the aligned memory cell reads back its written value at the same frame after a write of its value plus 17. This score is 1 by construction. The run with a different joystick action never changes a candidate cell, so no value is ever taken from another run. The logit and tuned lens use
 the share of read-out weight on true causes. For linear probing, a classifier reads internal
 activity. Selectivity is the probe's accuracy minus its accuracy on a control task with random
 labels. We correlate each cell's selectivity with an indicator of whether the change from adding 17 to its value persists in that cell at frame 105. The indicator comes from the interchange-intervention record. Whole-state
-recording contains all causal cells and therefore scores 1.0. Local field potentials have no comparison with true causes and use the share of variance unexplained by the machine's clock. Dimension reduction is ranked by the share of its top five factors matched to known signals or variables. Its records also contain the Spearman correlation of a per-cell recovery score with true importance. This correlation is 0.183 for non-negative matrix factorization and 0.191 for principal component analysis. The ranking does not use these correlations.
+recording contains all causal cells and therefore scores 1.0. For local field potentials, the signal is the mean of the standardized values of all memory cells that vary during recording. Its score is the share of this signal's variance unexplained by the machine's clock, without comparison to true causes (Supplementary Table 4). Dimension reduction is ranked by the share of its top five factors matched to known signals or variables (matching rule in Supplementary Note 1). Its records also contain the Spearman correlation of a per-cell recovery score with true importance. This correlation is 0.183 for non-negative matrix factorization and 0.191 for principal component analysis. The ranking does not use these correlations.
 
 Correlations below 0 count as 0: a negatively correlated map is no more faithful than one without
 signal. Constant attributions across candidates, such as all-zero gradients, give undefined
@@ -209,18 +211,15 @@ record counts give games equal weight.
 
 Sufficiency asks whether an explanation predicts the effects of interventions that were not used
 to build it. All 12 attribution methods, both patching methods and interchange interventions with
-alignment search use a fitted-line test. The list of candidate causes alternates each cell's change by adding 17 and its change to 0, and ends with the background colour and the joystick action. The fit uses the changes by adding 17 and the background colour. The test uses the changes to 0 and the joystick action. For activation patching, attribution patching and interchange interventions, the items are pairs of a patch and an output. We fit a straight line relating method scores to true effects on the first half.
-Sufficiency is the share of second-half interventions predicted within tolerance: the larger of
-0.5 and 10\% of the spread of true effects in that half.
+alignment search use a fitted-line test. The list of candidate causes alternates each cell's change by adding 17 and its change to 0, and ends with the background colour and the joystick action. The fit uses the changes by adding 17 and the background colour. The test uses the changes to 0 and the joystick action. For activation patching, attribution patching and interchange interventions, the items are pairs of a patch and an output. We fit a straight line relating method scores to true effects for interventions that add 17 or change the background colour. Sufficiency is the share of remaining interventions predicted within tolerance. The tolerance is the larger of 0.5 and 10\% of the spread of true effects among these remaining interventions.
 
 Most other tests use the cell's value plus 37, which the methods themselves never use. For single-unit lesions, tuning curves, connectomics and Granger causality, this is also one of the values that define the true effects used for faithfulness. Only for spike-word correlations and the sparse autoencoder is this value fully held out. Single-unit lesions use Spearman correlation to compare their claims with the true effects of this intervention. Tuning curves, spike-word correlations and the sparse autoencoder use Pearson correlation for this comparison. Connectomics and Granger causality compare their links with the true links
-under it. Dictionaries correlate each feature's causal effect with its held-out effect. The causal effect compares runs from the reconstructed memory with and without the feature. The held-out effect uses the same removal and plays the same 15 frames with a fixed, different joystick sequence. It compares the run after removal with the original run, not the unchanged reconstruction. It therefore also includes the effect of the reconstruction itself. Causal scrubbing scores the share of its output cells left unchanged when cells outside the circuit are set to other values. It uses the same trials as for faithfulness. Automated circuit discovery adds 17 to the value of every candidate cell without a kept outgoing link. It scores the share of all candidate cells unchanged at frame 105, including the overwritten cells. Its score is therefore at least the share of cells not overwritten. For causal scrubbing, sufficiency and faithfulness have the same value in all 44 games. Whole-state recording scores 1 because restoring the
+under it. Dictionaries correlate each feature's causal effect with its held-out effect. The causal effect compares runs from the reconstructed memory with and without the feature. The held-out effect uses the same removal and plays the same 15 frames with a fixed, different joystick sequence. It compares the run after removal with the original run, not the unchanged reconstruction. It therefore also includes the effect of the reconstruction itself. Causal scrubbing scores the share of its output cells left unchanged when cells outside the circuit are set to other values. It uses the same trials as for faithfulness. Automated circuit discovery adds 17 to the value of every candidate cell without a kept outgoing link. It scores the share of all candidate cells unchanged at frame 105, including the overwritten cells. In all 38 games, its score is at least the share of cells not overwritten. This is not guaranteed because cells not overwritten can still change. For causal scrubbing, sufficiency and faithfulness have the same value in all 44 games. Whole-state recording scores 1 because restoring the
 state reproduces the machine exactly. Local field potentials, dimension reduction, linear
 probing, the logit and tuned lens, and path patching have no sufficiency score. Values below 0
 count as 0 in the averages.
 
-Minimality asks whether an explanation names no more causes than needed. A cause is named if its
-absolute attribution exceeds one millionth of the largest absolute attribution. Minimality divides the number of candidate causes whose intervention changes the output by the number named, capped at 1. For activation patching, attribution patching and interchange interventions with alignment search, the effects retain their sign, and only increases count as changes. This lowers minimality when an intervention decreases the output, as occurs in 24 of the 44 own records of activation patching. For wiring diagrams, we count true and named links. Minimality is undefined when the method names nothing or when no candidate cause changes the output. Minimality does not penalise naming too few causes; faithfulness and
+Minimality asks whether an explanation names no more causes than needed. For methods giving a numerical score per cause, a cause is named if its absolute attribution exceeds one millionth of the largest absolute attribution. For other methods, Supplementary Tables 4 to 6 define what counts as named, such as links in a wiring diagram. Minimality divides the number of candidate causes whose intervention changes the output by the number named, capped at 1. For activation patching, attribution patching and interchange interventions with alignment search, the effects retain their sign, and only increases count as changes. This lowers minimality when an intervention decreases the output, as occurs in 24 of the 44 own records of activation patching. For wiring diagrams, we count true and named links. Minimality is undefined when the method names nothing or when no candidate cause changes the output. Minimality does not penalise naming too few causes; faithfulness and
 sufficiency capture this error. Whole-state recording names all 128 memory cells and scores
 0.075.
 
@@ -232,8 +231,7 @@ continuous scores, not a yes-or-no verdict. Supplementary Note 7 and Supplementa
 We import external labels from two existing Atari annotation sets.
 AtariARI~\cite{anand2019unsupervised} labels memory cells in 22 games using commented program
 listings. Its values are raw memory contents rather than screen positions.
-OCAtari~\cite{delfosse2023ocatari} covers more than 40 games and converts memory values to screen
-positions in its memory mode. For the 44 scored games, 1,018 labels (235 from AtariARI and 783
+OCAtari~\cite{delfosse2023ocatari} covers more than 40 games. Its memory mode reads object positions from memory values rather than from the screen. For the 44 scored games, 1,018 labels (235 from AtariARI and 783
 from OCAtari) cover 625 distinct memory cells. Neither we nor the methods discover these labels.
 
 We check each label in a separate run, leaving the joystick idle for 90 frames (120 for Pong and
@@ -369,9 +367,7 @@ These gradients are scored like saliency but not ranked.
 
 Confidence intervals are 95\% percentile intervals from resampling scored games with replacement.
 Each resample recomputes method means, group means and their difference. A game drawn twice
-counts twice; methods skip missing records. Group differences for all outputs and position
-outputs use 20,000 resamples. Other intervals use 2,000 (including Extended Data Table 4 and
-Figs.~\ref{fig:taxonomy} and~\ref{fig:representativeness}). Random seeds are fixed. We report no hypothesis tests or P values. Supplementary Note 9 and Supplementary Table 8 give the source of every reported number; Supplementary Note 10 describes the record files and defines the terms used (Supplementary Table 9).
+counts twice; methods skip missing records. Only the main-text intervals for group differences on all outputs and position outputs use 20,000 resamples. All other intervals use 2,000, including every row of Extended Data Table 4 and Figs.~\ref{fig:taxonomy} and~\ref{fig:representativeness}. Random seeds are fixed. We report no hypothesis tests or P values. Supplementary Note 9 and Supplementary Table 8 give the source of every reported number; Supplementary Note 10 describes the record files and defines the terms used (Supplementary Table 9).
 
 \subsection{Use of large language models}\label{sec:llm}
 
