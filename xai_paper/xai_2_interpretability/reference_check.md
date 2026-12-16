@@ -32,10 +32,16 @@ text 1-22, Methods 23-57, figure legends 58-64; the data-availability statement 
 Extended Data cite no new reference. Main text and legends together: 29. `main.tex` implements
 the order with `\legendcite` and a `\nocite` list (comment there).
 
-**To check by hand in a browser (bot checks):** `alain2017understanding` (venue "ICLR 2017
-Workshop", https://openreview.net/forum?id=HJ4-rAVtl); `granger1969investigating` (last page
-438, https://www.jstor.org/stable/1912791); the pages of `chan2022causal` and
-`nostalgebraist2020logitlens` (URLs in the bib).
+**Checked by hand in a browser (bot checks), confirmed by Siqi Chen on 2026-12-16:**
+`alain2017understanding` (venue "ICLR 2017 Workshop", https://openreview.net/forum?id=HJ4-rAVtl);
+`granger1969investigating` (last page 438, https://www.jstor.org/stable/1912791); the pages of
+`chan2022causal` and `nostalgebraist2020logitlens` (URLs in the bib).
+
+**Reference count:** NMI's content-type page (Article, read 2026-12-16) says "References – as a
+guideline, we typically recommend up to 50"; its formatting guidelines (section 6) call Methods
+references "additional references" whose numbering continues from the main paper. The Paper 2
+plan therefore limits the main text and legends to about 45. Now: 29 in the main text and
+legends, 35 more in the Methods, 64 in all.
 
 **Pending:** the code archive (Zenodo DOI) is cited in Code availability and in the reference
 list once the release exists.
@@ -68,7 +74,7 @@ list once the release exists.
 | 24 | `bengio2013estimating` | arXiv API |
 | 25 | `jaderberg2015spatial` | NeurIPS bibtex (Wayback 2020) |
 | 26 | `schneidman2006weak` | Crossref (DOI) |
-| 27 | `granger1969investigating` | Crossref (DOI): first page 424; last page 438 not confirmed (JSTOR bot check) - CHECK |
+| 27 | `granger1969investigating` | Crossref (DOI): first page 424; last page 438 confirmed by hand (JSTOR) |
 | 28 | `zeiler2014visualizing` | Crossref (DOI) |
 | 29 | `fong2017interpretable` | Crossref (DOI) |
 | 30 | `fong2019understanding` | Crossref (DOI) |
@@ -85,12 +91,12 @@ list once the release exists.
 | 41 | `geiger2023finding` | PMLR v236 page |
 | 42 | `wang2022interpretability` | OpenAlex (OpenReview, ICLR 2023) |
 | 43 | `goldowskydill2023pathpatching` | arXiv API |
-| 44 | `chan2022causal` | URL from docs/guides and the 2026-06-23 check; page not opened (Vercel bot check) - CHECK |
-| 45 | `nostalgebraist2020logitlens` | URL as in the bib; page not opened (Vercel bot check) - CHECK |
+| 44 | `chan2022causal` | URL from docs/guides; page confirmed by hand |
+| 45 | `nostalgebraist2020logitlens` | URL as in the bib; page confirmed by hand |
 | 46 | `belrose2023eliciting` | arXiv API (no journal reference) |
 | 47 | `nanda2023attribution` | author page (title; posted 2023-02-04) |
 | 48 | `bricken2023monosemanticity` | Transformer Circuits page (title, authors, 4 Oct 2023) |
-| 49 | `alain2017understanding` | arXiv (exists); "ICLR 2017 Workshop" not confirmed (OpenReview bot check) - CHECK |
+| 49 | `alain2017understanding` | arXiv (exists); "ICLR 2017 Workshop" confirmed by hand (OpenReview) |
 | 50 | `lee1999learning` | Crossref (DOI) |
 | 51 | `selvaraju2017gradcam` | Crossref (DOI) |
 | 52 | `chattopadhyay2018gradcampp` | Crossref (DOI) |
