@@ -299,7 +299,8 @@ def build(lb, demo, ci, out_path, variant="simple"):
     n_leaf = len(leaf_rows)
 
     # Taller rows so every glyph clears 8 pt without overlap.
-    fig_h = 0.52 * n_leaf + (3.1 if full else 2.4)
+    # Read-through fix (2026-12-16): rows 0.52 -> 0.47 so the figure and its legend fit one page.
+    fig_h = 0.47 * n_leaf + (3.1 if full else 2.4)
     fig = plt.figure(figsize=(12.6, fig_h))
     # In-image title removed (it duplicated the LaTeX caption); the axes top is
     # raised to fill the band the headline used to occupy.
@@ -329,8 +330,9 @@ def build(lb, demo, ci, out_path, variant="simple"):
     y_last = branch_spans[-1][5] - 0.5
     ax.plot([X_ROOT, X_ROOT], [y_first, y_last], color=C_INK, lw=1.6,
             solid_capstyle="round", zorder=2)
-    ax.text(X_ROOT - 0.07, (y_first + y_last) / 2.0,
-            "HOW METHODS\nFAIL ON THE\nMACHINE",
+    # Read-through fix (2026-12-16): two lines, set left of the spine so they no longer cross it.
+    ax.text(X_ROOT - 0.17, (y_first + y_last) / 2.0,
+            "HOW METHODS FAIL\nON THE MACHINE",
             rotation=90, ha="center", va="center", fontsize=8.6,
             fontweight="bold", color=C_INK, linespacing=1.18)
 

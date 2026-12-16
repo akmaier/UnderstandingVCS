@@ -345,12 +345,15 @@ label("A6_granger",                     dx=-0.060, dy=0.012, ha="right", va="cen
 # free space right of its point so it no longer covers the linear-probing marker.
 label("guided_backprop",               dx=0.015, dy=-0.030, ha="left", va="top",
       weight="bold")
-label("linear_probing_control_tasks",  dx=0.090, dy=-0.052, ha="left",  va="top",
+# Read-through fix (2026-12-16): label moved below the F = 0.8 row so it no longer covers the
+# local-field-potentials point at F = 0.394.
+label("linear_probing_control_tasks",  dx=0.075, dy=-0.100, ha="left",  va="top",
       weight="bold")
 
 # The one FAITHFUL anchor (near ceiling): activation patching at F=1.0. (1 anchor)
 # Label fanned LEFT so the text stays inside the right margin (no clip).
-label("activation_patching",           dx=-0.075, dy=0.095, ha="right", va="bottom",
+# Read-through fix (2026-12-16): label moved below-left of its point, clear of the dashed arc.
+label("activation_patching",           dx=-0.090, dy=-0.070, ha="right", va="top",
       weight="bold")
 # (6 method anchors + the oracle = 7 labelled points — within the <=8 budget.)
 

@@ -79,7 +79,7 @@
 \end{table}
 
 \begin{table}[p]
-\scriptsize
+\footnotesize % read-through fix 2026-12-16: sn-jnl's \scriptsize is 9 pt, larger than \footnotesize (7 pt)
 \setlength{\tabcolsep}{4pt}
 \caption{\textbf{Games, external labels and scoring criteria.} Rows cover 51 of the 64 games with external labels. ``Labels'' counts AtariARI and OCAtari labels; memory cells can carry both. ``Labelled cells'' counts labelled cells (All), those changing the screen (Pass; Methods) and those moving objects (Move). ``Causes $>$ 0.5'' counts candidate causes changing the position output by more than 0.5 at the shared state, out of all candidates. Scoring requires at least 4 such causes and at least one labelled cell moving an object. Exclusions specify too few causes, no moving object, or both. Across the 44 scored games, label files contain 1,018 labels on 625 memory cells; 407 pass the check and 288 move an object. The other 13 games lack external labels: Amidar, Defender, Elevator Action, Gravitar, Journey Escape, Robot Tank, Solaris, Surround, Tutankham, Up'n Down, Video Chess, Wizard of Wor and Zaxxon.}\label{tab:ed6}
 \input{extended_data/ed_table6_body}

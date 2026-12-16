@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ed_fig_common as C  # noqa: E402
 
 OUT_PDF = os.path.join(C.HERE, "ed_fig1_attribution_mechanistic.pdf")
-WRAP = {"Interchange interventions with alignment search": "Interchange interventions\nwith alignment search",
+WRAP = {"Interchange interventions with alignment search": "Interchange\ninterventions with\nalignment search",
         "Linear probing with control tasks": "Linear probing\nwith control tasks",
         "On-distribution counterfactual": "On-distribution\ncounterfactual",
         "Guided backpropagation": "Guided\nbackpropagation", "Gradient times input": "Gradient\ntimes input",
@@ -99,7 +99,7 @@ def main():
     handles = [Patch(facecolor=C.TRAD_COLOR[t], alpha=0.85, label=C.TRAD_LABEL[t]) for t in present]
     fig.legend(handles=handles + out_handles, loc="lower center", ncol=3, frameon=False, fontsize=7.0,
                bbox_to_anchor=(0.5, 0.0))
-    fig.subplots_adjust(left=0.15, right=0.99, top=0.96, bottom=0.22, wspace=0.55)
+    fig.subplots_adjust(left=0.15, right=0.99, top=0.96, bottom=0.22, wspace=0.62)  # read-through fix 2026-12-16: clear of panel a
     fig.savefig(OUT_PDF)
 
     if bad:
