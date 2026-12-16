@@ -1,3 +1,6 @@
+% Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
+% Claude Code against code and records): "method type"; occlusion equals the true effect
+% on the zero-setting causes by construction (occlusion records).
 % note05_notclaimed.tex: Supplementary Note 5 (what this study does not claim; Note 9 until the
 % renumbering of 2026-12-15), replaces the old S6.
 % Step G3 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code; on
@@ -22,13 +25,12 @@ necessary, but not sufficient, for trusting a method on neural networks.
 Each game is scored at one shared state. This state follows 90 frames of random joystick actions
 with seed 0. The intervention is at frame 90, and outputs are read at frame 105 after a 15-frame
 window. Each method runs with one fixed setting (Supplementary Tables~\ref{supp:tab:proto-neuro}
-to~\ref{supp:tab:proto-mech}). Other states, windows or settings may give other scores. The two
-groups follow method traditions, not whether a method re-runs the program.
+to~\ref{supp:tab:proto-mech}). Other states, windows or settings may give other scores. The two groups combine method types rather than separating methods by whether they re-run the program.
 
 Some scores follow from the construction of the tests. Activation patching and interchange
 interventions with alignment search score 1 by construction. Whole-state recording also scores 1.
 Causal scrubbing's sufficiency equals its faithfulness. Single-unit lesions have minimality 1 in
-every game. Occlusion's attribution equals the true effect on 38 to 48\% of the candidate causes.
+every game. Depending on the game, 38 to 48\% of the candidate causes set a cell to 0. For these causes, occlusion performs the reference's own intervention, so its attribution equals the true effect by construction.
 These scores show that a method repeats the operation of the exact intervention reference, not that
 it explains well.
 

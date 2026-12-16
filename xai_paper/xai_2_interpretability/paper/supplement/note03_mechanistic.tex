@@ -1,3 +1,7 @@
+% Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
+% Claude Code against code and records): causal scrubbing wrong hypothesis: swap 34,
+% drop 3, identical 7; passes in 10 (7 identical) (causal_scrubbing records); lens offsets cycle
+% after a full pass over the cells (logit_lens.jl:271-275); 0.793 = mean over games.
 % note03_mechanistic.tex: Supplementary Note 3 (mechanistic methods).
 % Step G1, 2026-12-14: text by ChatGPT from a fact sheet (round 1; round 2 corrected three
 % sentences), checked by Claude Code against the per-game records (commit 56e3a03) and Extended Data
@@ -48,10 +52,7 @@ only on the share of true links recovered. Faithfulness is 0.648. The sufficienc
 
 \textbf{Causal scrubbing.} The hypothesis comes from the true cell-to-cell data flow. Its outputs are the cells at the end of this flow (1 to 18 per game), not the value or position output. The hypothesis contains these cells and all cells upstream of them. The method sets every outside cell to other values (0, plus
 17, plus 37) and checks whether outputs remain unchanged. Faithfulness equals sufficiency in all 44
-games (mean 0.997, lowest 0.890 in Private Eye). The true hypothesis passes in 43 of 44 games. A
-wrong hypothesis replaces one upstream cell with an outside cell and passes in 10 of 44 games. In 34
-games, the true hypothesis preserves the outputs in a larger share of scrubbing trials than the
-wrong one. These are the 33 games where only the true hypothesis passes, plus Private Eye, where
+games (mean 0.997, lowest 0.890 in Private Eye). The true hypothesis passes in 43 of 44 games. A wrong hypothesis swaps one upstream cell for an outside cell in 34 games. In 3 games (Enduro, Ice Hockey and Ms. Pac-Man), there is no outside cell, so it only drops one cell. In 7 games, there is no upstream cell to drop, so it equals the true hypothesis. It passes in 10 of 44 games, including the 7 where it equals the true hypothesis. This control contributes to no score. The true hypothesis preserves the outputs in a larger share of scrubbing trials than the wrong one in a different set of 34 games. These are the 33 games where only the true hypothesis passes, plus Private Eye, where
 neither passes (0.890 versus 0.066, respectively).
 
 \textbf{Linear probing.} A linear classifier predicts each candidate cell's value, divided into 4
@@ -68,10 +69,9 @@ undefined in 18 games: 2 lack the record and 16 lack unused probeable cells. It 
 remaining 26 games.
 
 \textbf{Logit and tuned lens.} Ridge maps predict each variable's final value from the 128 memory
-cells. The maps are ridge regressions with a fixed penalty. They are fitted at each of the 16 frames from 90 to 105, using 34 of 48 runs. Of the 48 runs, 1 is unchanged and 1 changes the joystick action at frame 90. The remaining 46 runs each raise one cell's value by 17, 34, 64, 128 or 200. In 14 games with few candidate cells, some runs repeat, so a test run can duplicate a training run. With 34 runs and 129 inputs, the fit is underdetermined. Faithfulness measures
+cells. The maps are ridge regressions with a fixed penalty. They are fitted at each of the 16 frames from 90 to 105, using 34 of 48 runs. Of the 48 runs, 1 is unchanged and 1 changes the joystick action at frame 90. The remaining 46 runs each raise one cell's value, cycling through the candidate cells. The amount advances through 17, 34, 64, 128 and 200 only after a full cycle of the cells. All five amounts occur only in the 16 games with at most 11 candidate cells. In 4 games, only 17 and 34 occur. In 14 games with few candidate cells, some runs repeat, so a test run can duplicate a training run. With 34 runs and 129 inputs, the fit is underdetermined. Faithfulness measures
 the share of read-out weight on true causes at the first frame where the map explains at least 0.9
-of the variance. Only 369 of 625 variables reach this threshold; faithfulness over these variables
-is 0.793.
+of the variance. Only 369 of 625 variables reach this threshold. Faithfulness is 0.793, the mean over the 44 games of each game's mean faithfulness over variables reaching the threshold.
 
 \textbf{Sparse autoencoder.} A rectified linear unit autoencoder uses 128 standardized memory cells
 from a 150-frame recording (200 for Q*bert, 400 for Ms. Pac-Man). Held-out reconstruction selects

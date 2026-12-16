@@ -1,3 +1,6 @@
+% Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
+% Claude Code against code and records): 20,000 resamples only in position_bootstrap.py
+% (all outputs, positions); read-out-off zeros by construction; label counts for the 44 scored games.
 % note09_provenance.tex: Supplementary Note 9 (sources of the reported numbers; Note 8 until the
 % renumbering of 2026-12-15), replaces the old S5.
 % Step G4 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code, inserted
@@ -21,9 +24,7 @@ figures and Extended Data tables from these outputs.
 
 Supplementary Table~\ref{supp:tab:provenance} gives the source of each number reported in the main
 text. For each number, it identifies the file that contains the number and the script that produces
-it. The paths in the table are relative to \texttt{tools/xai\_study/}. Confidence intervals for the
-differences between groups use 20,000 resamples of the games. Other confidence intervals use 2,000
-resamples.
+it. The paths in the table are relative to \texttt{tools/xai\_study/}. Confidence intervals for the all-outputs difference (0.297 to 0.351) and the position-output difference (0.293 to 0.382) use 20,000 game resamples. The value-output difference and the difference without methods whose operation matches the reference use 2,000 resamples, as do all other confidence intervals.
 
 The file \texttt{REPRODUCIBILITY.md} in the code repository gives the commands for every step.
 Re-running the methods requires the cartridge files. Supplementary Table~\ref{supp:tab:romhashes}
@@ -59,9 +60,9 @@ Without the methods whose operation matches the reference & 0.507; difference 0.
 Per-method scores and intervals & Extended Data Tables 1 to 3 & \jkey{leaderboard.json}; \jkey{compare/out/leaderboard_ci.csv}; per-game records & \jkey{leaderboard.py}; \jkey{uncertainty.py}; the paper's \jkey{extended_data/make_ed_tables.py} \\
 Activation patching and saliency on positions & 1.000 and 0.092; plausibility 0.5 and 0.9 & \jkey{compare/out/faithful_demo.json} & \jkey{compare/faithful_demo.py} \\
 Plausibility & Spearman minus 0.50; minus 0.82 to minus 0.10 under 12 alternatives; 12 methods convincing but not faithful & \jkey{compare/out/plausibility_sensitivity.csv} & \jkey{compare/plausibility_sensitivity.py} \\
-Six-game read-out test & 0.000 in 30 cases without the read-out; at most 0.791 and 0.529 with it & \jkey{compare/out/sampler_faithfulness.csv} & \jkey{phaseB_attribution/sampler_on/run_sampler_faithfulness.jl} \\
+Six-game read-out test & 0.000 by construction in 30 cases without the read-out; at most 0.791 and 0.529 with it & \jkey{compare/out/sampler_faithfulness.csv} & \jkey{phaseB_attribution/sampler_on/run_sampler_faithfulness.jl} \\
 Whole-program gradient & same map as the single read in 35 of 44 games, zero in 8; value faithfulness 0.631 to 0.598 & \jkey{compare/out/e2e_vs_single.json} & \jkey{compare/e2e_vs_single.py} \\
-External labels & 1,018 labels on 625 memory cells; 407 pass the label check, 288 move an object & \jkey{t3/out/candidates_<game>.json}; \jkey{verified_<game>.json} & \jkey{t3/import_labels.py}; \jkey{t3/verify_labels.jl} \\
+External labels & Across 44 scored games: 1,018 labels on 625 memory cells; 407 pass the label check, 288 move an object & \jkey{t3/out/candidates_<game>.json}; \jkey{verified_<game>.json} & \jkey{t3/import_labels.py}; \jkey{t3/verify_labels.jl} \\
 44 scored games & 44 of 51 labelled games & \jkey{common/game_sets.jl} & derived from the label check and the reference \\
 Frame-105 check & memory and screen identical on every frame to 105 in 44 of 44 games & \jkey{repro/p2_stream_check.md} & \jkey{repro/p2_stream_dump.jl}; \jkey{p2_stream_xitari.sh}; \jkey{p2_stream_check.py} \\
 Cartridge hashes & 64 files & \jkey{../rom_sweep/rom_sha256.txt} & \texttt{shasum -a 256} \\

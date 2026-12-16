@@ -1,3 +1,6 @@
+% Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
+% Claude Code against code and records): criterion F < 0.40; "method type"; read-out-off
+% zeros by construction (position_read_zero).
 % note04_claims.tex: Supplementary Note 4 (claims and evidence; Note 7 until the renumbering of
 % 2026-12-15), replaces the old S4.
 % Step G3 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code; on
@@ -29,7 +32,7 @@ games.
   >{\raggedright\arraybackslash}p{2.6cm}
   >{\raggedright\arraybackslash\hsize=1.15\hsize}X@{}}
 \caption{\textbf{Claims and evidence for the main results.}
-Each row states a main claim of the article. The evidence column identifies the figures, tables or text that support the claim. The scope and limits column gives the scores, test conditions and known limitations of that evidence. The exclusions in the comparison between method groups are specified in the note. Here, convincing but not faithful means plausibility at least 0.7 and faithfulness at most 0.4.}\label{supp:tab:claims}\\
+Each row states a main claim of the article. The evidence column identifies the figures, tables or text that support the claim. The scope and limits column gives the scores, test conditions and known limitations of that evidence. The exclusions in the comparison between method groups are specified in the note. Here, convincing but not faithful means plausibility at least 0.7 and faithfulness below 0.4.}\label{supp:tab:claims}\\
 \toprule
 Claim & Evidence & Scope and limits \\
 \midrule
@@ -40,9 +43,9 @@ Claim & Evidence & Scope and limits \\
 \endhead
 \bottomrule
 \endfoot
-Causal and intervention methods have higher average faithfulness than gradient and correlation methods (0.709 against 0.384; difference 0.324; 95\% confidence interval 0.297 to 0.351). & Fig. 2; Extended Data Tables 1 to 4. & 44 games, one shared state each; groups follow method traditions (11 and 14 methods; 5 in neither). Excluding the five methods gives 0.122 (0.081 to 0.159). \\
+Causal and intervention methods have higher average faithfulness than gradient and correlation methods (0.709 against 0.384; difference 0.324; 95\% confidence interval 0.297 to 0.351). & Fig. 2; Extended Data Tables 1 to 4. & 44 games, one shared state each; groups combine method types (11 and 14 methods; 5 in neither). Excluding the five methods gives 0.122 (0.081 to 0.159). \\
 The difference depends on the output type. & Extended Data Fig. 1; Extended Data Table 4. & Value outputs: minus 0.005 (minus 0.056 to 0.050); position outputs: 0.338 (0.293 to 0.382). Gradient methods were scored on positions with the smooth position read-out on. \\
-The gradient of the exact program is exactly zero for on-screen positions and events. & Proposition and proof in the Methods; Fig. 3: 0.000 in all 30 cases of the six-game test with the read-out off. & Holds for whole-number position reads. \\
+The gradient of the exact program is exactly zero for on-screen positions and events. & Proposition and proof in the Methods; Fig. 3: 0.000 by construction in all 30 cases of the six-game test with the read-out off. & Holds for whole-number position reads. \\
 Repairing the gradient does not make gradient methods faithful in general. & Fig. 3; Results; Methods. & Smooth position read-out: 6 games, separate state; at most 0.791 (Pong), 0.529 (Q*bert). Whole-program gradient: 15-frame window, 44 games; 35 maps match single read, 8 vanish; value faithfulness 0.631 to 0.598. \\
 Plausibility and faithfulness are negatively related. & Fig. 2; Extended Data Table 5; Supplementary Note~\ref{supp:note-plausibility}. & Plausibility is a fixed rubric, not a measurement. Spearman correlation: minus 0.50; minus 0.82 to minus 0.10 under 12 alternatives. 12 methods are convincing but not faithful. \\
 The neuroscience analyses quantify the difficulties Jonas and Kording described. & Extended Data Fig. 2; Extended Data Table 1; Supplementary Note 1. & Faithfulness: 0.157 to 1.000 (mean 0.46); single-unit lesions (0.964) favoured by construction; whole-state recording scores 1 by construction; two analyses ranked by their own scores. \\

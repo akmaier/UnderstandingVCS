@@ -1,3 +1,6 @@
+% Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
+% Claude Code against code and records): LFP scored as 1 minus the record value
+% (leaderboard.py one_minus); "method type"; criterion F < 0.40.
 % note10_records.tex: Supplementary Note 10 (records and glossary; Note 5 until the renumbering of
 % 2026-12-15), replaces the old S2.
 % Step G4 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code, inserted
@@ -18,8 +21,7 @@ of faithfulness, sufficiency and minimality, with a note on how each score was c
 The script \texttt{compare/leaderboard.py} reads the records to obtain the scores. It skips records
 from the single-game pilot runs and those for the whole-program gradient. The results of these runs
 are reported separately. The script takes the values of faithfulness, sufficiency and minimality
-from \texttt{extra.triad}. For local field potentials and dimension reduction, it uses the record's
-own score. Each score is limited to the range 0 to 1. The scores are averaged within each game and
+from \texttt{extra.triad}. For dimension reduction, it uses the record's own score. For local field potentials, the record's score is the share explained by the clock. The script uses 1 minus that score. Each score is limited to the range 0 to 1. The scores are averaged within each game and
 then over games.
 
 Supplementary Table~\ref{supp:tab:glossary} defines the terms used in the article and the
@@ -58,9 +60,9 @@ method under test & One of the 30 interpretability methods. \\
 faithfulness & Agreement from 0 to 1 between an explanation and the true causal map. Negative correlations count as 0. \\
 sufficiency & Whether an explanation predicts the effects of interventions not used to build it. \\
 minimality & Number of candidate causes whose intervention changes the output, divided by the number of causes the method names, capped at 1. \\
-plausibility & One fixed value per method tradition for how convincing its explanations are taken to be. Not a measurement. \\
-groups & Causal and intervention methods (11), gradient and correlation methods (14) and neither (5), assigned by method tradition. \\
-convincing but not faithful & Plausibility at least 0.7 and faithfulness at most 0.4. \\
+plausibility & One fixed value per method type for how convincing its explanations are taken to be. Not a measurement. \\
+groups & Causal and intervention methods (11), gradient and correlation methods (14) and neither (5), assigned by method type. \\
+convincing but not faithful & Plausibility at least 0.7 and faithfulness below 0.4. \\
 external labels & Names of memory cells taken from the AtariARI and OCAtari annotation sets. \\
 label check & A labelled cell passes if changing it by 4 or 8 in either direction changes the screen within 1 to 4 frames without joystick input. \\
 single read & The one read of memory at frame 90 that gradient methods differentiate. \\

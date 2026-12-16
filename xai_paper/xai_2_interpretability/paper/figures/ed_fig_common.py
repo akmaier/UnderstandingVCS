@@ -23,7 +23,7 @@ TRAD_COLOR = {
 TRAD_LABEL = {
     "causal": "causal (patching, mediation)",
     "intervention": "intervention (occlusion, lesions)",
-    "gradient": "attribution: gradients, SHAP, LIME, RISE",
+    "gradient": "attribution: gradients, SHAP, LIME, RISE, attribution patching",
     "correlational": "correlational (tuning, Granger, …)",
     "probing": "linear probing",
     "dim_reduction": "dimension reduction, sparse autoencoder",

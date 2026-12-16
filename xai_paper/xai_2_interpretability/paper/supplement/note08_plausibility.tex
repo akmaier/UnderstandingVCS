@@ -1,3 +1,6 @@
+% Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
+% Claude Code against code and records): "method type" (compare/leaderboard.py);
+% criterion F < 0.40; compression p - sigma (p - mean) (plausibility_sensitivity.py).
 % note08_plausibility.tex: Supplementary Note 8 (plausibility rubric; Note 10 until the renumbering of
 % 2026-12-15), replaces the text of the old S7
 % (its sensitivity table is Extended Data Table 5).
@@ -10,23 +13,21 @@
 
 \suppnote{Plausibility rubric}\label{supp:note-plausibility}
 
-Plausibility is one fixed value per method tradition for how convincing that tradition's
-explanations are usually taken to be. It is not a measurement, involves no human participants and is
+Plausibility is one fixed value per method type for how convincing that type's explanations are usually taken to be. It is not a measurement, involves no human participants and is
 not taken from a published source.
 
 Each value reflects how picture-like the typical output is and how often that output is treated as a
-finished explanation (Methods). The values are assigned directly to the traditions. No formula
+finished explanation (Methods). The values are assigned directly to the method types. No formula
 combines these properties. The general rationale recorded with the values concerns the appearance of
 an explanation. Methods that produce a polished, intuitive output look convincing to a reader
 whether or not they recover the true cause.
 
 The values were fixed on 23 June 2026, with the first ranking, and have not changed since. Pilot
 faithfulness scores for single games had been computed the day before. The scores for the 44 scored
-games came later. Supplementary Table~\ref{supp:tab:plausrubric} gives the values, the methods in
-each tradition and the rationale recorded with each value.
+games came later. Supplementary Table~\ref{supp:tab:plausrubric} gives the values, the methods in each method type and the rationale recorded with each value.
 
 Across the 30 methods, the Spearman correlation between faithfulness and plausibility is minus 0.50.
-Here, convincing but not faithful means plausibility at least 0.7 and faithfulness at most 0.4.
+Here, convincing but not faithful means plausibility at least 0.7 and faithfulness below 0.4.
 Twelve methods meet these criteria. They are tuning curves, spike-word correlations, local field
 potentials, Granger causality, saliency, SmoothGrad and guided backpropagation. They also include
 integrated gradients, expected gradients, linear probing, the dictionaries and the sparse
@@ -35,12 +36,8 @@ patching has plausibility 0.5 and faithfulness 1.000.
 
 Extended Data Table 5 gives the sensitivity analysis for 12 alternative assignments. These include
 three additive shifts of at most 0.05, 0.10 or 0.20, alternating in sign and using no random
-numbers. Two assignments compress the values towards the mean by 0.10 or 0.20. These compressions
-leave the ranks and the correlation unchanged. Seven assignments each omit one tradition. The
-alternatives change the rubric or omit a tradition, not the faithfulness scores.
-
-The correlation stays negative, from minus 0.82 without the gradient tradition to minus 0.10 without
-the causal tradition. The near-zero value shows that the negative relation depends partly on the
+numbers. Two assignments move each value towards the mean of all values by 0.10 or 0.20 of its distance to that mean. These compressions
+leave the ranks and the correlation unchanged. Seven assignments each omit one method type. The alternatives change the rubric or omit a method type, not the faithfulness scores. The lowest correlation is minus 0.82, without gradient methods, KernelSHAP, LIME, RISE and attribution patching. The highest is minus 0.10, without the causal method type. The near-zero value shows that the negative relation depends partly on the
 causal methods. Between 7 and 13 methods remain convincing but not faithful under the alternative
 assignments. Saliency remains more plausible and less faithful than activation patching in all 10
 alternatives that keep both methods.
@@ -52,13 +49,13 @@ alternatives that keep both methods.
   >{\raggedright\arraybackslash\hsize=1.2\hsize}X
   >{\raggedright\arraybackslash\hsize=0.8\hsize}X@{}}
 \caption{\textbf{Fixed plausibility values and their recorded rationale.}
-Each row gives a method tradition and the fixed plausibility value assigned to it. The methods column lists the methods under test that belong to that tradition. The last column gives the rationale recorded with the value. Each method in a row receives the same plausibility value. The values express how convincing the typical explanations are taken to be. They are not measurements and do not come from human participants.}\label{supp:tab:plausrubric}\\
+Each row gives a method type and the fixed plausibility value assigned to it. The methods column lists the methods under test that belong to that type. The last column gives the rationale recorded with the value. Each method in a row receives the same plausibility value. The values express how convincing the typical explanations are taken to be. They are not measurements and do not come from human participants.}\label{supp:tab:plausrubric}\\
 \toprule
-Tradition & Plausibility & Methods & Rationale recorded with the values \\
+Method type & Plausibility & Methods & Rationale recorded with the values \\
 \midrule
 \endfirsthead
 \toprule
-Tradition & Plausibility & Methods & Rationale recorded with the values \\
+Method type & Plausibility & Methods & Rationale recorded with the values \\
 \midrule
 \endhead
 \bottomrule

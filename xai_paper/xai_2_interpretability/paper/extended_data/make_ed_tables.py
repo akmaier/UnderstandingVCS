@@ -347,7 +347,7 @@ Assignment & Setting & Methods & Spearman & Convincing, not faithful \\
 \midrule
 """
 TRAD_NAMES = {"causal": "causal methods", "intervention": "intervention methods",
-              "gradient": "gradient methods, KernelSHAP, LIME, RISE",
+              "gradient": "gradient methods, KernelSHAP, LIME, RISE, attribution patching",
               "correlational": "correlational analyses", "dim_reduction": "dimension reduction",
               "probing": "linear probing", "descriptive": "whole-state recording"}
 
@@ -379,7 +379,7 @@ def plausibility_table(rho):
     for r in by["rank_preserving"]:
         row("Compression towards the mean", f"{float(r['param']):.2f}", r); alts.append(r)
     for r in by["leave_one_tradition_out"]:
-        row("Without one tradition", TRAD_NAMES[r["param"]], r); alts.append(r)
+        row("Without one method type", TRAD_NAMES[r["param"]], r); alts.append(r)
     sp = [float(r["spearman_F_vs_proxy"]) for r in alts]
     return base, alts, sp, lines
 

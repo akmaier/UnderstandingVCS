@@ -1,3 +1,7 @@
+% Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
+% Claude Code against code and records): "method type" (compare/leaderboard.py);
+% path patching values drop its 13 games from its own mean only; dictionaries held-out effect is
+% measured against the original run under the other actions (dictionaries.jl:689-703, 886).
 % n04_methods.tex — Methods (NMI Article format: short headings).
 % E1, rewritten 2026-12-14: "Emulator and games", "Exact intervention reference", "Output types",
 % "Zero gradient of a position read" — text by ChatGPT from a fact sheet (one round), checked by
@@ -184,7 +188,7 @@ against the true causal map from the exact intervention reference.
 Attributions are scores assigned to candidate causes. For all 12 attribution methods, Pearson correlation (linear association) compares the magnitudes (absolute values) of attributions with true effect sizes across candidate causes. Occlusion sets a cell to 0, which is also a reference intervention. For every cause that sets a cell to 0 (38 to 48\% of the candidate causes), its attribution equals the true effect. Attribution patching estimates each output's slope from two re-runs of the program, with the cell's value raised and lowered by 1. At 0 and 255, the estimate uses a change in only one direction. The method multiplies this slope by the size of the patch and does not use automatic differentiation. Pearson correlation compares estimated and true effects. Activation patching sets memory cells to their value plus 17 or sets the background colour. Patches from runs that differ only in the joystick action at the intervention frame changed a cell's value in only 22 of 1,250 cases. Its own record scores 1 minus the largest absolute difference between its effects and those of the same writes repeated from a fresh start. Its position output uses Pearson correlation between the two sets of effects. Both score 1 in every game. The comparison checks that the machine is deterministic (Results).
 
 For connectomics, Granger causality, automated circuit discovery and path patching, we score
-wiring diagrams against true data-flow links using F1. F1 is the harmonic mean of the fractions of recovered links that are true and true links that are recovered. In 13 games, path patching has no true direct link and finds none, so its F1 is set to 1 by convention. Without these games, mean faithfulness is 0.437 instead of 0.603 for path patching and 0.694 instead of 0.709 for causal and intervention methods. The difference between the groups is then 0.309 instead of 0.324. For automated circuit discovery, we take the F1 at the pruning threshold (cutoff for removing links) that maximises it against the true links, which favours the method. In all 38 games, every link it keeps is a true link. Its F1 therefore depends only on the share of true links it finds. Its ablation always sets a cell to its value plus 17 because the replacement run never differs from the original run. Single-unit lesions, tuning curves, spike-word
+wiring diagrams against true data-flow links using F1. F1 is the harmonic mean of the fractions of recovered links that are true and true links that are recovered. In 13 games, path patching has no true direct link and finds none, so its F1 is set to 1 by convention. Excluding these 13 games from the mean for path patching alone gives 0.437 instead of 0.603. All other methods retain all their games. Mean faithfulness for causal and intervention methods is then 0.694 instead of 0.709. The difference between the groups is 0.309 instead of 0.324. For automated circuit discovery, we take the F1 at the pruning threshold (cutoff for removing links) that maximises it against the true links, which favours the method. In all 38 games, every link it keeps is a true link. Its F1 therefore depends only on the share of true links it finds. Its ablation always sets a cell to its value plus 17 because the replacement run never differs from the original run. Single-unit lesions, tuning curves, spike-word
 correlations, dictionaries and the sparse autoencoder rank cells, cell pairs or features.
 Spearman correlation (agreement between ranks) compares these rankings with true causal
 importance.
@@ -210,7 +214,7 @@ Sufficiency is the share of second-half interventions predicted within tolerance
 0.5 and 10\% of the spread of true effects in that half.
 
 Most other tests use the cell's value plus 37, which the methods themselves never use. For single-unit lesions, tuning curves, connectomics and Granger causality, this is also one of the values that define the true effects used for faithfulness. Only for spike-word correlations and the sparse autoencoder is this value fully held out. Single-unit lesions use Spearman correlation to compare their claims with the true effects of this intervention. Tuning curves, spike-word correlations and the sparse autoencoder use Pearson correlation for this comparison. Connectomics and Granger causality compare their links with the true links
-under it. Dictionaries correlate each feature's causal effect with the effect of removing the same feature when the same 15 frames are played with a fixed, different joystick sequence. Causal scrubbing scores the share of its output cells left unchanged when cells outside the circuit are set to other values. It uses the same trials as for faithfulness. Automated circuit discovery adds 17 to the value of every candidate cell without a kept outgoing link. It scores the share of all candidate cells unchanged at frame 105, including the overwritten cells. Its score is therefore at least the share of cells not overwritten. For causal scrubbing, sufficiency and faithfulness have the same value in all 44 games. Whole-state recording scores 1 because restoring the
+under it. Dictionaries correlate each feature's causal effect with its held-out effect. The causal effect compares runs from the reconstructed memory with and without the feature. The held-out effect uses the same removal and plays the same 15 frames with a fixed, different joystick sequence. It compares the run after removal with the original run, not the unchanged reconstruction. It therefore also includes the effect of the reconstruction itself. Causal scrubbing scores the share of its output cells left unchanged when cells outside the circuit are set to other values. It uses the same trials as for faithfulness. Automated circuit discovery adds 17 to the value of every candidate cell without a kept outgoing link. It scores the share of all candidate cells unchanged at frame 105, including the overwritten cells. Its score is therefore at least the share of cells not overwritten. For causal scrubbing, sufficiency and faithfulness have the same value in all 44 games. Whole-state recording scores 1 because restoring the
 state reproduces the machine exactly. Local field potentials, dimension reduction, linear
 probing, the logit and tuned lens, and path patching have no sufficiency score. Values below 0
 count as 0 in the averages.
@@ -247,15 +251,14 @@ Confirming a supplied variable is not discovering it.
 
 \subsection{Plausibility}\label{sec:plausibility}
 
-Plausibility is one fixed value per method tradition for how convincing its explanations are
-taken to be. We assign it by how picture-like outputs are and how often they are treated as
+Plausibility is one fixed value per method type for how convincing its explanations are taken to be. We assign it by how picture-like outputs are and how often they are treated as
 finished explanations. Attribution (gradients, KernelSHAP, LIME, RISE and attribution patching) scores 0.9; linear
 probing, 0.85; correlational analyses, 0.8; dimension reduction (including dictionaries and the
 sparse autoencoder), 0.75. Intervention methods score 0.55; causal methods, 0.5; whole-state
 recording, 0.3. Fixed on 23 June 2026 with the first ranking, the values predate the 44-game
 scores and remain unchanged. Plausibility is not a measurement and involves no human
 participants. Across the 30 methods, Spearman correlation between faithfulness and plausibility
-is minus 0.50. It remains negative (minus 0.82 to minus 0.10) under 12 alternatives (Extended Data Table 5). These are three fixed additive shifts, two compressions towards the mean and seven omitting one tradition each. Supplementary Note 8 and Supplementary Table 7 give the rubric.
+is minus 0.50. It remains negative (minus 0.82 to minus 0.10) under 12 alternatives (Extended Data Table 5). These are three fixed additive shifts, two compressions towards the mean and seven omissions of one method type each. Supplementary Note 8 and Supplementary Table 7 give the rubric.
 
 % E3, written 2026-12-14: "Methods under test and aggregation", "Smooth position read-out and
 % whole-program gradient", "Statistics", "Use of large language models" -- text by ChatGPT from a
@@ -275,7 +278,7 @@ is minus 0.50. It remains negative (minus 0.82 to minus 0.10) under 12 alternati
 
 \subsection{Methods under test and aggregation}\label{sec:scoring}
 
-We test 30 methods and group them by tradition, not by whether they re-run the program.
+We test 30 methods and form the two comparison groups by combining method types, not by whether methods re-run the program.
 
 Eight analyses follow Jonas and Kording~\cite{jonas2017could}, replacing neurons with memory
 cells: connectomics, single-unit lesions (causal and intervention); tuning curves, spike-word

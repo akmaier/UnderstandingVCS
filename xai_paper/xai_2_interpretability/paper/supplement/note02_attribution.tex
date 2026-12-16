@@ -1,3 +1,8 @@
+% Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
+% Claude Code against code and records): IG references vs zeros (clipped):
+% mean value at most 0.0196, random bytes -0.746 / -0.481 / -0.188, others < 0.05
+% (ig_baseline_sweep records); seed spreads of the raw correlation vs clipped (uncertainty.py);
+% extremal mask cap ceil(C/4) (perturbation.jl:359).
 % note02_attribution.tex: Supplementary Note 2 (attribution methods).
 % Step G1, 2026-12-14: text by ChatGPT from a fact sheet (round 1; round 2 corrected three
 % sentences), checked by Claude Code against the per-game records (commit 56e3a03) and Extended Data
@@ -50,7 +55,7 @@ additional games, but all 6 correlations are negative and count as 0.
 
 \textbf{Integrated gradients.} Integration starts from all-zero memory and uses 64
 steps~\cite{sundararajan2017axiomatic}. Value attribution vanishes in the 5 games where the output
-cell holds 0. One alternative reference sets every cell to the mean of the state's 128 values. The other uses random byte values rather than a state reached by the program. Neither reference changes faithfulness much. Using memory at frame 45 gives zero attribution whenever the output cell holds the
+cell holds 0. One alternative reference sets every cell to the mean of the state's 128 values. The other uses random byte values rather than a state reached by the program. The mean-value reference changes faithfulness by at most 0.02 in any game and output. The random-byte reference lowers position faithfulness by 0.746 in Gopher, 0.481 in Pac-Man and 0.188 in Ice Hockey. In every other game and output, it changes faithfulness by less than 0.05. Using memory at frame 45 gives zero attribution whenever the output cell holds the
 same value (25 of 44 value outputs). Faithfulness changes by more than 0.5 in 15 value and 3
 position outputs. The largest change is 0.9999 (shown as ``up to 1.00'' in Fig. 5).
 
@@ -59,21 +64,17 @@ frames 1 to 90 of the same stream, repeated with 5 seeds~\cite{erion2021improvin
 attribution is zero in 20 of 44 games. In 18, the output cell is constant across all 90 reference
 states. In Q*bert and Road Runner, one reference state differs but is never sampled. Faithfulness is
 0.186, the lowest among attribution methods. Faithfulness uses the first seed, whereas sufficiency
-and minimality use the mean attribution across all 5 seeds. Across all value and position outputs,
-the mean standard deviation of faithfulness across the 5 seeds is 0.0033, with exact agreement on
-every value output. However, for Video Pinball's position output, the first seed scores 0 and the
+and minimality use the mean attribution across all 5 seeds. Across all value and position outputs, the mean standard deviation across the 5 seeds is 0.0033 before negative correlations are set to 0. For faithfulness itself, it is 0.0020. The seeds agree exactly on every value output. However, for Video Pinball's position output, the first seed scores 0 and the
 other four seeds score 0.160.
 
 \textbf{Occlusion.} For each candidate cause, the method sets the corresponding memory cell or the background colour to 0, or removes the joystick action. It then re-runs the program. Setting a cell to 0 is also a reference intervention. For every cause that sets a cell to 0 (38 to 48\% of the candidate causes), the attribution equals the true effect. The high score therefore holds partly by construction. Faithfulness is
 0.685 (value 0.752, position 0.619), the highest among attribution methods.
 
-\textbf{Extremal perturbation.} The method adds a greedily selected mask covering at most a quarter
-of the causes. Faithfulness is 0.458.
+\textbf{Extremal perturbation.} The method adds a greedily selected mask covering up to a quarter of the causes, rounded up (for example, 5 of 18). Faithfulness is 0.458.
 
 \textbf{RISE, LIME and KernelSHAP.} RISE averages 500 random masks over memory cells (faithfulness
 0.544). LIME fits a weighted linear model to 300 perturbations (0.640). KernelSHAP fits Shapley values from 512 coalitions (0.650). It draws coalition sizes from the Shapley kernel and also weights each sampled coalition by that kernel. Standard KernelSHAP uses the kernel only once. Across the six running examples, LIME's mean standard deviation
-of faithfulness over 5 refits with different seeds is 0.0051. For RISE (0.061) and KernelSHAP
-(0.019), standard deviations of faithfulness are averaged over the six running examples. They
+of faithfulness over 5 refits with different seeds is 0.0051. For RISE and KernelSHAP, standard deviations are averaged over the six running examples. For RISE, the standard deviation is 0.061 before setting negative correlations to 0 and 0.051 for faithfulness. For KernelSHAP, it is 0.019 either way. They
 compare four sample budgets of one run (one eighth, a quarter, a half and all of the samples), not
 different seeds. Neither these methods nor occlusion or extremal perturbation assigns weight to the
 background colour or joystick action in the records.

@@ -1,3 +1,10 @@
+% Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
+% Claude Code against code and records): value outputs only for the 12 attribution
+% methods (3 against 9), positions also activation patching (4 against 9) (aggregation_robustness.csv);
+% connectomics counts summed over the 38 A1 records, 0.21 = mean per-game F1; read-out-off gradient
+% hard-coded to zero (position_read_zero), per the Proposition; e2e_vs_single.json 35/35, both 30,
+% zero 8/8, both 3; extremal mask cap ceil(C/4) (perturbation.jl:359); criterion F < 0.40
+% (plausibility_sensitivity.py); "method type" as in compare/leaderboard.py.
 % n02_results.tex — Results (NMI Article format).
 % Target: ~2,100 words under four topical subheadings, one main figure each:
 %   A computer whose causes are known                              (Fig. 1)
@@ -105,8 +112,7 @@ random joystick inputs and followed by a 15-frame analysis window.
 
 Across the 44 games, causal and intervention methods have higher average faithfulness than
 gradient and correlation methods (Fig.~\ref{fig:faithfulness}). Of the 30 methods, 11 belong
-to the former group, 14 to the latter, and five to neither. The grouping follows the
-tradition of each method rather than whether it re-runs the program. The average scores are
+to the former group, 14 to the latter, and five to neither. The grouping follows method types rather than whether a method re-runs the program. The average scores are
 0.709 and 0.384, respectively. The difference is 0.324. The 95\% confidence interval of the
 difference (0.297 to 0.351), from resampling games, does not include zero. Activation patching writes values into memory cells at the intervention frame and runs the program on. Interchange interventions with alignment search receive a game variable's name and memory cell from external labels. They write and read back a value there at the same frame. Both methods score 1.000 by construction. Granger causality ranks low (0.157). Per-method results are given in Extended Data Tables 1 to 3 and Supplementary Notes 1 to 3. Weighting games equally rather than methods gives a similar difference of
 0.329 (Extended Data Table 4). Excluding methods whose operation matches that of the exact
@@ -114,30 +120,23 @@ intervention reference lowers the causal and intervention group's average to 0.5
 difference falls to 0.122, but its confidence interval (0.081 to 0.159) still does not
 include zero.
 
-The difference between the groups depends on the type of output (Extended Data Fig. 1). On value outputs, causal
-and intervention methods average 0.637, and gradient and correlation methods average 0.642.
+The difference between the groups depends on the type of output (Extended Data Fig. 1). On value outputs, only the 12 attribution methods are scored. The 3 causal and intervention methods (occlusion, extremal perturbation and the on-distribution counterfactual) average 0.637. The 9 gradient and correlation methods average 0.642.
 The difference of minus 0.005 has a 95\% confidence interval of minus 0.056 to 0.050, which
 includes zero. Here, saliency, which uses gradients to identify influential inputs, can
-agree closely with the true effects, scoring 0.999 on Q*bert. On the on-screen positions of
-moving objects, the groups average 0.560 and 0.222, respectively. The difference is 0.338,
+agree closely with the true effects, scoring 0.999 on Q*bert. On the on-screen positions of moving objects, the same methods and activation patching are scored. The 4 causal and intervention methods average 0.560, and the 9 gradient and correlation methods average 0.222. The difference is 0.338,
 with a 95\% confidence interval of 0.293 to 0.382. The gradient methods were scored on
 positions with a smooth position read-out switched on. Without it, the gradient is exactly
 zero for positions (Methods). Re-running the program instead of differentiating it can
-improve faithfulness on positions. Occlusion sets a memory cell or the background colour to 0 and re-runs the program. Setting cells to 0 is a reference intervention. For these causes (38 to 48\% of candidates), occlusion repeats the intervention, recovering the exact effect. Its score of 0.619 on positions and its overall score of 0.685 therefore hold partly by construction. The overall score is the highest among the attribution methods. Extremal perturbation successively selects up to a quarter of causes to maximise output change and re-runs the program. The on-distribution counterfactual replaces cell values with earlier ones from the same game. They score 0.342 and 0.280 on positions. On positions, activation patching is more faithful (1.000 versus 0.092), but saliency is rated more convincing (plausibility 0.9 against 0.5; see below).
+improve faithfulness on positions. Occlusion sets a memory cell or the background colour to 0 and re-runs the program. Setting cells to 0 is a reference intervention. For these causes (38 to 48\% of candidates), occlusion repeats the intervention, recovering the exact effect. Its score of 0.619 on positions and its overall score of 0.685 therefore hold partly by construction. The overall score is the highest among the attribution methods. Extremal perturbation re-runs the program and successively adds causes to a mask to maximise output change. The mask holds up to a quarter of the causes, rounded up (for example, 5 of 18). The on-distribution counterfactual replaces cell values with earlier ones from the same game. They score 0.342 and 0.280 on positions. On positions, activation patching is more faithful (1.000 versus 0.092), but saliency is rated more convincing (plausibility 0.9 against 0.5; see below).
 
 We can also score the neuroscience analyses that Jonas and Kording applied to a
-microprocessor \cite{jonas2017could}. Across eight analyses, faithfulness ranges from 0.157 to 1.000 and averages 0.46 (Extended Data Fig. 2). Single-unit lesions disable individual memory cells to test effects, a causal intervention scoring 0.964. Connectomics maps data flow between cells: 46 of its 60 links are real. It finds only 46 of the 409
-true links, with a faithfulness of 0.21. These scores quantify the difficulties identified
+microprocessor \cite{jonas2017could}. Across eight analyses, faithfulness ranges from 0.157 to 1.000 and averages 0.46 (Extended Data Fig. 2). Single-unit lesions disable individual memory cells to test effects, a causal intervention scoring 0.964. Connectomics maps data flow between cells. Across its 38 scored games, it reports 60 links, of which 46 are real. It finds only 46 of the 409 true links. Its faithfulness of 0.21 is the mean of the per-game F1 scores (Methods). These scores quantify the difficulties identified
 by Jonas and Kording. Activation patching recovers the true table of causal effects exactly.
 Across six example games (Methods), its effects match the reference exactly (largest deviation 0.0). Its faithfulness is 1.000 on all 44 games. On this fully observable machine, writing a value into a memory cell and re-running the program is the reference's own operation.
 
 Methods whose explanations look convincing are not necessarily faithful
-(Fig.~\ref{fig:faithfulness}). Plausibility is a fixed rubric for how convincing a
-tradition's explanations are taken to be, not a measure from human participants (Methods).
-We fixed one value per tradition, with a stated rationale, before the 44-game scores were
-computed. Across the 30 methods, faithfulness and plausibility are negatively correlated in
-rank (Spearman correlation minus 0.50). This relationship remains negative under 12 alternative plausibility assignments, with correlations ranging from minus 0.82 to minus 0.10 (Extended Data Table 5). Twelve of the 30 methods are convincing but not faithful, with plausibility of at
-least 0.7 and faithfulness of at most 0.4. Linear probing, which reads information using a
+(Fig.~\ref{fig:faithfulness}). Plausibility is a fixed rubric for how convincing a method type's explanations are taken to be, not a measure from human participants (Methods). We fixed one value per method type, with a stated rationale, before the 44-game scores were computed. Across the 30 methods, faithfulness and plausibility are negatively correlated in
+rank (Spearman correlation minus 0.50). This relationship remains negative under 12 alternative plausibility assignments, with correlations ranging from minus 0.82 to minus 0.10 (Extended Data Table 5). Twelve of the 30 methods are convincing but not faithful, with plausibility of at least 0.7 and faithfulness below 0.4. Linear probing, which reads information using a
 simple linear model, has a plausibility of 0.85 but a faithfulness of 0.211. Expected
 gradients, which average gradient-based attributions over reference inputs, score 0.9 and
 0.186, respectively. Tuning curves, relating cell values to a variable, score 0.8 and 0.207, respectively.
@@ -146,12 +145,10 @@ gradients, which average gradient-based attributions over reference inputs, scor
 \centering
 \includegraphics[width=\textwidth]{fig2_faithfulness_vs_plausibility.pdf}
 \caption{\textbf{Convincing explanations need not be faithful.} The horizontal axis shows
-faithfulness (0, chance; 1, exact), or agreement with the exact intervention reference. The
-vertical axis shows plausibility (a fixed rubric per tradition, not a human study). Each of
+faithfulness (0, chance; 1, exact), or agreement with the exact intervention reference. The vertical axis shows plausibility (one fixed value per method type, not a human study). Each of
 the 30 points represents a method averaged over the games where it applies (up to 44).
 Colours distinguish method types. Circles indicate neuroscience analyses, squares
-attribution methods and triangles mechanistic methods. The open star marks the exact intervention reference, drawn at (1, 1) as an ideal point. The reference is not a method and has no plausibility rating. No method reaches this point. The shaded box marks methods that are
-convincing but not faithful (plausibility at least 0.7, faithfulness at most 0.4). Labels
+attribution methods and triangles mechanistic methods. The open star marks the exact intervention reference, drawn at (1, 1) as an ideal point. The reference is not a method and has no plausibility rating. No method reaches this point. The shaded box marks methods that are convincing but not faithful (plausibility at least 0.7, faithfulness below 0.4). Labels
 identify selected methods and their faithfulness scores. The dashed arrow marks the contrast between saliency and activation patching. Saliency is rated more convincing (plausibility 0.9 against 0.5) but is much less faithful. Points with identical coordinates are spread by less than 0.012 for
 visibility. Per-method 95\% confidence intervals are not shown here but are given in
 Extended Data Tables 1 to 3.}\label{fig:faithfulness}
@@ -182,7 +179,7 @@ memory value that holds its position, without changing the program's outputs. We
 gradient methods with the read-out off and on, scoring each against the exact intervention
 reference. This test covers only 6 games and uses a separate game state. The games ran for
 150 frames without joystick input, with scoring at frame 120 and a 30-frame analysis window.
-With the read-out off, faithfulness was 0.000 in all 30 cases. With it on, faithfulness rose
+With the read-out off, the gradient of a whole-number position read is zero by the Proposition (Methods). The code sets it to zero without computing it, so faithfulness is 0.000 in all 30 cases by construction. With it on, faithfulness rose
 only on Pong and Q*bert, reaching at most 0.791 and 0.529, respectively
 (Fig.~\ref{fig:sampler}). The highest mean faithfulness across the games was about 0.22.
 Integrated gradients, when started from an all-zero input, still gave no gradient on Pong.
@@ -199,16 +196,14 @@ signals matter, not what they mean.
 
 We also tested the gradient through the whole running program on all 44 games (Methods). We
 traced the gradient from the output at the end of the 15-frame window back to memory at its
-start, through every intervening instruction. The program's outputs remained exact. For 35 of the 44 games, attribution maps matched those from the intervention-frame memory read for value outputs and positions. On 8 games, gradients vanished. Mean value-output faithfulness fell from 0.631 to 0.598. Surrogate gradients follow copied or added values, even from computed addresses, not branches (next-instruction choices) or address calculations. Graphics and memory/timer chip reads count as constants, stopping gradients. This independent check on different outputs matches our earlier finding: branches, computed addresses and bit operations block gradients \cite{maier2025vcs}. These repairs
+start, through every intervening instruction. The program's outputs remained exact. Attribution maps matched those from the intervention-frame memory read in 35 of the 44 games for each output type, value and position. Both matched in 30 games. Gradients vanished in 8 games for each output type, including 3 games for both (Air Raid, Assault and Chopper Command). Mean value-output faithfulness fell from 0.631 to 0.598. Surrogate gradients follow copied or added values, even from computed addresses, not branches (next-instruction choices) or address calculations. Graphics and memory/timer chip reads count as constants, stopping gradients. This independent check on different outputs matches our earlier finding: branches, computed addresses and bit operations block gradients \cite{maier2025vcs}. These repairs
 restore gradients in some games, but they do not make gradient methods faithful in general
 or reveal what the causes mean.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig7_sampler_faithful_no_semantics.pdf}
-\caption{\textbf{The smooth position read-out rarely improves faithfulness.} We introduced this read-out earlier \cite{maier2025vcs} and describe it in Methods. Top: mean faithfulness
-for on-screen positions of moving objects (0 = chance, 1 = exact), with the read-out off
-(grey) and on (blue). Dots show scores for individual games with the read-out on. Labels on
+\caption{\textbf{The smooth position read-out rarely improves faithfulness.} We introduced this read-out earlier \cite{maier2025vcs} and describe it in Methods. Top: mean faithfulness for on-screen positions of moving objects (0 = chance, 1 = exact), with the read-out off (grey) and on (blue). With the read-out off, the gradient is zero by the Proposition (Methods), so the grey bars are 0 by construction. Dots show scores for individual games with the read-out on. Labels on
 the blue bars give the number of games with non-zero faithfulness. The test covers n = 6
 games. Each ran for 150 frames without joystick input, with scoring at frame 120 over a
 30-frame window. Bottom: whether each method names a game concept, with the read-out off and on. No method does, by construction: attributions assign weights to causes, not concepts.}\label{fig:sampler}

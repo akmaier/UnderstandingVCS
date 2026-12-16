@@ -1,3 +1,9 @@
+% Number-check wording corrections, 2026-12-16 (text by ChatGPT in two rounds, facts checked by
+% Claude Code against code and records): lesions: max_pairs 60 -> 11 cells,
+% 55 pairs; tol = 0.05 * max(1, mean single-flip effect), smallest 7.19 (A2_lesions.jl:698-740);
+% spike-word: 24 of 36 games satisfy both median < 0.5 and top-3 share >= 0.6 (A4 records);
+% dimension reduction: sine at the dominant autocorrelation period, no fit (A7_dimred.jl:499-521);
+% NMF matches 115 = 99 clock + 10 changed-cell count + 6 game variables (A7 records).
 % note01_neuroscience.tex: Supplementary Note 1 (neuroscience analyses).
 % Step G1, 2026-12-14: text by ChatGPT from a fact sheet (round 1; round 2 corrected three
 % sentences), checked by Claude Code against the per-game records (commit 56e3a03) and Extended Data
@@ -35,7 +41,7 @@ Enduro scores lowest (0.50); 26 of 44 games score at least 0.99. Lesion values a
 reference values, and both measures take maxima. Thus minimality is 1 in all 44 games and
 faithfulness is favoured by construction.
 
-The interaction test flips pairs among the 11 most important cells (at most 60 pairs). A pair is missed if its joint effect differs from the sum of single effects by more than the tolerance. The tolerance is 5\% of the mean effect of flipping one of the 11 cells, with a minimum of 1. In Space Invaders, 8 of 55 pairs are missed (0.145); the mean across 44 games is
+The code limits the interaction test to 60 pairs, allowing pairs among at most the 11 most important cells to be flipped. These give 55 pairs, the largest number tested in any game. A pair is missed if its joint effect differs from the sum of single effects by more than the tolerance. The tolerance is 5\% of the mean single-flip effect of the 11 cells, with the mean taken to be at least 1. The smallest tolerance across games is 7.19, so the floor never applies. In Space Invaders, 8 of 55 pairs are missed (0.145); the mean across 44 games is
 0.190. The largest super-additive deviation in Space Invaders (40) falls below tolerance (124.8), so
 it is not among the 8 missed pairs. The importance measure mixes value changes with pixel counts.
 
@@ -45,9 +51,7 @@ correlation, averages 0.207 (0.117 before setting negative correlations to 0). T
 faithfulness are 0.
 
 \textbf{Spike-word correlations.} Pairwise correlations use 150 frames (200 for Q*bert). True
-coupling measures changes at frame 105 when the other cell is set to 0 or plus 17. Faithfulness is
-the Spearman correlation of absolute pairwise correlations with true coupling: 0.251 (0.242 before
-setting negative correlations to 0). This analysis includes all memory cells that vary in the recording, not just the candidate cells. In 24 of 36 games, median absolute correlation is below 0.5, yet the three largest components explain at least 0.6 of the variance. Sufficiency is correlation
+coupling measures changes at frame 105 when the other cell is set to 0 or plus 17. Faithfulness is the Spearman correlation of absolute pairwise correlations with true coupling, using only pairs of candidate cells. It is 0.251 (0.242 before setting negative Spearman correlations to 0). The following comparison uses all memory cells that vary in the recording. In 24 of 36 games, median absolute correlation is below 0.5 and the three largest components explain at least 0.6 of the variance. Sufficiency is correlation
 with coupling under the unseen value plus 37 (0.147). Eight games lack coupled pairs and have no
 record: the six excluded from connectomics, Ms. Pac-Man and Pac-Man.
 
@@ -69,9 +73,9 @@ Kangaroo and Pac-Man). Only the cell-to-cell graph is scored.
 \textbf{Dimension reduction.} Non-negative matrix factorization (rank 8) and principal component
 analysis use 150 frames (200 for Q*bert, 400 for Ms. Pac-Man). The top 5 components are matched to
 known signals or game variables. Matching requires purity of at least 0.5 and at least a quarter of
-loading on candidate cells. Alternatively, correlation with a known signal must reach 0.5. The known signals are the frame number, the number of memory cells that change in each frame and a sine wave fitted to that count. The matched share for factorization is 0.600 across the six
+loading on candidate cells. Alternatively, correlation with a known signal must reach 0.5. The known signals are the frame number, the number of memory cells that change in each frame and a sine wave. Its period is the lag at which that count repeats most strongly. Its phase and amplitude are fixed. The matched share for factorization is 0.600 across the six
 running examples (principal components 0.567). Across 44 games, it is 0.523 (principal components
-0.341). Of 115 matches, 99 concern the frame clock and 6 game variables. The records also compare each method's per-cell recovery score with true importance. The Spearman correlation is 0.183 for non-negative matrix factorization and 0.191 for principal component analysis. The ranking uses the matched share instead (Methods).
+0.341). Non-negative matrix factorization gives 115 matches across 44 games: 99 concern the frame number, 10 the number of changing memory cells and 6 game variables. The records also compare each method's per-cell recovery score with true importance. The Spearman correlation is 0.183 for non-negative matrix factorization and 0.191 for principal component analysis. The ranking uses the matched share instead (Methods).
 
 \textbf{Whole-state recording.} Recording all 128 memory cells includes every causal cell
 (faithfulness 1). Restoring the recorded state reproduces the machine (sufficiency 1), an identity

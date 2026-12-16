@@ -119,7 +119,7 @@ TRAD_COLOR = {
 TRAD_LABEL = {
     "causal": "causal (activation and path patching)",
     "intervention": "intervention (occlusion, lesions)",
-    "gradient": "attribution: gradients, SHAP, LIME, RISE",
+    "gradient": "attribution: gradients, SHAP, LIME, RISE, attribution patching",
     "correlational": "correlational (tuning, Granger, …)",
     "probing": "linear probing",
     "dim_reduction": "dimension reduction, sparse autoencoder",
@@ -227,8 +227,8 @@ ax.set_ylim(0.20, 1.04)
 ax.set_xlabel("Faithfulness  (0 = chance, 1 = exact)\n"
               "agreement with the exact intervention reference",
               fontsize=10.5, labelpad=8)
-ax.set_ylabel("Plausibility  (how convincing the tradition's explanations are taken to be)\n"
-              "fixed rubric per tradition, not a human study",
+ax.set_ylabel("Plausibility  (how convincing a method type's explanations seem)\n"
+              "one value per type, not a human study",
               fontsize=10.5, labelpad=8)
 ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
 ax.set_yticks([0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
@@ -241,7 +241,7 @@ ax.grid(True, color="#e9e9e9", linewidth=0.8, zorder=0)
 # ---------------------------------------------------------------------------
 # THE DANGER ZONE — high plausibility, low faithfulness (the §0 trap).
 # Drawn as a dashed OFFSET boundary (upper-left box) — the visual of the gap.
-# Threshold: plausibility >= 0.70 and faithfulness <= 0.40.
+# Threshold: plausibility >= 0.70 and faithfulness < 0.40 (plausibility_sensitivity.py).
 # ---------------------------------------------------------------------------
 DZ_X = 0.40   # faithfulness ceiling of the danger zone
 DZ_Y = 0.70   # plausibility floor of the danger zone
@@ -250,7 +250,7 @@ ax.add_patch(Rectangle((-0.02, DZ_Y), DZ_X - (-0.02), 1.04 - DZ_Y,
                         linewidth=1.4, linestyle=(0, (5, 3)), zorder=1))
 ax.text(0.385, 1.012, "CONVINCING, NOT FAITHFUL", ha="right", va="top",
         fontsize=10.0, fontweight="bold", color=C_DANGER, zorder=6)
-ax.text(0.385, 0.972, "plausibility ≥ 0.7,  faithfulness ≤ 0.4", ha="right", va="top",
+ax.text(0.385, 0.972, "plausibility ≥ 0.7,  faithfulness < 0.4", ha="right", va="top",
         fontsize=8.3, style="italic", color=C_DANGER, zorder=6)
 
 # faithful corner cue (right side, above the causal ceiling cluster, clear of legends)
@@ -409,7 +409,7 @@ phase_handles = [
            markeredgewidth=1.4, label="exact intervention reference"),
 ]
 leg2 = ax.legend(handles=phase_handles, title="tradition (marker)",
-                 loc="lower left", bbox_to_anchor=(0.405, 0.005),
+                 loc="lower left", bbox_to_anchor=(0.465, 0.005),
                  frameon=True, fontsize=8.0, title_fontsize=8.4,
                  handletextpad=0.4, labelspacing=0.45, borderpad=0.7)
 leg2.get_frame().set_edgecolor("#cccccc")
@@ -454,7 +454,7 @@ assert ap_rec["faith"] > vs_rec["faith"], \
 for nm in ("expected_gradients", "linear_probing_control_tasks", "A3_tuning",
            "A6_granger", "guided_backprop"):
     m = next(mm for mm in methods if mm["method"] == nm)
-    assert m["plaus"] >= DZ_Y and m["faith"] <= DZ_X, \
+    assert m["plaus"] >= DZ_Y and m["faith"] < DZ_X, \
         f"{nm} not actually in danger zone (F={m['faith']}, P={m['plaus']})"
 # the oracle is the unreached ceiling: at (1,1) and strictly above every method
 assert abs(oracle["faith"] - 1.0) < 1e-9 and abs(oracle["plaus"] - 1.0) < 1e-9, \
@@ -468,7 +468,7 @@ assert m["faith"] >= 0.95, f"activation_patching not near ceiling (F={m['faith']
 
 print(f"[OK] wrote {OUT}  ({sz} bytes, header {head!r})")
 print(f"[OK] plotted {n_methods} methods + oracle ceiling (30 methods + oracle = 31 rows); "
-      f"danger zone = F<={DZ_X}, P>={DZ_Y}")
+      f"danger zone = F<{DZ_X}, P>={DZ_Y}")
 print(f"[OK] contrast (E6-3): vanilla saliency F={vs_rec['faith']:.3f} "
       f"→ activation patching F={ap_rec['faith']:.3f}")
 print(f"[OK] oracle ceiling (1,1) unreached by all {n_methods} methods")
