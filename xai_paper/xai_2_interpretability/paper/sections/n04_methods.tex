@@ -1,3 +1,6 @@
+% Reference step, 2026-12-16 (Claude Code; citation keys only, wording unchanged): added sources for
+% spike-word correlations, Granger causality, non-negative matrix factorization, class activation
+% mapping and feature visualization with concept vectors; all checked against Crossref or PMLR.
 % Length cut, 2026-12-16 (text by ChatGPT, checked by Claude Code): per-method scoring rules moved
 % out of "Faithfulness, sufficiency and minimality"; each is in SI Note 1, 2, 3, 5 or 7 or
 % Supplementary Tables 4-6 (checked). Activation patching's first record: two candidate cells and the
@@ -224,7 +227,8 @@ We test 30 methods and form the two comparison groups by combining method types,
 
 Eight analyses follow Jonas and Kording~\cite{jonas2017could}, replacing neurons with memory
 cells: connectomics, single-unit lesions (causal and intervention); tuning curves, spike-word
-correlations, local field potentials, Granger causality (gradient and correlation); dimension
+correlations~\cite{schneidman2006weak}, local field potentials, Granger
+causality~\cite{granger1969investigating} (gradient and correlation); dimension
 reduction and whole-state recording (neither).
 
 Twelve attribution methods weight causes: occlusion~\cite{zeiler2014visualizing}, extremal
@@ -245,16 +249,16 @@ tuned lens~\cite{nostalgebraist2020logitlens,belrose2023eliciting} (causal and i
 Attribution patching~\cite{nanda2023attribution} is a gradient and correlation method. The sparse
 autoencoder~\cite{cunningham2023sparse,bricken2023monosemanticity}, the dictionaries and linear
 probing with control tasks~\cite{alain2017understanding,hewitt2019designing} belong to neither
-group. The dictionaries apply non-negative matrix factorization, principal component analysis and a small autoencoder to recorded memory. Only non-negative matrix factorization with 8 factors is scored.
+group. The dictionaries apply non-negative matrix factorization~\cite{lee1999learning}, principal component analysis and a small autoencoder to recorded memory. Only non-negative matrix factorization with 8 factors is scored.
 
 Analyses of recorded activity record 150 to 600 frames from start-up, with shared random actions through frame 105 and no subsequent joystick input. Their true effects come from the shared state. See Supplementary Note 7.
 
 Six further methods require parts this machine lacks: convolutional feature maps, attention,
 learned channels or a learned policy. They do not apply (Fig.~\ref{fig:taxonomy}):
 Grad-CAM~\cite{selvaraju2017gradcam}, Grad-CAM++~\cite{chattopadhyay2018gradcampp}, class
-activation mapping, attention rollout~\cite{abnar2020quantifying}, policy distillation into a
+activation mapping~\cite{zhou2016learning}, attention rollout~\cite{abnar2020quantifying}, policy distillation into a
 decision tree (VIPER)~\cite{bastani2018verifiable} and feature visualization with concept
-vectors.
+vectors~\cite{olah2017feature,kim2018interpretability}.
 
 Method faithfulness averages available records: 38 games for connectomics, Granger causality and
 automated circuit discovery; 36 for spike-word correlations; 42 for local field potentials and

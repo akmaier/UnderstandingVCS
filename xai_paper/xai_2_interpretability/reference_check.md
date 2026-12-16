@@ -1,3 +1,114 @@
+# Reference check for the NMI version (reference step, 2026-12-16)
+
+**Scope:** the 64 references of `paper/main.pdf` (main text, Methods, figure legends). The
+Supplementary Information cites 8 of them and nothing else. Each entry was compared, field by
+field (title, authors, year, venue, volume, pages), with the record named in the table. Sources,
+in order of preference: Crossref by DOI; the official proceedings page (PMLR; ICLR 2024; RLJ;
+BMVC; workshop accepted-paper lists); the NeurIPS bibtex of papers.nips.cc as archived by the
+Wayback Machine (the current NeurIPS site gives no page numbers; OpenAlex and Semantic Scholar
+use a different pagination for several NeurIPS papers, so they were not used to change pages);
+arXiv API; OpenAlex. DBLP, OpenReview, LessWrong, the Alignment Forum and JSTOR answered with bot
+checks; those were not bypassed.
+
+**Result:** no fabricated reference; titles and author lists match. Changes to
+`paper/references.bib`:
+
+- `ieee610`: was rendered as a technical report; now `@misc` with the standard number.
+- `chan2022causal`: URL added (the same URL as `docs/guides/causal_scrubbing.py`).
+- `shrikumar2017learning`: volume 70 and publisher PMLR added.
+- Consistent venue fields: PMLR as publisher (`mib2025`, `balduzzi2017shattered`,
+  `geiger2023finding`, no series field); "Advances in Neural Information Processing Systems"
+  without "(NeurIPS)" (`adebayo2018sanity`, `bastani2018verifiable`, `gupta2024interpbench`,
+  `m4_2023`).
+- New, for methods named in the Methods without a source: `zhou2016learning` (class activation
+  mapping), `olah2017feature` and `kim2018interpretability` (feature visualization with concept
+  vectors; the sources listed in `tools/xai_study/phaseB_attribution/na_audit.md`),
+  `schneidman2006weak` (spike-word correlations), `granger1969investigating` (Granger causality),
+  `lee1999learning` (non-negative matrix factorization).
+
+**Order and number (NMI formatting guidelines, section 5, read 2026-12-16):** references are
+numbered main text, Methods, data availability, tables, figure legends, Extended Data. Main
+text 1-22, Methods 23-57, figure legends 58-64; the data-availability statement and the
+Extended Data cite no new reference. Main text and legends together: 29. `main.tex` implements
+the order with `\legendcite` and a `\nocite` list (comment there).
+
+**To check by hand in a browser (bot checks):** `alain2017understanding` (venue "ICLR 2017
+Workshop", https://openreview.net/forum?id=HJ4-rAVtl); `granger1969investigating` (last page
+438, https://www.jstor.org/stable/1912791); the pages of `chan2022causal` and
+`nostalgebraist2020logitlens` (URLs in the bib).
+
+**Pending:** the code archive (Zenodo DOI) is cited in Code availability and in the reference
+list once the release exists.
+
+| No. | key | checked against |
+|---|---|---|
+| 1 | `greydanus2018visualizing` | PMLR v80 page |
+| 2 | `jacovi2020towards` | Crossref (DOI) |
+| 3 | `adebayo2018sanity` | NeurIPS bibtex (papers.nips.cc, Wayback 2020) |
+| 4 | `jonas2017could` | Crossref (DOI) |
+| 5 | `simonyan2014deep` | ICLR 2014 workshop proceedings list; Oxford VGG page |
+| 6 | `sundararajan2017axiomatic` | PMLR v70 page |
+| 7 | `lundberg2017unified` | NeurIPS bibtex (Wayback 2020) |
+| 8 | `conmy2023towards` | OpenAlex, NeurIPS DOI 10.52202/075280-0719 |
+| 9 | `cunningham2023sparse` | ICLR 2024 proceedings page and paper byline |
+| 10 | `atrey2020exploratory` | OpenAlex (OpenReview, ICLR 2020) |
+| 11 | `maier2025vcs` | arXiv API (title, authors) |
+| 12 | `hewitt2019designing` | Crossref (DOI) |
+| 13 | `anand2019unsupervised` | NeurIPS bibtex (Wayback 2020) |
+| 14 | `delfosse2023ocatari` | RLJ 2024 issue page (1:400-449) |
+| 15 | `lindner2023tracr` | OpenAlex, NeurIPS DOI 10.52202/075280-1649 |
+| 16 | `gupta2024interpbench` | OpenAlex, NeurIPS DOI 10.52202/079017-2950 |
+| 17 | `yang2019bim` | arXiv API |
+| 18 | `m4_2023` | OpenAlex, NeurIPS DOI 10.52202/075280-0081 |
+| 19 | `mib2025` | PMLR v267 page |
+| 20 | `marr1982vision` | OpenAlex (W. H. Freeman, 1982) |
+| 21 | `lazebnik2002can` | Crossref (DOI) |
+| 22 | `ieee610` | Crossref (DOI) |
+| 23 | `bellemare2013arcade` | Crossref (DOI) |
+| 24 | `bengio2013estimating` | arXiv API |
+| 25 | `jaderberg2015spatial` | NeurIPS bibtex (Wayback 2020) |
+| 26 | `schneidman2006weak` | Crossref (DOI) |
+| 27 | `granger1969investigating` | Crossref (DOI): first page 424; last page 438 not confirmed (JSTOR bot check) - CHECK |
+| 28 | `zeiler2014visualizing` | Crossref (DOI) |
+| 29 | `fong2017interpretable` | Crossref (DOI) |
+| 30 | `fong2019understanding` | Crossref (DOI) |
+| 31 | `olson2021counterfactual` | Crossref (DOI) |
+| 32 | `shrikumar2017learning` | PMLR v70 page (volume 70 added) |
+| 33 | `springenberg2015striving` | arXiv comment "accepted to ICLR-2015 workshop track" |
+| 34 | `smilkov2017smoothgrad` | ICML 2017 Workshop on Visualization for Deep Learning, accepted papers |
+| 35 | `erion2021improving` | OpenAlex (DOI 10.1038/s42256-021-00343-w) |
+| 36 | `petsiuk2018rise` | BMVC 2018 paper page |
+| 37 | `ribeiro2016why` | Crossref (DOI) |
+| 38 | `vig2020investigating` | NeurIPS bibtex (Wayback 2021) |
+| 39 | `meng2022locating` | Crossref (DOI) |
+| 40 | `geiger2021causal` | NeurIPS page + OpenAlex (pages; the official bibtex has none) |
+| 41 | `geiger2023finding` | PMLR v236 page |
+| 42 | `wang2022interpretability` | OpenAlex (OpenReview, ICLR 2023) |
+| 43 | `goldowskydill2023pathpatching` | arXiv API |
+| 44 | `chan2022causal` | URL from docs/guides and the 2026-06-23 check; page not opened (Vercel bot check) - CHECK |
+| 45 | `nostalgebraist2020logitlens` | URL as in the bib; page not opened (Vercel bot check) - CHECK |
+| 46 | `belrose2023eliciting` | arXiv API (no journal reference) |
+| 47 | `nanda2023attribution` | author page (title; posted 2023-02-04) |
+| 48 | `bricken2023monosemanticity` | Transformer Circuits page (title, authors, 4 Oct 2023) |
+| 49 | `alain2017understanding` | arXiv (exists); "ICLR 2017 Workshop" not confirmed (OpenReview bot check) - CHECK |
+| 50 | `lee1999learning` | Crossref (DOI) |
+| 51 | `selvaraju2017gradcam` | Crossref (DOI) |
+| 52 | `chattopadhyay2018gradcampp` | Crossref (DOI) |
+| 53 | `zhou2016learning` | Crossref (DOI) |
+| 54 | `abnar2020quantifying` | Crossref (DOI) |
+| 55 | `bastani2018verifiable` | NeurIPS bibtex (Wayback 2020) |
+| 56 | `olah2017feature` | Crossref (DOI) |
+| 57 | `kim2018interpretability` | PMLR v80 page |
+| 58 | `balduzzi2017shattered` | PMLR v70 page |
+| 59 | `jain2019attention` | Crossref (DOI) |
+| 60 | `morcos2018single` | arXiv comment "ICLR 2018 conference paper" |
+| 61 | `leavitt2020falsifiable` | ML-RSA @ NeurIPS 2020, accepted papers |
+| 62 | `elhage2022toy` | arXiv API |
+| 63 | `kindermans2019unreliability` | Crossref (DOI) |
+| 64 | `sturmfels2020baselines` | Crossref (DOI) |
+
+---
+
 # P2-E9-2 — Reference no-hallucination verification
 
 **Scope:** every bib key in `paper/references.bib` that is actually `\cite`-d in

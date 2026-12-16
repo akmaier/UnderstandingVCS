@@ -57,6 +57,18 @@
 %% loaded hyperref.
 \AtBeginDocument{\hypersetup{hypertexnames=false}}
 
+%% Reference order. NMI numbers references in this order: main text, Methods, data
+%% availability, tables, figure legends, Extended Data (formatting guidelines, read 2026-12-16).
+%% A figure float sits in the source next to its first mention, so a \cite in its legend would
+%% take a number before the Methods references. \legendcite prints the numbers like \cite but
+%% does not write the keys to the .aux file; the \nocite before \bibliography then adds the
+%% legend keys after the Methods and the end matter, in the order of the legends. Every key in a
+%% main-figure legend uses \legendcite and is listed in that \nocite (a key missing there shows
+%% up as an undefined citation).
+\makeatletter
+\DeclareRobustCommand{\legendcite}[1]{\begingroup\@fileswfalse\cite{#1}\endgroup}
+\makeatother
+
 \begin{document}
 
 %%=============================================================%%
@@ -108,6 +120,10 @@
 %%=============================================================%%
 %% Bibliography — existing references.bib, sn-nature style.
 %%=============================================================%%
+%% Keys of the main-figure legends, in legend order (Fig. 3, then Fig. 5); see \legendcite.
+\nocite{maier2025vcs,balduzzi2017shattered,adebayo2018sanity,jain2019attention,%
+morcos2018single,leavitt2020falsifiable,hewitt2019designing,elhage2022toy,%
+sundararajan2017axiomatic,kindermans2019unreliability,sturmfels2020baselines}
 \bibliography{references}
 
 %%=============================================================%%

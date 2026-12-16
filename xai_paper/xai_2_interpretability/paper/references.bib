@@ -407,7 +407,7 @@
 @inproceedings{gupta2024interpbench,
   author    = {Gupta, Rohan and Arcuschin, Iv{\'a}n and Kwa, Thomas and Garriga-Alonso, Adri{\`a}},
   title     = {{InterpBench}: Semi-Synthetic Transformers for Evaluating Mechanistic Interpretability Techniques},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
+  booktitle = {Advances in Neural Information Processing Systems, Datasets and Benchmarks Track},
   volume    = {37},
   year      = {2024},
   pages     = {92922--92951}
@@ -527,9 +527,9 @@
   author    = {Geiger, Atticus and Wu, Zhengxuan and Potts, Christopher and Icard, Thomas and Goodman, Noah D.},
   booktitle = {Proceedings of the Third Conference on Causal Learning and Reasoning (CLeaR)},
   year      = {2024},
-  series    = {Proceedings of Machine Learning Research},
   volume    = {236},
-  pages     = {160--187}
+  pages     = {160--187},
+  publisher = {PMLR}
 }
 
 @misc{nanda2023attribution,
@@ -567,7 +567,8 @@
    title        = {Causal Scrubbing: A Method for Rigorously Testing Interpretability Hypotheses},
    author       = {Chan, Lawrence and Garriga-Alonso, Adri{\`a} and Goldowsky-Dill, Nicholas and Greenblatt, Ryan and Nitishinskaya, Jenny and Radhakrishnan, Ansh and Shlegeris, Buck and Thomas, Nate},
    year         = {2022},
-   howpublished = {AI Alignment Forum}
+   howpublished = {AI Alignment Forum},
+   note         = {\url{https://www.alignmentforum.org/posts/JvZhhzycHu2Yd57RN/causal-scrubbing-a-method-for-rigorously-testing}}
  }
 
 @inproceedings{alain2017understanding,
@@ -588,7 +589,9 @@
    title={Learning Important Features Through Propagating Activation Differences},
    author={Shrikumar, Avanti and Greenside, Peyton and Kundaje, Anshul},
    booktitle={Proceedings of the 34th International Conference on Machine Learning (ICML)},
+   volume={70},
    pages={3145--3153},
+   publisher={PMLR},
    year={2017}
  }
 
@@ -651,7 +654,7 @@
 @inproceedings{adebayo2018sanity,
    title={Sanity Checks for Saliency Maps},
    author={Adebayo, Julius and Gilmer, Justin and Muelly, Michael and Goodfellow, Ian and Hardt, Moritz and Kim, Been},
-   booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+   booktitle={Advances in Neural Information Processing Systems},
    volume={31},
    pages={9505--9515},
    year={2018}
@@ -660,7 +663,7 @@
 @inproceedings{bastani2018verifiable,
    title={Verifiable Reinforcement Learning via Policy Extraction},
    author={Bastani, Osbert and Pu, Yewen and Solar-Lezama, Armando},
-   booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+   booktitle={Advances in Neural Information Processing Systems},
    volume={31},
    pages={2494--2504},
    year={2018}
@@ -722,13 +725,12 @@
   doi     = {10.1016/S1535-6108(02)00133-2}
 }
 
-@techreport{ieee610,
-  author      = {{IEEE}},
-  title       = {{IEEE} Standard Glossary of Software Engineering Terminology},
-  year        = {1990},
-  institution = {IEEE},
-  number      = {IEEE Std 610.12-1990},
-  doi         = {10.1109/IEEESTD.1990.101064}
+@misc{ieee610,
+  author       = {{IEEE}},
+  title        = {{IEEE} Standard Glossary of Software Engineering Terminology},
+  year         = {1990},
+  howpublished = {IEEE Std 610.12-1990},
+  doi          = {10.1109/IEEESTD.1990.101064}
 }
 
 %% ============================================================
@@ -743,10 +745,10 @@
   author    = {Mueller, Aaron and Geiger, Atticus and Wiegreffe, Sarah and Arad, Dana and Arcuschin, Iv{\'a}n and Belfki, Adam and Chan, Yik Siu and Fiotto-Kaufman, Jaden and Haklay, Tal and Hanna, Michael and Huang, Jing and Gupta, Rohan and Nikankin, Yaniv and Orgad, Hadas and Prakash, Nikhil and Reusch, Anja and Sankaranarayanan, Aruna and Shao, Shun and Stolfo, Alessandro and Tutek, Martin and Zur, Amir and Bau, David and Belinkov, Yonatan},
   title     = {{MIB}: A Mechanistic Interpretability Benchmark},
   booktitle = {Proceedings of the 42nd International Conference on Machine Learning (ICML)},
-  series    = {PMLR},
   volume    = {267},
   year      = {2025},
-  pages     = {45069--45108}
+  pages     = {45069--45108},
+  publisher = {PMLR}
 }
 
 @inproceedings{saebench2025,
@@ -772,7 +774,7 @@
 @inproceedings{m4_2023,
   author    = {Li, Xuhong and Du, Mengnan and Chen, Jiamin and Chai, Yekun and Lakkaraju, Himabindu and Xiong, Haoyi},
   title     = {{$\mathcal{M}^4$}: A Unified {XAI} Benchmark for Faithfulness Evaluation of Feature Attribution Methods across Metrics, Modalities and Models},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
+  booktitle = {Advances in Neural Information Processing Systems, Datasets and Benchmarks Track},
   volume    = {36},
   year      = {2023},
   pages     = {1630--1643}
@@ -786,9 +788,9 @@
                 What Is the Question?},
    booktitle = {Proceedings of the 34th International Conference on Machine
                 Learning (ICML)},
-   series    = {PMLR},
    volume    = {70},
    pages     = {342--350},
+   publisher = {PMLR},
    year      = {2017}
  }
 
@@ -867,3 +869,66 @@
 %%   - sturmfels2020baselines: Distill 5(1), 2020, doi 10.23915/distill.00022.
 %% ============================================================
 
+% Added in the reference step (2026-12-16). Verified against Crossref (DOI) or PMLR.
+@inproceedings{zhou2016learning,
+  title     = {Learning Deep Features for Discriminative Localization},
+  author    = {Zhou, Bolei and Khosla, Aditya and Lapedriza, Agata and Oliva, Aude and Torralba, Antonio},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {2921--2929},
+  publisher = {IEEE},
+  year      = {2016},
+  doi       = {10.1109/CVPR.2016.319}
+}
+
+@article{olah2017feature,
+  title     = {Feature Visualization},
+  author    = {Olah, Chris and Mordvintsev, Alexander and Schubert, Ludwig},
+  journal   = {Distill},
+  volume    = {2},
+  number    = {11},
+  year      = {2017},
+  doi       = {10.23915/distill.00007}
+}
+
+@inproceedings{kim2018interpretability,
+  title     = {Interpretability Beyond Feature Attribution: Quantitative Testing with Concept Activation Vectors ({TCAV})},
+  author    = {Kim, Been and Wattenberg, Martin and Gilmer, Justin and Cai, Carrie and Wexler, James and Viegas, Fernanda and Sayres, Rory},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)},
+  volume    = {80},
+  pages     = {2668--2677},
+  publisher = {PMLR},
+  year      = {2018}
+}
+
+@article{granger1969investigating,
+  title     = {Investigating Causal Relations by Econometric Models and Cross-Spectral Methods},
+  author    = {Granger, C. W. J.},
+  journal   = {Econometrica},
+  volume    = {37},
+  number    = {3},
+  pages     = {424--438},
+  year      = {1969},
+  doi       = {10.2307/1912791}
+}
+
+@article{schneidman2006weak,
+  title     = {Weak Pairwise Correlations Imply Strongly Correlated Network States in a Neural Population},
+  author    = {Schneidman, Elad and Berry, Michael J. and Segev, Ronen and Bialek, William},
+  journal   = {Nature},
+  volume    = {440},
+  number    = {7087},
+  pages     = {1007--1012},
+  year      = {2006},
+  doi       = {10.1038/nature04701}
+}
+
+@article{lee1999learning,
+  title     = {Learning the Parts of Objects by Non-Negative Matrix Factorization},
+  author    = {Lee, Daniel D. and Seung, H. Sebastian},
+  journal   = {Nature},
+  volume    = {401},
+  number    = {6755},
+  pages     = {788--791},
+  year      = {1999},
+  doi       = {10.1038/44565}
+}

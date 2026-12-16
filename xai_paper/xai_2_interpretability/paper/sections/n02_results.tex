@@ -1,3 +1,5 @@
+% Reference step, 2026-12-16 (Claude Code): the Fig. 3 legend cites with \legendcite (NMI reference
+% order; see main.tex). Wording unchanged.
 % Length cut, 2026-12-16 (cuts proposed by ChatGPT, checked by Claude Code; one proposal rejected
 % because SI Note 4 lists "the neuroscience analyses quantify the difficulties" as a main claim).
 % Read-through corrections, 2026-12-16 (text by ChatGPT, facts checked by Claude Code against code
@@ -196,7 +198,7 @@ or reveal what the causes mean.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig7_sampler_faithful_no_semantics.pdf}
-\caption{\textbf{The smooth position read-out rarely improves faithfulness.} We introduced this read-out earlier \cite{maier2025vcs} and describe it in Methods. Top: mean faithfulness for on-screen positions of moving objects (0 = chance, 1 = exact), with the read-out off (grey) and on (blue). With the read-out off, the gradient is zero by the Proposition (Methods), so the grey bars are 0 by construction. Dots show scores for individual games with the read-out on. Labels on
+\caption{\textbf{The smooth position read-out rarely improves faithfulness.} We introduced this read-out earlier \legendcite{maier2025vcs} and describe it in Methods. Top: mean faithfulness for on-screen positions of moving objects (0 = chance, 1 = exact), with the read-out off (grey) and on (blue). With the read-out off, the gradient is zero by the Proposition (Methods), so the grey bars are 0 by construction. Dots show scores for individual games with the read-out on. Labels on
 the blue bars give the number of games with non-zero faithfulness. The test covers n = 6
 games. Each ran for 150 frames without joystick input, with scoring at frame 120 over a
 30-frame window. Bottom: whether each method names a game concept, with the read-out off and on. No method does, by construction: attributions assign weights to causes, not concepts.}\label{fig:sampler}
