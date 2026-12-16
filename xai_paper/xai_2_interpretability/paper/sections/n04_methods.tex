@@ -1,3 +1,8 @@
+% Length cut, 2026-12-16 (text by ChatGPT, checked by Claude Code): per-method scoring rules moved
+% out of "Faithfulness, sufficiency and minimality"; each is in SI Note 1, 2, 3, 5 or 7 or
+% Supplementary Tables 4-6 (checked). Activation patching's first record: two candidate cells and the
+% position output (activation_patching_<game>.json extra.outputs). The five methods of the six-game
+% read-out test restored by hand from the earlier text (approved by Siqi Chen).
 % Read-through corrections, 2026-12-16 (text by ChatGPT, facts checked by Claude Code against code
 % and records): frame 90 holds for the 44-game ranking (read-out test 120);
 % value cells can be score-labelled (saliency.jl pick_content_idx, Tennis; gradxinput.jl prefers score
@@ -52,39 +57,15 @@
 % Table 6. In Plausibility: 12 alternatives, fixed shifts (not random), Extended Data Table 5.
 \subsection{Emulator and games}\label{sec:substrate}
 
-The Atari 2600 Video Computer System dates from 1977. Its processor is a MOS 6507, a
-reduced-pin version of the 6502. A graphics chip draws the picture line by line as the
-electron beam moves. A memory and timer chip holds the 128 bytes of memory, a timer and the
-input ports. The program is stored on the cartridge.
+The Atari 2600 Video Computer System dates from 1977. Its MOS 6507 processor is a reduced-pin 6502. A graphics chip draws the picture line by line as the electron beam moves. A memory and timer chip holds 128 bytes of memory, a timer and input ports. The cartridge holds the program. We previously built independent software copies in Julia and JAX \cite{maier2025vcs}. Both were tested after standard Arcade Learning Environment start-up \cite{bellemare2013arcade}. Both matched the reference emulator xitari (\url{https://github.com/google-deepmind/xitari}) exactly across 64 games with a fixed joystick sequence. We checked memory over 30 frames and the screen over 60 frames \cite{maier2025vcs}.
 
-Previously, we built independent software copies in Julia and JAX \cite{maier2025vcs}. Both
-were tested after standard start-up of the Arcade Learning Environment
-\cite{bellemare2013arcade}. With a fixed joystick sequence, both matched the reference
-emulator xitari (\url{https://github.com/google-deepmind/xitari}) exactly across 64 games. Memory was checked over 30 frames and
-the screen over 60 frames \cite{maier2025vcs}.
+All scored runs use the Julia copy on ordinary processors (CPUs). Zygote computes gradients by reverse-mode automatic differentiation, propagating derivatives backwards through the program. We use a straight-through estimator \cite{bengio2013estimating}. Its forward pass returns exact machine values; its backward pass supplies a surrogate gradient instead of the exact derivative \cite{maier2025vcs}.
 
-All scored runs use the Julia copy on ordinary processors (CPUs). Zygote computes gradients
-by reverse-mode automatic differentiation, which propagates derivatives backwards through
-the program. We use a straight-through estimator \cite{bengio2013estimating}. Its forward
-pass returns the exact machine values, and its backward pass supplies a surrogate gradient,
-an alternative to the exact derivative \cite{maier2025vcs}.
+Games use their Arcade Learning Environment settings and required start-up actions, as in the tests. We play 90 frames with random joystick actions (seed 0) drawn from 18 possibilities. The 44-game ranking uses the state at frame 90. We intervene then and run a 15-frame window with the same recorded actions, reading outputs at frame 105. The six-game read-out test uses frame 120 (Results). Frame 105 exceeds the validation window, so we checked these runs (Supplementary Note 6). Memory and screen match xitari in all 44 scored games on every frame from start-up to frame 105. Each scored state is run twice from start-up and checked for identity before using effects.
 
-Each game uses its Arcade Learning Environment settings and required start-up actions, as in
-the tests. We play 90 frames with random joystick actions (seed 0) drawn from the 18
-possible actions. All methods in the 44-game ranking use the state reached at frame 90. The six-game read-out test uses frame 120 (Results). We intervene at that frame,
-run the machine for a 15-frame window with the same recorded actions, and read the outputs
-at frame 105. Frame 105 exceeds the validation window, so we checked these runs (Supplementary Note 6). For each of
-the 44 scored games, memory and screen match xitari on every frame from start-up to frame
-105. We run each scored state twice from start-up and check for identity before using any
-effect. Six games serve as running examples: Pong, Breakout, Space Invaders, Seaquest, Ms. Pac-Man and Q*bert.
+Six games serve as running examples: Pong, Breakout, Space Invaders, Seaquest, Ms. Pac-Man and Q*bert. Of the 64 games, 51 have externally labelled memory cells. We require a verified moving object and at least 4 candidate causes (specified interventions) changing the position output by more than 0.5. Seven labelled games fail either condition, leaving 44 scored games (Extended Data Table 6).
 
-Of the 64 games, 51 have external labels for some memory cells. We require a verified moving
-object and at least 4 candidate causes (specified interventions) that change the position
-output by more than 0.5. Seven labelled games fail either condition, leaving 44 scored games (Extended Data Table 6). Cartridge programs (ROMs) are third-party software and are
-not redistributed. Their identities are fixed by SHA-256 hashes, listed for all 64 games in Supplementary Table 2. For 53 of the 64 games, including all six running examples, the files
-are identical to those installed by the AutoROM tool (version 0.6.1). For the other 11
-games, among them 9 of the 44 scored games, our files are other releases of the same games;
-Supplementary Table 2 marks them and Supplementary Table 3 gives their sources.
+Cartridge programs (ROMs) are third-party software and are not redistributed. Their identities are fixed by SHA-256 hashes, listed for all 64 games in Supplementary Table 2. For 53 of the 64 games, including all six running examples, the files are identical to those installed by the AutoROM tool (version 0.6.1). For the other 11 games, among them 9 of the 44 scored games, our files are other releases of the same games; Supplementary Table 2 marks them and Supplementary Table 3 gives their sources.
 
 \subsection{Exact intervention reference}\label{sec:oracle}
 
@@ -121,26 +102,11 @@ these methods against the same reference as all other methods.
 
 \subsection{Output types}\label{sec:outputs}
 
-A value output is the value of an externally labelled memory cell at frame 105. For each
-game, we select the candidate cell whose value changes most under any single intervention,
-for example cell 54 in Pong, cell 39 in Q*bert and cell 30 in Breakout. Ten of the 12
-attribution methods use this cell. Gradient times input multiplies each gradient by the
-input value, so its attribution vanishes for a cell that holds 0. It therefore uses a
-labelled cell with a non-zero value whose change persists to frame 105, preferring a score
-cell; this cell differs in 31 of the 44 games. The on-distribution counterfactual needs a
-real alternative value. It uses a cell whose value also varies across other frames of the
-same game; this cell differs in 15 of the 44 games.
+A value output is the value of an externally labelled memory cell at frame 105. We select the candidate cell whose value changes most under any single intervention: for example, cell 54 in Pong, 39 in Q*bert and 30 in Breakout. Ten of the 12 attribution methods use this cell. Gradient times input gives zero attribution to cells holding 0. It uses a labelled cell with a non-zero value whose change persists to frame 105, preferring a score cell. This cell differs in 31 of the 44 games. The on-distribution counterfactual needs a real alternative value. It uses a cell whose value also varies across other frames of the same game. This cell differs in 15 of the 44 games.
 
-A position output is the number of screen pixels at frame 105 that differ from the frame
-without intervention. It changes when an intervention moves, adds or removes an object, or
-repaints part of the screen in another way. All methods are scored on the same position output, the count of changed pixels. Gradient methods cannot differentiate this count and instead differentiate a smooth read-out of one pixel of a moving object. In the
-44-game ranking, they use the smooth position read-out, a differentiable surrogate described
-in the subsection entitled ``Smooth position read-out and whole-program gradient''.
+A position output counts screen pixels at frame 105 that differ from the frame without intervention. It reflects movement, addition or removal of objects, or other screen changes. All methods scored on positions use this count. Gradient methods cannot differentiate this count and instead differentiate a smooth read-out of one pixel of a moving object (see subsection ``Smooth position read-out and whole-program gradient'').
 
-We score the 12 attribution methods, which assign importance to candidate causes, on both
-output types. We also score activation patching, which writes values into memory cells and re-runs the program, on position outputs. Neuroscience analyses and other mechanistic results produce importance
-maps, wiring diagrams or tables of effects. We score these against the causal roles and data
-flow given by the reference at the same state. Game events, such as a collision flag, are not scored. A value output can be a memory cell labelled as a score, as used by most methods in Tennis.
+We score the 12 attribution methods on both output types and activation patching also on position outputs. Neuroscience analyses and other mechanistic results produce importance maps, wiring diagrams or tables of effects. We score these against the causal roles and data flow given by the reference at the same state. Game events, such as a collision flag, are not scored. A value output can be a memory cell labelled as a score, as used by most methods in Tennis.
 
 \subsection{Zero gradient of a position read}
 
@@ -186,45 +152,23 @@ smooth position read-out \cite{maier2025vcs,jaderberg2015spatial}.
 % windows; disclosure of path patching's F1 = 1 in 13 games without true direct links.
 \subsection{Faithfulness, sufficiency and minimality}\label{sec:triad}
 
-Faithfulness asks whether the method under test names true causes. We score it from 0 to 1
-against the true causal map from the exact intervention reference.
+Faithfulness asks whether a method names true causes. Scores range from 0 to 1 against the true causal map from the exact intervention reference. Attributions are scores assigned to candidate causes. For all 12 attribution methods, Pearson correlation (linear association) compares attribution magnitudes (absolute values) with true effect sizes across candidate causes.
 
-Attributions are scores assigned to candidate causes. For all 12 attribution methods, Pearson correlation (linear association) compares the magnitudes (absolute values) of attributions with true effect sizes across candidate causes. In 11 methods, both candidate causes for a memory cell (adding 17 and setting it to 0) receive the cell's attribution. Extremal perturbation scores them separately. Occlusion sets a cell to 0, which is also a reference intervention. For every cause that sets a cell to 0 (38 to 48\% of the candidate causes), its attribution equals the true effect. Attribution patching estimates each output's slope from two re-runs of the program, with the cell's value raised and lowered by 1. At 0 and 255, the estimate uses a change in only one direction. The method multiplies this slope by the size of the patch and does not use automatic differentiation. Pearson correlation compares signed estimated and signed true effects across all pairs of a patch and an output. Activation patching sets memory cells to their value plus 17 or sets the background colour. Patches from runs that differ only in the joystick action at the intervention frame changed a cell's value in only 22 of 1,250 cases. Its first record contains the effects of its patches on the labelled memory cells and on the screen. The score is 1 minus the largest absolute difference from the effects of the same writes repeated from a fresh start. Its position output uses Pearson correlation between the two sets of effects. Both score 1 in every game. The comparison checks that the machine is deterministic (Results).
+Activation patching compares its effects with those of the same writes repeated from a fresh start to check determinism; its first record covers two candidate cells and the position output (Supplementary Note 3).
 
-For connectomics, Granger causality, automated circuit discovery and path patching, we score wiring diagrams against true data-flow links using F1. A true link from cell A to cell B means an intervention on A at frame 90 changes B at frame 105. The interventions are setting A to 0 or adding 17 or 37. Path patching is scored against direct links only (Supplementary Table 6). F1 is the harmonic mean of the fractions of recovered links that are true and true links that are recovered. In 13 games, path patching has no true direct link and finds none, so its F1 is set to 1 by convention. Excluding these 13 games from the mean for path patching alone gives 0.437 instead of 0.603. All other methods retain all their games. Mean faithfulness for causal and intervention methods is then 0.694 instead of 0.709. The difference between the groups is 0.309 instead of 0.324. For automated circuit discovery, we take the F1 at the pruning threshold (cutoff for removing links) that maximises it against the true links, which favours the method. In all 38 games, every link it keeps is a true link. Its F1 therefore depends only on the share of true links it finds. Its ablation always sets a cell to its value plus 17 because the replacement run never differs from the original run. Single-unit lesions, tuning curves, spike-word
-correlations, dictionaries and the sparse autoencoder rank cells, cell pairs or features.
-Spearman correlation (agreement between ranks) compares these rankings with true causal
-importance.
+For connectomics, Granger causality, automated circuit discovery and path patching, F1 compares wiring diagrams with true data-flow links. A true link from cell A to cell B means setting A to 0 or adding 17 or 37 at frame 90 changes B at frame 105. Path patching is scored against direct links only (Supplementary Table 6). F1 is the harmonic mean of the fractions of recovered links that are true and true links that are recovered. We average per-game F1 scores. In 13 games, path patching finds no direct links and no true direct links exist, giving F1 of 1 by convention. Excluding these 13 games from the mean for path patching alone gives 0.437 instead of 0.603. All other methods retain all their games. Mean faithfulness for causal and intervention methods then falls from 0.709 to 0.694. The difference between the groups falls from 0.324 to 0.309. For automated circuit discovery, choosing the pruning threshold (cutoff for removing links) that maximises F1 against true links favours the method.
 
-For causal scrubbing, the hypothesis comes from the true cell-to-cell data flow. Its outputs are the cells at the end of this flow (1 to 18 per game), not the value or position output. The circuit contains these cells and all cells upstream of them. Faithfulness is the share of the circuit's output cells left unchanged when cells outside the circuit are changed. These cells are set to 0 or receive changes of plus 17 or plus 37. Interchange interventions with alignment search score the share of variables for which the aligned memory cell reads back its written value at the same frame after a write of its value plus 17. This score is 1 by construction. The run with a different joystick action never changes a candidate cell, so no value is ever taken from another run. The logit and tuned lens use
-the share of read-out weight on true causes. For linear probing, a classifier reads internal
-activity. Selectivity is the probe's accuracy minus its accuracy on a control task with random
-labels. We correlate each cell's selectivity with an indicator of whether the change from adding 17 to its value persists in that cell at frame 105. The indicator comes from the interchange-intervention record. Whole-state
-recording contains all causal cells and therefore scores 1.0. For local field potentials, the signal is the mean of the standardized values of all memory cells that vary during recording. Its score is the share of this signal's variance unexplained by the machine's clock, without comparison to true causes (Supplementary Table 4). Dimension reduction is ranked by the share of its top five factors matched to known signals or variables (matching rule in Supplementary Note 1). Its records also contain the Spearman correlation of a per-cell recovery score with true importance. This correlation is 0.183 for non-negative matrix factorization and 0.191 for principal component analysis. The ranking does not use these correlations.
+Single-unit lesions, tuning curves, spike-word correlations, dictionaries and the sparse autoencoder rank cells, cell pairs or features. Spearman correlation (agreement between ranks) compares these rankings with true causal importance. Local field potentials and dimension reduction are ranked by their own scores, without comparison with true causes (Supplementary Note 1; Supplementary Table 4).
 
-Correlations below 0 count as 0: a negatively correlated map is no more faithful than one without
-signal. Constant attributions across candidates, such as all-zero gradients, give undefined
-correlations that count as 0. We average faithfulness over each method's records. Per game, the
-12 attribution methods have two records (value output and position output), as does activation
-patching (its own record and position output). All other methods have one record per game. Equal
-record counts give games equal weight.
+Negative correlations count as 0: they are no more faithful than maps without signal. Undefined correlations from constant attributions, including all-zero gradients, count as 0. We average faithfulness over each method's records. Per game, the 12 attribution methods have two records (value and position outputs), as does activation patching (its own record and position output). Other methods have one. Equal record counts weight games equally.
 
-Sufficiency asks whether an explanation predicts the effects of interventions that were not used
-to build it. All 12 attribution methods, both patching methods and interchange interventions with
-alignment search use a fitted-line test. The list of candidate causes alternates each cell's change by adding 17 and its change to 0, and ends with the background colour and the joystick action. The fit uses the changes by adding 17 and the background colour. The test uses the changes to 0 and the joystick action. For activation patching, attribution patching and interchange interventions, the items are pairs of a patch and an output. We fit a straight line relating method scores to true effects for interventions that add 17 or change the background colour. Sufficiency is the share of remaining interventions predicted within tolerance. The tolerance is the larger of 0.5 and 10\% of the spread of true effects among these remaining interventions.
+Sufficiency asks whether an explanation predicts effects of interventions not used to build it. All 12 attribution methods, both patching methods and interchange interventions with alignment search use a fitted-line test. The candidate list alternates changes by adding 17 and setting each cell to 0, ending with the background colour and joystick action. For activation patching, attribution patching and interchange interventions, items are patch-output pairs. We fit a straight line relating method scores to true effects for interventions that add 17 or change the background colour. Sufficiency is the share of remaining interventions (setting cells to 0 or changing joystick input) predicted within tolerance. Tolerance is the larger of 0.5 and 10\% of their true effect spread.
 
-Most other tests use the cell's value plus 37, which the methods themselves never use. For single-unit lesions, tuning curves, connectomics and Granger causality, this is also one of the values that define the true effects used for faithfulness. Only for spike-word correlations and the sparse autoencoder is this value fully held out. Single-unit lesions use Spearman correlation to compare their claims with the true effects of this intervention. Tuning curves, spike-word correlations and the sparse autoencoder use Pearson correlation for this comparison. Connectomics and Granger causality compare their links with the true links
-under it. Dictionaries correlate each feature's causal effect with its held-out effect. The causal effect compares runs from the reconstructed memory with and without the feature. The held-out effect uses the same removal and plays the same 15 frames with a fixed, different joystick sequence. It compares the run after removal with the original run, not the unchanged reconstruction. It therefore also includes the effect of the reconstruction itself. Causal scrubbing scores the share of its output cells left unchanged when cells outside the circuit are set to other values. It uses the same trials as for faithfulness. Automated circuit discovery adds 17 to the value of every candidate cell without a kept outgoing link. It scores the share of all candidate cells unchanged at frame 105, including the overwritten cells. In all 38 games, its score is at least the share of cells not overwritten. This is not guaranteed because cells not overwritten can still change. For causal scrubbing, sufficiency and faithfulness have the same value in all 44 games. Whole-state recording scores 1 because restoring the
-state reproduces the machine exactly. Local field potentials, dimension reduction, linear
-probing, the logit and tuned lens, and path patching have no sufficiency score. Values below 0
-count as 0 in the averages.
+Most other tests use the change plus 37, which the methods never use. For single-unit lesions, tuning curves, connectomics and Granger causality, it also enters the true effects used for faithfulness (Supplementary Tables 4 to 6). Depending on the method, sufficiency is a share or a correlation. Values below 0 count as 0 in the averages.
 
-Minimality asks whether an explanation names no more causes than needed. For methods giving a numerical score per cause, a cause is named if its absolute attribution exceeds one millionth of the largest absolute attribution. For other methods, Supplementary Tables 4 to 6 define what counts as named, such as links in a wiring diagram. Minimality divides the number of candidate causes whose intervention changes the output by the number named, capped at 1. For activation patching, attribution patching and interchange interventions with alignment search, the effects retain their sign, and only increases count as changes. This lowers minimality when an intervention decreases the output, as occurs in 24 of the 44 own records of activation patching. For wiring diagrams, we count true and named links. Minimality is undefined when the method names nothing or when no candidate cause changes the output. Minimality does not penalise naming too few causes; faithfulness and
-sufficiency capture this error. Whole-state recording names all 128 memory cells and scores
-0.075.
+Minimality asks whether an explanation names no more causes than needed. With numerical scores per cause, a cause is named if its absolute attribution exceeds one millionth of the largest absolute attribution. For other methods, Supplementary Tables 4 to 6 define what counts as named, such as links in a wiring diagram. Minimality divides the number of candidate causes whose intervention changes the output by the number named, capped at 1. For activation patching, attribution patching and interchange interventions with alignment search, effects retain their sign, and only increases count as changes. For wiring diagrams, we count true and named links. Minimality is undefined if nothing is named or no candidate cause changes the output. Minimality does not penalise naming too few causes; faithfulness and sufficiency capture this error. An explanation is correct if all three scores are at least 0.5. The ranking in Results reports continuous scores, not a yes-or-no verdict.
 
-An explanation is correct if all three scores are at least 0.5. The ranking in Results reports
-continuous scores, not a yes-or-no verdict. Supplementary Note 7 and Supplementary Tables 4 to 6 give the tests for each method.
+Supplementary Note 7 and Supplementary Tables 4 to 6 give the tests for each method.
 
 \subsection{External variable labels}\label{sec:tiers}
 
@@ -326,42 +270,15 @@ Five are causal and intervention methods, leaving six in that group.
 
 \subsection{Smooth position read-out and whole-program gradient}\label{sec:readout}
 
-In the 44-game ranking, six gradient methods differentiate a single read at intervention frame
-90, not the 15-frame program run: saliency, gradient times input, guided backpropagation,
-SmoothGrad, integrated gradients and expected gradients. Value outputs read the labelled cell's
-value (gradient 1 there, 0 elsewhere); position outputs use the smooth position read-out of one
-pixel. Exact position reads have zero gradient (Proposition~\ref{prop:zero}). The smooth position
-read-out~\cite{maier2025vcs,jaderberg2015spatial} makes a moving object's whole-number column
-continuous. Its pixels shift sideways one column per unit of a chosen memory cell, interpolating
-linearly between neighbouring pixels. The read pixel varies continuously with that cell, giving a
-non-zero gradient only there. Exact program outputs remain unchanged.
+In the 44-game ranking, six gradient methods differentiate a single read at intervention frame 90, not the 15-frame program run. These are saliency, gradient times input, guided backpropagation, SmoothGrad, integrated gradients and expected gradients. Value outputs read the labelled cell's value (gradient 1 there, 0 elsewhere); position outputs use the smooth position read-out of one pixel. Exact position reads have zero gradient (Proposition~\ref{prop:zero}). The smooth position read-out~\cite{maier2025vcs,jaderberg2015spatial} makes a moving object's whole-number column continuous. It shifts pixels sideways one column per unit of a chosen memory cell, interpolating linearly between neighbouring pixels. Only that cell can receive a non-zero gradient from the read pixel. Exact program outputs remain unchanged.
 
-Per game, we increase each coordinate-, column-, position- or direction-labelled cell by 24 and
-run the window. We reject cells changing over eight times as many pixels overall as within 17
-rows by 33 columns around the first change. We select the cell with the largest local change and
-its first changed pixel. Gradients reach a candidate cause in 32 of 44 games. In 11 games, the gradient is zero. In 3, no labelled cell moves a compact object; in 2, the read-out cell is not a candidate cause. In the remaining 6, the slope is zero at the read pixel. In one game (Enduro), the gradient is non-zero but reaches a cell that is not a candidate cause.
+Per game, we increase each coordinate-, column-, position- or direction-labelled cell by 24 and run the window. We reject cells changing over eight times as many pixels overall as within 17 rows by 33 columns around the first change. We select the cell with the largest local change and its first changed pixel. Gradients reach a candidate cause in 32 of 44 games. In 11 games, the gradient is zero. In 3, no labelled cell moves a compact object; in 2, the read-out cell is not a candidate cause. In the remaining 6, the slope is zero at the read pixel. In one game (Enduro), the gradient is non-zero but reaches a cell that is not a candidate cause.
 
-The six-game test (Fig.~\ref{fig:sampler}) intervenes at frame 120, reading 30 frames later
-without joystick input throughout. All six games use cells 49 and 54, which hold the ball's
-coordinates in Pong. We choose whichever changes more pixels when increased by 24. We read the
-first pixel changed by either increase. In Breakout, Ms. Pac-Man and Seaquest, neither cell
-changes the screen. The read pixel defaults to the screen centre; the read-out has nothing to
-move. That pixel's value is the position output. We test saliency, gradient times input,
-SmoothGrad, integrated gradients (all-zero input) and expected gradients. Faithfulness is the
-Pearson correlation between attribution weights and true pixel changes. Attributions list cause
-weights, not game concepts, so concept-naming scores are zero by construction for every method,
-with the read-out off and on.
+The six-game test (Fig.~\ref{fig:sampler}) intervenes at frame 120, reading 30 frames later without joystick input throughout. Of cells 49 and 54, we choose whichever changes more pixels when increased by 24. The position output reads the first pixel changed by either increase, or the screen centre if neither changes the screen. We score saliency, gradient times input, SmoothGrad, integrated gradients (all-zero input) and expected gradients by Pearson correlation between attribution weights and true pixel changes. Attributions weight causes, not concepts, so concept-naming scores are zero by construction with the read-out off and on.
 
-In the ranking, integrated gradients use 64 steps from all-zero memory. Other references are the
-mean memory value, one random memory state and the same game's earlier memory. Changing the
-reference changes faithfulness by up to 1.00 (Fig.~\ref{fig:representativeness}).
+In the ranking, integrated gradients use 64 steps from all-zero memory. Alternative references (Supplementary Note 2) change faithfulness by up to 1.00 (Fig.~\ref{fig:representativeness}).
 
-For saliency and gradient times input, we differentiate both frame 105 outputs back to frame 90
-memory across 44 games (57,073 to 106,547 processor instructions each). Reads from the graphics
-chip and the memory and timer chip are constants. The backward pass uses the surrogate gradient
-of the straight-through estimator~\cite{bengio2013estimating}. We save states every 200
-instructions, checking each segment's forward memory and registers against the exact machine.
-These gradients are scored like saliency but not ranked.
+For saliency and gradient times input, we differentiate both frame 105 outputs back to frame 90 memory across 44 games (57,073 to 106,547 processor instructions each). Reads from the graphics chip and the memory and timer chip are constants. The backward pass uses the surrogate gradient of the straight-through estimator~\cite{bengio2013estimating}. We save states every 200 instructions, checking each segment's forward memory and registers against the exact machine. These gradients are scored like saliency but not ranked.
 
 \subsection{Statistics}\label{sec:statistics}
 
