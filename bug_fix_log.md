@@ -29,6 +29,7 @@ measured before/after, and any conformance (PXC) numbers that moved.
   held for the 15 frames 37 / 29 / 28. 15 games show no labelled-cell or pixel effect from any of them
   (cause not investigated per game).
 - **Not changed**: oracle, runners, records and paper text. Fixing it needs a re-run of the records.
+  Assigned to Siqi: `todo.md` section 7 (and section 8 for Paper 1's nested joystick flips).
 
 ### 📊 P2 regression follow-ups: frame-105 streams 44/44 unchanged; e2e pong does not fit in 24 h — 2026-12-15
 - **Streams**: `p2_stream_dump.jl` at 9103eb8e (the commit of the 44/44 xitari table) and at

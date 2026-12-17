@@ -317,3 +317,74 @@ of `jaxtari/jaxtari/fast/flip.py`. The paper states this as ongoing work.
   time, not only in instructions.
   Load rules as above (one heavy process on a laptop). Commit after each step; results in
   FASTHARD.md and `tools/fasthard/results/`.
+
+## 7. Paper 2 (Siqi): repair the joystick cause — before submission
+
+**Why.** The only joystick cause, `do(action[91] := RIGHT)`, changes nothing: the shared seed-0
+stream already has RIGHT (3) at frame 91 in every game, so its true effect is 0 in every f90+15
+record. On the method side `occlude!` also does nothing for the joystick; it assumes a NOOP
+baseline, but the baseline is now random actions. Details and measurements: `bug_fix_log.md`
+(2026-12-17); probe: `tools/xai_study/ground_truth/joystick_cause_probe.jl`, results in
+`ground_truth/out/joystick_cause_probe.json`. Andreas chose to repair the cause, not to drop it.
+
+- [ ] **7.1 Fix the definition first, in writing** (here or in `experiment_redesign.md`), before
+  looking at any new score:
+  - Cause: one direction held for all 15 frames of the window (actions 91 to 105), compared with
+    no input (NOOP) for the same 15 frames.
+  - Direction: the same rule for all 44 games, not chosen by effect size.
+  - Baseline: all other causes are compared with the *recorded* run. Comparing this one with a NOOP
+    window gives it its own baseline. Either state that in the Methods, or use
+    "held direction vs recorded run" so that all causes share one baseline. Decide with Andreas.
+  - "Removing" the joystick means NOOP for all 15 frames.
+- [ ] **7.2 Code.**
+  - `run_intervention` in `tools/xai_study/ground_truth/oracle_intervene.jl` (and the Python
+    version `oracle_intervene.py`), plus the cause list in `build_pong_causes`.
+  - `occlude!` in `phaseB_attribution/{saliency,smoothgrad,guided_backprop,ig_baseline_sweep}.jl`.
+    It only edits the machine state, so the *action tail* must change too, wherever a cause is
+    occluded: occlusion, extremal perturbation, and the deletion / insertion curves.
+  - Check the joystick branches in `pilot_ig_vs_oracle.jl`, `gradxinput.jl` and
+    `phaseC_mechanistic/activation_patching.jl`, and the comments that say "the baseline trace is NOOP".
+  - Test: the intervened action sequence must differ from its baseline sequence. This check would
+    have caught the bug.
+- [ ] **7.3 Check the reference alone** on the 44 scored games: in how many does the joystick now
+  change the value or the position output? For orientation, the probe (held input vs the *recorded*
+  run) found changed pixels in 28 games and a changed labelled cell in 29. 15 games showed neither:
+  atlantis, bowling, double_dunk, gopher, hero, kangaroo, krull, kung_fu_master, ms_pacman,
+  name_this_game, pacman, pitfall, qbert, seaquest, space_invaders. Find out why (title screen, start
+  animation, input ignored?) and report the count in the paper.
+- [ ] **7.4 Re-run** the records that score against the joystick cause (the 12 attribution methods,
+  both outputs; activation patching; any other Phase A / C record that uses the cause list), then
+  the leaderboard, confidence intervals, figures, Extended Data tables and
+  `NUMBERS_OF_RECORD.md`. Compare old and new with `tools/xai_study/repro/p2_regress_compare.py`.
+  Report every changed headline number, whichever way it moves.
+- [ ] **7.5 Text.** Methods (cause definition), Results ("replace joystick input with RIGHT"),
+  Supplementary Notes 2, 3, 5, 7 and 10 and the protocol tables. Re-check "No attribution method
+  assigns weight to ... the joystick action": for methods that only take memory cells as input this
+  holds by design, not as a finding, and the text should say so.
+
+## 8. Paper 1 (Siqi): nested flips for the joystick (second-order boundary term)
+
+**Why.** Exact differences + boundary finds 88.5% of the joystick effects at H=1 but 55.7% at H=64
+(precision 80.4% / 67.8%; `results/p1_gradcal/joystick_report.txt`). One known cause: games first ask
+"any input?" and then "which direction?" (seaquest $F6DA, robotank $F2E2, freeway $F4B6, ms_pacman
+$D613). Flipping the first decision alone leaves the direction at "none". The method flips one
+decision per run (`tools/p1_gradient_calibration/BOUNDARY.md`, "First order").
+This is exploratory and does not block the Paper 1 submission.
+
+- [ ] **8.1 Size of the gain first.** Classify the missed joystick pairs at H = 1, 4, 16, 64 with the
+  approach of `misses.py` / `miss_trace.jl`, which so far covers only RAM causes: how many are nested,
+  and how many of those need exactly two flips? Stop here if it is few, and record the result.
+- [ ] **8.2 Method.** For a first flip b1 caused by a direction, replay the exact differences along
+  the *flipped* path, find the decisions b2 that the same direction changes there, and run (b1, b2)
+  together. Write the second-order sum in BOUNDARY.md so that the b1 effect is not counted twice.
+  - Limit b2 to decisions whose operands depend on the SWCHA read, in the same frame as b1.
+  - Do not feed the real joystick value into the flipped run: that would be the intervention
+    itself, and the score would mean nothing.
+- [ ] **8.3 Implement and test**: `jaxtari/jaxtari/diff/shadow.py`, `joystick_pass.py`, `flip_core.jl` /
+  `flip_runs.jl` (two flips per run), `joystick.py`. Unit test: a small "any input?" gate followed by a
+  direction test; second order must equal the exact intervention, first order must not.
+- [ ] **8.4 Score** the same 24 scenes (8 games), `run_joystick.sh`: recall, precision, exact value and
+  sign at H = 1, 4, 16, 64, per game, next to the first-order rows. Precision is already only 67.8%
+  at H=64, so report any loss. Report the cost as flip-run instructions relative to the oracle.
+- [ ] **8.5** Results to `joystick_report.txt`, BOUNDARY.md and bug_fix_log.md. Decide with Andreas
+  whether it goes into Paper 1 or stays future work.
