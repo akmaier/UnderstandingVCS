@@ -14,6 +14,22 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
+### ⚠️ Paper 2 joystick cause is an identity: the recorded action at frame 91 is already RIGHT — 2026-12-17 (OPEN)
+- **Symptom**: the cause `joystick:RIGHT` has a true effect of exactly 0 in every f90+15 record of
+  all 12 attribution methods, and no method gives it any weight.
+- **Root cause (reference)**: `oracle_intervene.jl run_intervention` replaces `actions[91]` by 3 (RIGHT).
+  The shared seed-0 stream (`gameplay_actions`, same for all games) has `actions[91] == 3`. The
+  intervention replays the recorded run. It dates from the NOOP baseline, where it was a real change.
+- **Root cause (methods)**: `occlude!` does nothing for a joystick cause ("absent == NOOP, the baseline
+  trace"). The baseline is now random actions, so occlusion / extremal perturbation never remove the
+  action, although the paper says they do.
+- **Measured** (`tools/xai_study/ground_truth/joystick_cause_probe.jl`, 44 scored games, same checkpoint,
+  effect at f105; games with a changed RAM cell / labelled cell / pixel): RIGHT@91 0 / 0 / 0; NOOP@91
+  17 / 15 / 14; LEFT@91 19 / 17 / 17; any of the 18 actions @91 22 / 20 / 19; a direction, FIRE or NOOP
+  held for the 15 frames 37 / 29 / 28. 15 games show no labelled-cell or pixel effect from any of them
+  (cause not investigated per game).
+- **Not changed**: oracle, runners, records and paper text. Fixing it needs a re-run of the records.
+
 ### 📊 P2 regression follow-ups: frame-105 streams 44/44 unchanged; e2e pong does not fit in 24 h — 2026-12-15
 - **Streams**: `p2_stream_dump.jl` at 9103eb8e (the commit of the 44/44 xitari table) and at
   f6987a03 (after the STE join and the relaxed-CPU hook). All 44 `.jutari.bin` (RAM + screen,
