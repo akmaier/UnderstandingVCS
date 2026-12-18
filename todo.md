@@ -346,7 +346,7 @@ baseline, but the baseline is now random actions. Details and measurements: `bug
     `phaseC_mechanistic/activation_patching.jl`, and the comments that say "the baseline trace is NOOP".
   - Test: the intervened action sequence must differ from its baseline sequence. This check would
     have caught the bug.
-- [ ] **7.3 Check the reference alone** on the 44 scored games: in how many does the joystick now
+- [x] **7.3 Check the reference alone** (LME cluster, job 784858 on lme53, this commit: position output 28/44, value output 10/44, 29/44 in all; the reasons for the other 15 in `bug_fix_log.md`; the counts go into the paper with 7.5) on the 44 scored games: in how many does the joystick now
   change the value or the position output? For orientation, the probe (held input vs the *recorded*
   run) found changed pixels in 28 games and a changed labelled cell in 29. 15 games showed neither:
   atlantis, bowling, double_dunk, gopher, hero, kangaroo, krull, kung_fu_master, ms_pacman,

@@ -57,8 +57,35 @@ measured before/after, and any conformance (PXC) numbers that moved.
   0.438 -> 0.427. Phase A records and the other Phase C records change only in
   `cause_density_above_floor` (6 -> 7). In pong the NOOP donors and source at action 90 still leave
   every candidate cell unchanged at frame 90 (`n_source_diverged_natural` 0).
-- **Still open**: 7.3 (in how many of the 44 games the new cause changes each output), 7.4 (re-run the
-  records; the e2e control and the pilots also carry the old cause name), 7.5 (text).
+- **Reference census** (`todo.md` 7.3; `ground_truth/joystick_reference_census.jl`, cluster job 784858,
+  lme53, 3 min, on the tested worktree; per-game records in `ground_truth/out/joystick_reference_census/`,
+  summary by `joystick_reference_census_report.py`): the 44 scored and the 6 gate-rejected games. The
+  census builds the battery's state: its non-joystick true effects, cause densities and content bytes
+  equal the committed occlusion records (fcfaed1a) in all 44 games.
+  - RIGHT held for actions 91–105 changes the position output in 28/44 games and the value output in
+    10/44, 29/44 in all (phoenix changes only the value). The 15 games with neither are the probe's 15.
+    The cause density rises by 1 in the 28 games, so all 44 still pass the gate. The 6 gate-rejected
+    games: no effect in any, densities 1–3 unchanged, none passes.
+  - **Value-output choice moves in enduro**: `pick_content_idx` (Phase B) takes the candidate byte with
+    the largest true effect over all causes. Held RIGHT moves byte 46 (`x_drift`) by 249, above the
+    previous maximum (80, byte 59), so enduro's content byte becomes 46. No other game changes.
+  - Why 15 games show nothing (each of the 18 actions held for the window; NOOP, FIRE, RIGHT, LEFT held
+    for 60 frames to f150; JuTari bus trace of the input-port reads per frame):
+    - 7 games: no held action changes any RAM cell before f105: gopher, kangaroo, kung_fu_master,
+      ms_pacman, name_this_game, pacman, qbert. Kangaroo and qbert never read SWCHA in f1–150; pacman
+      first reads it after f105 (RAM leaves the recorded run at f118); gopher, kung_fu_master and
+      ms_pacman read it every frame but no held action changes RAM through f150; name_this_game only
+      from f129 (held NOOP or FIRE). Their screens look like a start or attract phase: pacman and
+      ms_pacman sprites at their start positions, no Q*bert and no kung-fu player on screen,
+      name_this_game's banner alternating "COPYRIGHT 1982" / "U.S.GAMES", gopher's screen static.
+    - 8 games: the held input changes 1–3 RAM cells in the window but no labelled cell or pixel by
+      f105: atlantis, bowling, double_dunk, hero, krull, pitfall, seaquest, space_invaders. Held for 60
+      frames it changes pixels at f150 in double_dunk (266–466), hero (129–141), pitfall (90–1001),
+      seaquest (116–120) and space_invaders (8–96); atlantis 2, bowling and krull 0. At f105 hero's
+      power bar and seaquest's oxygen bar are still filling and double_dunk shows its play-selection
+      screen.
+- **Still open**: 7.4 (re-run the records, with enduro's new content byte; the e2e control and the
+  pilots also carry the old cause name), 7.5 (text).
 
 ### 📊 P2 regression follow-ups: frame-105 streams 44/44 unchanged; e2e pong does not fit in 24 h — 2026-12-15
 - **Streams**: `p2_stream_dump.jl` at 9103eb8e (the commit of the 44/44 xitari table) and at
