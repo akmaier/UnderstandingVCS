@@ -153,7 +153,7 @@ struct Cause
     kind::String                 # "ram" | "tia_reg" | "joystick"
     index::Int                   # RAM idx / TIA reg / -1 for joystick
     value::Int                   # the do-value
-    mode::String                 # "set" | "occlude" | "replace"
+    mode::String                 # "set" | "occlude" | "replace" | "hold"
     concept::String
     note::String
 end
@@ -181,7 +181,8 @@ function candidate_ram_indices(candidates_path)
 end
 
 """A SMALL, bounded cause set: each candidate RAM byte (set base+17 and occlude
-to 0), a TIA colour register (content path), and a do(action) paddle input."""
+to 0), a TIA colour register (content path), and a joystick input (RIGHT held for
+the whole window)."""
 function build_pong_causes(candidates_path, at_target::Snapshot)
     causes = Cause[]
     for (idx, concept) in candidate_ram_indices(candidates_path)
@@ -194,12 +195,44 @@ function build_pong_causes(candidates_path, at_target::Snapshot)
     # content-path TIA cause: background colour register -> background pixels
     push!(causes, Cause("tia[COLUBK]:set", "tia_reg", COLUBK_REG, 0x0E, "set",
                         "bg_colour", "TIA COLUBK <- 0x0E (white) — content path to bg pixels"))
-    # do(action) input: Pong uses paddles; RIGHT moves the user paddle. The
-    # baseline trace is NOOP, so do(action := RIGHT) at the target frame.
-    push!(causes, Cause("joystick:RIGHT", "joystick", -1, 3, "replace",
-                        "agent_input", "do(action := RIGHT) at the target frame"))
+    # do(action) input: RIGHT held for every action of the analysis window, compared
+    # with the recorded run like every other cause (experiment_redesign.md,
+    # "Amendment 2026-12-18"). The earlier cause replaced only the first window action
+    # by RIGHT: a real change on the old all-NOOP trace, but the shared seed-0 stream
+    # already holds RIGHT there, so it replayed the recorded run.
+    push!(causes, Cause("joystick:RIGHT_hold", "joystick", -1, 3, "hold",
+                        "agent_input", "do(every window action := RIGHT)"))
     return causes
 end
+
+"""Error unless the action sequence `changed` differs from `recorded`: a run built
+by changing actions must not replay the recorded ones, or it is no intervention
+(experiment_redesign.md, "Amendment 2026-12-18")."""
+function assert_actions_differ(changed, recorded, what::AbstractString)
+    Int.(collect(changed)) == Int.(collect(recorded)) &&
+        error("$what replays the recorded actions, so it is no intervention " *
+              "(experiment_redesign.md, Amendment 2026-12-18)")
+    return true
+end
+
+"""The window actions under joystick `cause`, given the `recorded` window actions.
+Mode "hold" plays `cause.value` for every action of the window; mode "replace" (the
+earlier cause) replaces only the first one. Errors if the result replays the
+recorded actions."""
+function joystick_tail(cause, recorded)
+    rec = Int.(collect(recorded))
+    tail = cause.mode == "hold" ? fill(Int(cause.value), length(rec)) :
+           vcat([Int(cause.value)], rec[2:end])
+    assert_actions_differ(tail, rec, "joystick cause $(cause.name)")
+    return tail
+end
+
+"""The window actions when the causes in `removed` are absent. Removing a joystick
+cause means NOOP for the whole window (experiment_redesign.md, "Amendment
+2026-12-18"); memory and register causes are removed in the state, so the recorded
+actions stay."""
+removal_tail(tail, removed) =
+    any(c -> c.kind == "joystick", removed) ? fill(0, length(tail)) : tail
 
 # ============================================================================
 # Causal map
@@ -237,11 +270,12 @@ function assert_bit_exact(actions, total; game = "pong")
 end
 
 """Apply `cause` to a deepcopy of `checkpoint` and continue `horizon` frames.
-For a joystick cause we replace the action AT the target frame (the do-action)
-and keep the rest of the tail; for ram/tia we poke the state then run the tail."""
+For a joystick cause the window actions change (`joystick_tail`; the cause in use
+holds RIGHT for the whole window); for ram/tia we poke the state then run the
+recorded tail."""
 function run_intervention(checkpoint, actions, target_frame, horizon, cause::Cause)
     if cause.kind == "joystick"
-        tail = vcat([cause.value], Int.(actions[target_frame + 2 : target_frame + horizon]))
+        tail = joystick_tail(cause, actions[target_frame + 1 : target_frame + horizon])
         return continue_from(checkpoint, tail)
     end
     env = deepcopy(checkpoint)

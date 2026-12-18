@@ -92,7 +92,7 @@ using .ActivationPatching: load_env, boot_replay, continue_from, fresh_baseline,
                            COLUBK_REG
 using .ActivationPatching.OracleIntervene: build_pong_causes,
                                            candidate_ram_indices, Cause,
-                                           run_intervention
+                                           run_intervention, assert_actions_differ
 using .ActivationPatching.OracleIntervene.JutariOracle: Snapshot, snapshot,
                                            intervene_ram!, intervene_tia!,
                                            write_npz, RAM_SIZE
@@ -297,22 +297,28 @@ function _run_game_body(; game, target_frame, horizon, total, clean_actions, tai
 
     # ---- 4) donor runs (genuinely different state at frame t) ----------------
     # In the SHARED gameplay testbed an on-distribution donor shares the gameplay
-    # prefix up to t-1 and diverges only at the analysis frame with a LEFT/RIGHT
-    # joystick action (a genuinely different, reachable state). In the legacy path
+    # prefix up to t-1 and diverges only at the analysis frame with a LEFT or a NOOP
+    # joystick action (a genuinely different, reachable state). NOOP, not RIGHT:
+    # action t of the shared seed-0 stream is already RIGHT, so a RIGHT donor equalled
+    # the clean run (experiment_redesign.md, Amendment 2026-12-18). In the legacy path
     # the donor is a pure LEFT/RIGHT context booted from frame 0.
-    donor_left, donor_right = if st !== nothing
+    donor_left, donor_other, other_label = if st !== nothing
         pre = target_frame > 0 ? Int.(clean_actions[1:target_frame - 1]) : Int[]
-        dl = continue_from(boot_replay(vcat(pre, ACT_LEFT),  target_frame; game = game), Int[])
-        dr = continue_from(boot_replay(vcat(pre, ACT_RIGHT), target_frame; game = game), Int[])
-        dl, dr
+        clean_pre = Int.(clean_actions[1:target_frame])
+        assert_actions_differ(vcat(pre, ACT_LEFT), clean_pre, "LEFT donor")
+        assert_actions_differ(vcat(pre, ACT_NOOP), clean_pre, "NOOP donor")
+        dl = continue_from(boot_replay(vcat(pre, ACT_LEFT), target_frame; game = game), Int[])
+        dn = continue_from(boot_replay(vcat(pre, ACT_NOOP), target_frame; game = game), Int[])
+        dl, dn, "NOOP-context"
     else
         (continue_from(boot_replay(fill(ACT_LEFT,  target_frame), target_frame; game = game), Int[]),
-         continue_from(boot_replay(fill(ACT_RIGHT, target_frame), target_frame; game = game), Int[]))
+         continue_from(boot_replay(fill(ACT_RIGHT, target_frame), target_frame; game = game), Int[]),
+         "RIGHT-context")
     end
 
     # ---- 5) build the patch set (same families as E5-1: donor + directed) ----
     patches = Patch[]
-    for (donor, dlabel) in ((donor_left, "LEFT-context"), (donor_right, "RIGHT-context"))
+    for (donor, dlabel) in ((donor_left, "LEFT-context"), (donor_other, other_label))
         for idx in cand_indices
             v   = Int(donor.ram[idx + 1])
             cur = Int(at_target.ram[idx + 1])

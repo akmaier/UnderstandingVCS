@@ -129,16 +129,17 @@ class Cause:
     ``kind``:
       * ``ram``      — write byte ``value`` into RIOT RAM[index] at the target frame.
       * ``tia_reg``  — write byte ``value`` into TIA register file[index].
-      * ``joystick`` — replace the action applied at the target frame with ``value``
-                       (a do(action) intervention; the action-trace tail is kept).
+      * ``joystick`` — change the window's actions (a do(action) intervention): mode
+                       ``hold`` plays ``value`` for every action of the window, mode
+                       ``replace`` replaces only the first one.
     ``mode`` records the *semantic* of the chosen value for the record (set / occlude
-    / replace / resample) so the causal map is self-describing.
+    / replace / hold / resample) so the causal map is self-describing.
     """
     name: str
     kind: str
     index: int                     # RAM idx / TIA reg / (unused for joystick)
     value: int                     # the do-value
-    mode: str                      # "set" | "occlude" | "replace" | "resample"
+    mode: str                      # "set" | "occlude" | "replace" | "hold" | "resample"
     concept: str = ""              # T3 concept label (if any), for provenance
     note: str = ""
 
@@ -268,8 +269,16 @@ def run_intervention(game: str, actions: Sequence[int], target_frame: int,
         checkpoint = make_checkpoint(game, acts, target_frame,
                                      rom_path=rom_path, seed=seed)
     if cause.kind == "joystick":
-        # do(action): replace the action applied AT the target frame.
-        tail = [cause.value] + list(acts[target_frame + 1: target_frame + horizon])
+        # do(action) on the window (experiment_redesign.md, Amendment 2026-12-18):
+        # "hold" plays the value for every window action, "replace" only the first.
+        recorded = [int(a) for a in acts[target_frame: target_frame + horizon]]
+        if cause.mode == "hold":
+            tail = [int(cause.value)] * len(recorded)
+        else:
+            tail = [int(cause.value)] + recorded[1:]
+        if tail == recorded:
+            raise ValueError(f"joystick cause {cause.name} replays the recorded actions, "
+                             "so it is no intervention")
         return _continue_from(checkpoint, game, tail, rom_path=rom_path)
     # Intervene on the checkpoint console, then run the unchanged action tail.
     if cause.kind == "ram":
@@ -332,11 +341,12 @@ def build_pong_causes(candidates_path: Optional[Path],
         note="TIA COLUP1 <- 0x0E (white) — content path to the ball pixel"))
 
     # --- a joystick input cause (do(action)) ---------------------------------
-    # Action 2 = UP, 5 = DOWN in the ALE set; either moves the agent paddle.
+    # RIGHT (3) held for every action of the window, as in oracle_intervene.jl
+    # (experiment_redesign.md, Amendment 2026-12-18).
     causes.append(Cause(
-        name="joystick:UP", kind="joystick", index=-1, value=2,
-        mode="replace", concept="agent_input",
-        note="do(action := UP) at the target frame"))
+        name="joystick:RIGHT_hold", kind="joystick", index=-1, value=3,
+        mode="hold", concept="agent_input",
+        note="do(every window action := RIGHT)"))
 
     return causes
 

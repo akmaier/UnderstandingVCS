@@ -61,7 +61,7 @@ using .OracleIntervene
 include(joinpath(@__DIR__, "..", "common", "triad_sm.jl"))
 using .TriadSM: minimality_score, sufficiency_score, triad_extra_dict, jnum_or_null
 using .OracleIntervene: compute_causal_map, resolve_candidates, run_intervention,
-                        pong_outputs, build_pong_causes, Cause, CausalMap
+                        pong_outputs, build_pong_causes, Cause, CausalMap, removal_tail
 using .OracleIntervene.JutariOracle: boot_replay, continue_from, snapshot,
                                      intervene_ram!, intervene_tia!, write_npz,
                                      env_step!, Snapshot
@@ -235,7 +235,7 @@ function deletion_insertion_auc(checkpoint, actions, tf, hz,
         for r in order[1:j]
             _occlude!(env, causes[r])
         end
-        for a in tail; env_step!(env, a); end
+        for a in removal_tail(tail, causes[order[1:j]]); env_step!(env, a); end
         push!(del_curve, read_y(snapshot(env, length(tail))))
     end
 
@@ -246,7 +246,7 @@ function deletion_insertion_auc(checkpoint, actions, tf, hz,
     # y at the fully-occluded baseline
     let env = deepcopy(checkpoint)
         for r in 1:length(causes); _occlude!(env, causes[r]); end
-        for a in tail; env_step!(env, a); end
+        for a in removal_tail(tail, causes); env_step!(env, a); end
         push!(ins_curve, read_y(snapshot(env, length(tail))))
     end
     for j in 1:length(order)
@@ -256,7 +256,7 @@ function deletion_insertion_auc(checkpoint, actions, tf, hz,
             r in keep && continue
             _occlude!(env, causes[r])    # everything else stays occluded
         end
-        for a in tail; env_step!(env, a); end
+        for a in removal_tail(tail, [causes[r] for r in 1:length(causes) if !(r in keep)]); env_step!(env, a); end
         push!(ins_curve, read_y(snapshot(env, length(tail))))
     end
 
@@ -295,8 +295,8 @@ function _occlude!(env, c::Cause)
     elseif c.kind == "tia_reg"
         intervene_tia!(env, c.index, 0)
     elseif c.kind == "joystick"
-        # joystick "absent" = NOOP; handled by leaving the trace at NOOP, so a
-        # joystick cause has no occlusion footprint here (the baseline IS NOOP).
+        # removed in the actions, not in the state: callers step
+        # removal_tail(tail, removed causes), i.e. NOOP for the whole window.
         nothing
     end
     return env

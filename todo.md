@@ -336,7 +336,7 @@ baseline, but the baseline is now random actions. Details and measurements: `bug
     window gives it its own baseline. Either state that in the Methods, or use
     "held direction vs recorded run" so that all causes share one baseline. Decide with Andreas.
   - "Removing" the joystick means NOOP for all 15 frames.
-- [ ] **7.2 Code.**
+- [x] **7.2 Code.** (ThisMacBookPro; checked on the LME cluster, job 784849 on lme51: `test_oracle.jl` 16/16, all 31 runners on pong; this commit; details in `bug_fix_log.md`)
   - `run_intervention` in `tools/xai_study/ground_truth/oracle_intervene.jl` (and the Python
     version `oracle_intervene.py`), plus the cause list in `build_pong_causes`.
   - `occlude!` in `phaseB_attribution/{saliency,smoothgrad,guided_backprop,ig_baseline_sweep}.jl`.

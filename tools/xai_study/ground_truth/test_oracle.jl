@@ -15,11 +15,13 @@
 #         tools/xai_study/ground_truth/test_oracle.jl
 
 using Test
+import Random
 
 include(joinpath(@__DIR__, "oracle_intervene.jl"))
 using .OracleIntervene
 using .OracleIntervene: compute_causal_map, assert_bit_exact, resolve_candidates,
-                        run_intervention, pong_outputs, build_pong_causes, Cause
+                        run_intervention, pong_outputs, build_pong_causes, Cause,
+                        joystick_tail, removal_tail
 using .OracleIntervene.JutariOracle: boot_replay, continue_from
 
 const GAME = "pong"
@@ -81,6 +83,27 @@ actions_for() = fill(0, TF + HZ)
         ball_npx = [abs(cmap.delta[i, npx_j]) for i in ball_rows]
         @info "ball-position n_changed_px (max over ball causes)" maxΔ=maximum(ball_npx)
         @test maximum(ball_npx) > 0
+    end
+
+    @testset "5. joystick cause changes the window's actions (Amendment 2026-12-18)" begin
+        # The shared seed-0 stream (shared_testbed_impl.jl, shared_gameplay_actions)
+        # holds RIGHT at actions 90 and 91, which made the old single-frame RIGHT cause
+        # replay the recorded run in every game.
+        rng = Random.MersenneTwister(0)
+        stream = [rand(rng, 0:17) for _ in 1:105]
+        @test stream[90] == 3 && stream[91] == 3
+        recorded = stream[91:105]
+        joy = [m for m in cmap.cause_meta if m["kind"] == "joystick"]
+        @test length(joy) == 1
+        @test joy[1]["name"] == "joystick:RIGHT_hold" && joy[1]["mode"] == "hold"
+        held = Cause("joystick:RIGHT_hold", "joystick", -1, 3, "hold", "agent_input", "")
+        @test joystick_tail(held, recorded) == fill(3, 15)
+        old = Cause("joystick:RIGHT", "joystick", -1, 3, "replace", "agent_input", "")
+        @test_throws ErrorException joystick_tail(old, recorded)
+        @test removal_tail(recorded, [held]) == fill(0, 15)
+        cell = Cause("ram[13]:occlude", "ram", 13, 0, "occlude", "enemy_score", "")
+        @test removal_tail(recorded, [cell]) == recorded
+        @test removal_tail(recorded, Cause[]) == recorded
     end
 
 end

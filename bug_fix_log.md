@@ -37,8 +37,28 @@ measured before/after, and any conformance (PXC) numbers that moved.
   17 / 15 / 14; LEFT@91 19 / 17 / 17; any of the 18 actions @91 22 / 20 / 19; a direction, FIRE or NOOP
   held for the 15 frames 37 / 29 / 28. 15 games show no labelled-cell or pixel effect from any of them
   (cause not investigated per game).
-- **Not changed**: oracle, runners, records and paper text. Fixing it needs a re-run of the records.
-  Assigned to Siqi: `todo.md` section 7 (and section 8 for Paper 1's nested joystick flips).
+- **Not changed** (2026-12-17): oracle, runners, records and paper text. Fixing it needs a re-run of
+  the records. Assigned to Siqi: `todo.md` section 7 (and section 8 for Paper 1's nested joystick flips).
+- **Code repaired** (2026-12-18, `todo.md` 7.2): `oracle_intervene.jl` defines `joystick:RIGHT_hold`
+  (mode "hold") and three helpers: `joystick_tail` (window actions under a joystick cause; errors if
+  they equal the recorded ones), `removal_tail` (NOOP for the whole window when a joystick cause is
+  removed) and `assert_actions_differ`. The local `run_intervention` copies (saliency, smoothgrad,
+  guided_backprop, ig_baseline_sweep) and activation patching's `run_cause` call `joystick_tail`;
+  occlusion, extremal perturbation and every deletion/insertion curve step `removal_tail`; the four
+  methods' runs above take NOOP; `oracle_intervene.py` takes the same definition; `test_oracle.jl`
+  has a new testset 5 (seed-0 stream holds RIGHT at actions 90 and 91; the old cause now errors).
+- **Checked on pong** (cluster job 784849, lme51, 12 min; patch applied to fcfaed1a): `test_oracle.jl`
+  16/16; all 31 battery runners rc=0. Against the committed records (`p2_regress_compare.py`): in the
+  position records of all 12 attribution methods the joystick's true effect goes 0 -> 96 px, the
+  probe's held-RIGHT count; the 17 other causes' true effects are unchanged; occlusion's joystick
+  removal scores 128 px, the probe's NOOP-window count; value outputs stay 0 in pong. Pong position
+  faithfulness moves, e.g. saliency 0.278 -> 0.258, LIME 0.554 -> 0.530, RISE 0.458 -> 0.411,
+  occlusion 0.586 -> 0.585; LIME, KernelSHAP and RISE minimality 0.375 -> 0.4375; logit lens
+  0.438 -> 0.427. Phase A records and the other Phase C records change only in
+  `cause_density_above_floor` (6 -> 7). In pong the NOOP donors and source at action 90 still leave
+  every candidate cell unchanged at frame 90 (`n_source_diverged_natural` 0).
+- **Still open**: 7.3 (in how many of the 44 games the new cause changes each output), 7.4 (re-run the
+  records; the e2e control and the pilots also carry the old cause name), 7.5 (text).
 
 ### 📊 P2 regression follow-ups: frame-105 streams 44/44 unchanged; e2e pong does not fit in 24 h — 2026-12-15
 - **Streams**: `p2_stream_dump.jl` at 9103eb8e (the commit of the 44/44 xitari table) and at

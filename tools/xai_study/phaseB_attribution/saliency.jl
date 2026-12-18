@@ -85,7 +85,8 @@ using .PilotIGvsOracle: pearson, spearman, precision_at_k, ig_attribution_per_ca
                         minimality_score, sufficiency_score, triad_extra_dict
 
 # the oracle's cause set + intervention machinery (game-agnostic: RAM/TIA/joystick)
-using .PilotIGvsOracle.OracleIntervene: build_pong_causes, Cause, candidate_ram_indices
+using .PilotIGvsOracle.OracleIntervene: build_pong_causes, Cause, candidate_ram_indices,
+                                        joystick_tail, removal_tail
 using .PilotIGvsOracle.OracleIntervene.JutariOracle: Snapshot, snapshot,
                                                      intervene_ram!, intervene_tia!,
                                                      write_npz, RAM_SIZE
@@ -223,7 +224,7 @@ the same do(u:=v') intervention semantics as OracleIntervene.run_intervention,
 re-implemented locally so it threads OUR env (game-agnostic: RAM/TIA/joystick)."""
 function run_intervention(checkpoint, actions, target_frame, horizon, cause::Cause)
     if cause.kind == "joystick"
-        tail = vcat([cause.value], Int.(actions[target_frame + 2 : target_frame + horizon]))
+        tail = joystick_tail(cause, actions[target_frame + 1 : target_frame + horizon])
         return continue_from(checkpoint, tail)
     end
     env = deepcopy(checkpoint)
@@ -246,7 +247,7 @@ function occlude!(env, c::Cause)
         intervene_ram!(env, c.index, 0)
     elseif c.kind == "tia_reg"
         intervene_tia!(env, c.index, 0)
-    end   # joystick "absent" == NOOP (the baseline trace) — no footprint
+    end   # a joystick cause is removed in the actions (removal_tail), not in the state
     return env
 end
 
@@ -271,21 +272,21 @@ function deletion_insertion_auc(checkpoint, actions, tf, hz,
     for j in 1:length(order)
         env = deepcopy(checkpoint)
         for r in order[1:j]; occlude!(env, causes[r]); end
-        for a in tail; env_step!(env, a); end
+        for a in removal_tail(tail, causes[order[1:j]]); env_step!(env, a); end
         push!(del_curve, read_y(snapshot(env, length(tail))))
     end
 
     ins_curve = Float64[]
     let env = deepcopy(checkpoint)
         for r in 1:length(causes); occlude!(env, causes[r]); end
-        for a in tail; env_step!(env, a); end
+        for a in removal_tail(tail, causes); env_step!(env, a); end
         push!(ins_curve, read_y(snapshot(env, length(tail))))
     end
     for j in 1:length(order)
         env = deepcopy(checkpoint)
         keep = Set(order[1:j])
         for r in 1:length(causes); r in keep || occlude!(env, causes[r]); end
-        for a in tail; env_step!(env, a); end
+        for a in removal_tail(tail, [causes[r] for r in 1:length(causes) if !(r in keep)]); env_step!(env, a); end
         push!(ins_curve, read_y(snapshot(env, length(tail))))
     end
 

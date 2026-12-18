@@ -70,7 +70,8 @@ const HERE = @__DIR__
 # the verified oracle (Cause, candidate loading, the TRUE-VCS intervention machinery)
 include(joinpath(HERE, "..", "ground_truth", "oracle_intervene.jl"))
 using .OracleIntervene
-using .OracleIntervene: Cause, build_pong_causes, candidate_ram_indices, run_intervention
+using .OracleIntervene: Cause, build_pong_causes, candidate_ram_indices, run_intervention,
+                        removal_tail
 using .OracleIntervene.JutariOracle: boot_replay, continue_from, snapshot,
                                      intervene_ram!, intervene_tia!, write_npz,
                                      env_step!, Snapshot, fresh_baseline_ram_screen
@@ -93,7 +94,7 @@ function _occlude!(env, c::Cause)
     elseif c.kind == "tia_reg"
         intervene_tia!(env, c.index, 0)
     elseif c.kind == "joystick"
-        nothing   # joystick "absent" = NOOP (the baseline trace IS NOOP)
+        nothing   # removed in the actions (removal_tail): NOOP for the whole window
     end
     return env
 end
@@ -510,14 +511,14 @@ function deletion_insertion_truevcs(checkpoint, actions, target_frame, horizon,
     for j in 1:length(order)
         env = deepcopy(checkpoint)
         for r in order[1:j]; _occlude!(env, causes[r]); end
-        for a in tail; env_step!(env, a); end
+        for a in removal_tail(tail, causes[order[1:j]]); env_step!(env, a); end
         push!(del_curve, read_y(snapshot(env, length(tail))))
     end
 
     ins_curve = Float64[]
     let env = deepcopy(checkpoint)
         for r in 1:length(causes); _occlude!(env, causes[r]); end
-        for a in tail; env_step!(env, a); end
+        for a in removal_tail(tail, causes); env_step!(env, a); end
         push!(ins_curve, read_y(snapshot(env, length(tail))))
     end
     for j in 1:length(order)
@@ -527,7 +528,7 @@ function deletion_insertion_truevcs(checkpoint, actions, target_frame, horizon,
             r in keep && continue
             _occlude!(env, causes[r])
         end
-        for a in tail; env_step!(env, a); end
+        for a in removal_tail(tail, [causes[r] for r in 1:length(causes) if !(r in keep)]); env_step!(env, a); end
         push!(ins_curve, read_y(snapshot(env, length(tail))))
     end
 

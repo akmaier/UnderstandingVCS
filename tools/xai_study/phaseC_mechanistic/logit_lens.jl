@@ -103,7 +103,8 @@ using JuTari.Env: StellaEnvironment, env_reset!, env_step!, get_screen, get_ram
 # (boot/replay/snapshot/intervene + NPZ writer). We reuse the SAME resolution path
 # as das.jl so the candidates/RomSettings/ROM-alias map is shared, not re-derived.
 include(joinpath(@__DIR__, "..", "ground_truth", "oracle_intervene.jl"))
-using .OracleIntervene: candidate_ram_indices, build_pong_causes, run_intervention
+using .OracleIntervene: candidate_ram_indices, build_pong_causes, run_intervention,
+                        assert_actions_differ
 using .OracleIntervene.JutariOracle: Snapshot, snapshot, intervene_ram!,
                                      intervene_tia!, write_npz, RAM_SIZE
 using JuTari.Diff: soft_ram_peek
@@ -417,9 +418,13 @@ function run_game(; game, target_frame = 120, horizon = 30, n_traj = 48,
         base_ckpt = st.checkpoint
         tail = base_actions[target_frame + 1 : total]
         # SOURCE run: share the gameplay prefix, diverge only at the analysis frame
-        # with a RIGHT joystick action (an on-distribution genuinely different state).
+        # with a NOOP joystick action (an on-distribution genuinely different state).
+        # NOOP, not RIGHT: action t of the shared seed-0 stream is already RIGHT, so a
+        # RIGHT source equalled the base run (experiment_redesign.md, Amendment 2026-12-18).
         pre = target_frame > 0 ? Int.(base_actions[1:target_frame - 1]) : Int[]
-        src_ckpt = boot_replay(vcat(pre, ACT_RIGHT), target_frame; game = game)
+        assert_actions_differ(vcat(pre, ACT_NOOP), Int.(base_actions[1:target_frame]),
+                              "lens source run")
+        src_ckpt = boot_replay(vcat(pre, ACT_NOOP), target_frame; game = game)
         verbose && println("[$game] SHARED gameplay state: cause_density=$(st.cause_density)/" *
             "$(length(st.causes)) accepted=$(st.accepted) cell=$(st.cell)")
         return _run_game_body(; game = game, target_frame = target_frame, horizon = horizon,

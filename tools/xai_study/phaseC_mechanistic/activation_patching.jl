@@ -72,7 +72,7 @@ using JuTari.Env: StellaEnvironment, env_reset!, env_step!, get_screen, get_ram
 # jutari run helper (boot/replay/snapshot/intervene + NPZ writer).
 include(joinpath(@__DIR__, "..", "ground_truth", "oracle_intervene.jl"))
 using .OracleIntervene: build_pong_causes, candidate_ram_indices, Cause,
-                        run_intervention
+                        run_intervention, joystick_tail, assert_actions_differ
 using .OracleIntervene.JutariOracle: Snapshot, snapshot, intervene_ram!,
                                      intervene_tia!, write_npz, RAM_SIZE
 using JuTari.Diff: soft_ram_peek
@@ -238,7 +238,7 @@ function run_cause(checkpoint, clean_tail, c::Cause)
     elseif c.kind == "tia_reg"
         intervene_tia!(env, c.index, c.value)
     elseif c.kind == "joystick"
-        tail = vcat([c.value], Int.(clean_tail[2:end]))
+        tail = joystick_tail(c, clean_tail)
         for a in tail; env_step!(env, a); end
         return snapshot(env, length(tail))
     end
@@ -410,16 +410,22 @@ function _run_game_body(; game, target_frame, horizon, total, clean_actions, bit
     # A donor = the state at frame t under a DIFFERENT run. In the SHARED gameplay
     # testbed the clean run is the seeded random-action stream, so an on-distribution
     # donor shares the gameplay prefix up to t-1 and diverges only at the analysis
-    # frame with a LEFT/RIGHT joystick action (a genuinely different, reachable state
-    # — the donor concept is unchanged, only the base state moves off boot/attract).
-    donor_left, donor_right = if st !== nothing
+    # frame with a LEFT or a NOOP joystick action (a genuinely different, reachable
+    # state). NOOP, not RIGHT: action t of the shared seed-0 stream is already RIGHT,
+    # so a RIGHT donor equalled the clean run (experiment_redesign.md, Amendment
+    # 2026-12-18). The legacy path keeps its LEFT/RIGHT contexts against a NOOP run.
+    donor_left, donor_other, other_label = if st !== nothing
         pre = target_frame > 0 ? Int.(clean_actions[1:target_frame - 1]) : Int[]
-        dl = continue_from(boot_replay(vcat(pre, ACT_LEFT),  target_frame; game = game), Int[])
-        dr = continue_from(boot_replay(vcat(pre, ACT_RIGHT), target_frame; game = game), Int[])
-        dl, dr
+        clean_pre = Int.(clean_actions[1:target_frame])
+        assert_actions_differ(vcat(pre, ACT_LEFT), clean_pre, "LEFT donor")
+        assert_actions_differ(vcat(pre, ACT_NOOP), clean_pre, "NOOP donor")
+        dl = continue_from(boot_replay(vcat(pre, ACT_LEFT), target_frame; game = game), Int[])
+        dn = continue_from(boot_replay(vcat(pre, ACT_NOOP), target_frame; game = game), Int[])
+        dl, dn, "NOOP-context"
     else
         (continue_from(boot_replay(fill(ACT_LEFT,  target_frame), target_frame; game = game), Int[]),
-         continue_from(boot_replay(fill(ACT_RIGHT, target_frame), target_frame; game = game), Int[]))
+         continue_from(boot_replay(fill(ACT_RIGHT, target_frame), target_frame; game = game), Int[]),
+         "RIGHT-context")
     end
 
     # ---- 5) build the patch set ----------------------------------------------
@@ -427,7 +433,7 @@ function _run_game_body(; game, target_frame, horizon, total, clean_actions, bit
     # (A) DONOR patches: each candidate cell, value taken from a different run. We
     #     record whether the donor actually diverged (an honest donor) — patching
     #     a coincident value is a no-op we still report.
-    for (donor, dlabel) in ((donor_left, "LEFT-context"), (donor_right, "RIGHT-context"))
+    for (donor, dlabel) in ((donor_left, "LEFT-context"), (donor_other, other_label))
         for idx in cand_indices
             v   = Int(donor.ram[idx + 1])
             cur = Int(at_target.ram[idx + 1])

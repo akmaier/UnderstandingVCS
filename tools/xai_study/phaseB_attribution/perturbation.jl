@@ -153,7 +153,7 @@ using .IGBaselineSweep.PilotIGvsOracle: pearson, spearman, precision_at_k,
                                         _git_commit, _json_num, _trapz_unit,
                                         triad_extra_dict
 using .IGBaselineSweep.PilotIGvsOracle.OracleIntervene: build_pong_causes, Cause,
-                                                        candidate_ram_indices
+                                                        candidate_ram_indices, removal_tail
 using .IGBaselineSweep.PilotIGvsOracle.OracleIntervene.JutariOracle: Snapshot, snapshot,
                                                         intervene_ram!, write_npz, RAM_SIZE
 
@@ -172,8 +172,8 @@ const DEFAULT_OUT_DIR = joinpath(@__DIR__, "out")
         -> Float64
 
 |y( occlude every cause in `mask_idx` ) − y_intact| from ONE real-ROM re-run:
-deepcopy the checkpoint, occlude each masked cause (RAM/TIA→0; joystick→NOOP — the
-oracle's occlude!), continue the horizon, read y, return the absolute deviation
+deepcopy the checkpoint, occlude each masked cause (RAM/TIA→0 in the state; joystick→NOOP
+for the whole window), continue the horizon, read y, return the absolute deviation
 from the intact y. Empty mask ⇒ 0 (no perturbation). Each call is a genuine
 do()-intervention on the true VCS, identical to the oracle's machinery."""
 function masked_abs_dy(checkpoint, actions, tf, hz, causes::Vector{Cause},
@@ -181,7 +181,7 @@ function masked_abs_dy(checkpoint, actions, tf, hz, causes::Vector{Cause},
     isempty(mask_idx) && return 0.0
     env = deepcopy(checkpoint)
     for i in mask_idx; occlude!(env, causes[i]); end
-    tail = Int.(actions[tf + 1 : tf + hz])
+    tail = removal_tail(Int.(actions[tf + 1 : tf + hz]), [causes[i] for i in mask_idx])
     for a in tail; env_step!(env, a); end
     return abs(read_y(snapshot(env, length(tail))) - y_intact)
 end
@@ -615,7 +615,7 @@ function write_faithfulness(f::Faithfulness; out_dir, st_extra = nothing)
                 "deletion/insertion re-runs (bit-exact oracle machinery). NO surrogate model, NO gradient.",
             "output_kind" => f.output_kind,
             "content_ram_index" => f.content_idx,
-            "perturbation_baseline" => "0 (masked RAM cell / TIA register set to 0; joystick masked == NOOP, the baseline trace) — the oracle's occlude! operator",
+            "perturbation_baseline" => "0 (masked RAM cell / TIA register set to 0; joystick masked = NOOP for the whole window)",
             "optimizer" => "greedy forward selection on the TRUE VCS (the discrete, budget-bounded analogue " *
                 "of Fong & Vedaldi's projected-gradient soft-mask optimisation; chosen because a soft-mask " *
                 "gradient VANISHES on the §1 position/index output — see output_note)",

@@ -110,7 +110,7 @@ using .SaliencyAttr.PilotIGvsOracle: pearson, spearman, precision_at_k,
 # the oracle's cause set + intervention machinery (game-agnostic: RAM/TIA/joystick)
 # — same single include chain, so these types match what saliency.jl produces.
 using .SaliencyAttr.PilotIGvsOracle.OracleIntervene: build_pong_causes, Cause,
-                                                     candidate_ram_indices
+                                                     candidate_ram_indices, removal_tail
 using .SaliencyAttr.PilotIGvsOracle.OracleIntervene.JutariOracle: Snapshot, snapshot,
                                                                   write_npz, RAM_SIZE
 
@@ -123,8 +123,8 @@ const DEFAULT_OUT_DIR = joinpath(@__DIR__, "out")
     occlusion_attr(checkpoint, actions, tf, hz, causes, read_y) -> Vector{Float64}
 
 OCCLUSION (Zeiler & Fergus 2014): for each cause `u`, occlude it (set its RAM
-cell / TIA register to the baseline 0; a joystick "occluded" == NOOP, the baseline
-trace) at the intervention frame, re-run the real ROM for the horizon, read `y`,
+cell / TIA register to the baseline 0; a joystick cause is removed by NOOP for the
+whole window) at the intervention frame, re-run the real ROM for the horizon, read `y`,
 and take |y(occluded) − y(intact)| as the attribution. The baseline (intact) y is
 read ONCE; each cause costs one real-ROM re-run. Every value is a genuine
 intervention on the TRUE VCS — occlusion is itself a (coarse, single-direction)
@@ -135,8 +135,8 @@ function occlusion_attr(checkpoint, actions, tf, hz, causes::Vector{Cause}, read
     attr = Vector{Float64}(undef, length(causes))
     for (i, c) in enumerate(causes)
         env = deepcopy(checkpoint)
-        occlude!(env, c)                       # set this cause to its baseline (0 / NOOP)
-        for a in tail; env_step!(env, a); end
+        occlude!(env, c)                       # memory cell / register -> 0 (state)
+        for a in removal_tail(tail, (c,)); env_step!(env, a); end   # joystick -> NOOP window
         attr[i] = abs(read_y(snapshot(env, length(tail))) - y_intact)
     end
     return attr
@@ -430,7 +430,7 @@ function write_faithfulness(f::Faithfulness; out_dir, st_extra = nothing)
                 "deletion/insertion re-runs (bit-exact oracle machinery). NO surrogate model.",
             "output_kind" => f.output_kind,
             "content_ram_index" => f.content_idx,
-            "occlusion_baseline" => "0 (RAM cell / TIA register set to 0; joystick occluded == NOOP, the baseline trace)",
+            "occlusion_baseline" => "0 (RAM cell / TIA register set to 0; joystick removed = NOOP for the whole window)",
             "occ_l1" => f.occ_l1,
             "budget" => Dict{String,Any}(
                 "n_reruns" => f.n_reruns,

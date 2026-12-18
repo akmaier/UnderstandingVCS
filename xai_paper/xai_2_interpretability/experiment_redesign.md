@@ -281,8 +281,8 @@ where RIGHT was a real change.
    that failed the gate is not added if the new cause lifts it over; the paper reports how many
    of the gate-rejected games would now pass.
 
-The Python oracle (`oracle_intervene.py`, which still uses `joystick:UP` at the target frame) takes
-the same definition.
+The Python oracle (`oracle_intervene.py`, which used `joystick:UP` at the target frame) takes the
+same definition.
 
 ## What stays unchanged (do not drift)
 
