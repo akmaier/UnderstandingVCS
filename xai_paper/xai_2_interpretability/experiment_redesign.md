@@ -233,6 +233,57 @@ degenerate case where the *only* thing a NOOP window can causally move is the sc
    `f*` as the primary map (no score-display bleed); use the horizon-based intervention oracle
    as ground truth and report the direct-vs-horizon footprint split.
 
+## Amendment 2026-12-18: the joystick cause (`todo.md` 7.1)
+
+Written before any new score is computed. It follows `todo.md` section 7.
+
+**Why.** The old cause `joystick:RIGHT` replaced action 91 by RIGHT (3). The shared seed-0 stream
+already holds RIGHT at actions 90 and 91 in every game, so the cause replayed the recorded run:
+true effect 0 in every record (`bug_fix_log.md`, 2026-12-17). It dates from the all-NOOP pilot,
+where RIGHT was a real change.
+
+**Frames.** As in `oracle_intervene.jl`: the analysis state is the checkpoint after actions 1 to
+90 (frame 90), the window is actions 91 to 105, and outputs are read at frame 105.
+
+1. **Cause** `joystick:RIGHT_hold`: replace all 15 window actions (91 to 105) by RIGHT. Action 91
+   is already RIGHT in the shared stream, so the intervened sequence differs from the recorded
+   one from action 92 on, wherever the recorded action is not RIGHT.
+2. **Baseline: the recorded run**, as for every other cause. The true effect is the change of the
+   output from the recorded run: the value difference for value outputs, and the pixels at frame
+   105 that differ from the recorded run's frame 105 for position outputs. All causes of a game
+   then share one reference output, the one the methods explain. Not chosen: held RIGHT against a
+   NOOP window, which would give this cause its own reference (a NOOP window alone changes the
+   screen in 27 of the 44 games; `joystick_cause_probe.json`).
+3. **Direction: RIGHT in all 44 games.** One rule for all games, not chosen by effect size: RIGHT
+   is the paper's original joystick cause. For orientation only (probe, action held for frames 91
+   to 105 against the recorded run, games with changed pixels): NOOP 27, FIRE 27, UP 27, RIGHT
+   28, LEFT 25, DOWN 27.
+4. **Removing the joystick** (occlusion, extremal perturbation, deletion and insertion curves):
+   replace actions 91 to 105 by NOOP (0) and compare with the recorded run. As for memory cells
+   (reference +17, occlusion 0), the reference's intervention and a method's removal differ, but
+   both are measured against the recorded run.
+5. **Methods' own comparison runs.** Four methods build a comparison state at frame 90 by
+   replacing action 90 by RIGHT, which is also the recorded action, so that state equals the
+   recorded one: the RIGHT donor of activation patching and of attribution patching, the source
+   run of interchange interventions with alignment search (`das.jl`), and the joystick run of the
+   logit and tuned lens. Use NOOP instead of RIGHT there; the patching methods keep their LEFT
+   donor. These runs need a different state at frame 90, so they change action 90, not the window.
+6. **Check.** The reference's joystick cause and the four methods' comparison runs assert that
+   their actions differ from the ones they are compared with. This check would have caught the
+   old cause. A removal is not checked: it equals the recorded actions wherever those are NOOP,
+   as in the old all-NOOP runs.
+7. **Report.** Count the games in which the new cause changes the value output and the position
+   output at frame 105, give the counts in the paper, and find out why the cause has no effect in
+   the remaining games.
+8. **Game set.** The 44 scored games stay as they are. The cause-density gate that selected them
+   (at least 4 causes changing the position output by more than 0.5) ran with the old cause set.
+   A working joystick cause can only add a cause above that floor, so all 44 still pass. A game
+   that failed the gate is not added if the new cause lifts it over; the paper reports how many
+   of the gate-rejected games would now pass.
+
+The Python oracle (`oracle_intervene.py`, which still uses `joystick:UP` at the target frame) takes
+the same definition.
+
 ## What stays unchanged (do not drift)
 
 - The **§1 ground-truth oracle** (exact intervention Δy) — the measurement instrument is

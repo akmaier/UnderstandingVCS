@@ -23,6 +23,15 @@ measured before/after, and any conformance (PXC) numbers that moved.
 - **Root cause (methods)**: `occlude!` does nothing for a joystick cause ("absent == NOOP, the baseline
   trace"). The baseline is now random actions, so occlusion / extremal perturbation never remove the
   action, although the paper says they do.
+- **Same coincidence in methods' own runs** (found 2026-12-18): four methods build a comparison state
+  at frame 90 from the recorded actions 1–89 plus RIGHT as action 90, which is also the recorded
+  action, so that state equals the recorded one: the RIGHT donor of `activation_patching.jl` and
+  `attribution_patching.jl` (their LEFT donors do differ), the source run of `das.jl` and the joystick
+  run of `logit_lens.jl`. Supplementary Note 3's "the alternative run with a different joystick action
+  never changes a candidate cell" (interchange interventions) follows from this.
+- **Definition of the repair**: `xai_paper/xai_2_interpretability/experiment_redesign.md`, "Amendment
+  2026-12-18" (RIGHT held for actions 91–105 against the recorded run; removal = NOOP for 91–105;
+  NOOP instead of RIGHT in the four methods' runs; the 44 scored games stay fixed).
 - **Measured** (`tools/xai_study/ground_truth/joystick_cause_probe.jl`, 44 scored games, same checkpoint,
   effect at f105; games with a changed RAM cell / labelled cell / pixel): RIGHT@91 0 / 0 / 0; NOOP@91
   17 / 15 / 14; LEFT@91 19 / 17 / 17; any of the 18 actions @91 22 / 20 / 19; a direction, FIRE or NOOP

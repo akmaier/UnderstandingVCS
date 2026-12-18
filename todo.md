@@ -327,7 +327,7 @@ baseline, but the baseline is now random actions. Details and measurements: `bug
 (2026-12-17); probe: `tools/xai_study/ground_truth/joystick_cause_probe.jl`, results in
 `ground_truth/out/joystick_cause_probe.json`. Andreas chose to repair the cause, not to drop it.
 
-- [ ] **7.1 Fix the definition first, in writing** (here or in `experiment_redesign.md`), before
+- [x] **7.1 Fix the definition first, in writing** (ThisMacBookPro, this commit: `experiment_redesign.md`, "Amendment 2026-12-18"; RIGHT held for actions 91–105 against the recorded run) (here or in `experiment_redesign.md`), before
   looking at any new score:
   - Cause: one direction held for all 15 frames of the window (actions 91 to 105), compared with
     no input (NOOP) for the same 15 frames.
