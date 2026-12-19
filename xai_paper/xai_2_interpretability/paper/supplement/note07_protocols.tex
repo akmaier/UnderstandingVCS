@@ -3,6 +3,9 @@
 % Step G2 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code
 % against the runner code (commit 56e3a03, unchanged since) and the records; on insertion \~ -> ~ and
 % no other change. Tables in note07_protocol_tables.tex (bodies by Claude Code, legends by ChatGPT).
+% todo.md 7.5 (2026-12-19): joystick-cause wording, items S11, S12, by ChatGPT from a
+% correction prompt, checked by Claude Code against the re-run records (commit 0ee891cb) and
+% inserted as received (S11 revised in a second round for clarity). Number-only updates from the re-run were applied directly.
 
 \suppnote{Per-method protocols}\label{supp:note-protocols}
 
@@ -14,8 +17,7 @@ minimality. Supplementary Notes 1 to 3 and Extended Data Tables 1 to 3 report th
 
 The shared state follows 90 frames of random joystick actions with seed 0. Interventions occur at
 frame 90, and outputs are read at frame 105, after a 15-frame window. Each labelled memory cell is
-set separately to its value plus 17 and to 0. The other causes are setting the graphics chip's
-background colour register to a light value and taking the joystick action RIGHT at frame 91. There
+set separately to its value plus 17 and to 0. The other causes set the graphics chip's background colour register to a light value or replace recorded actions with RIGHT throughout frames 91 to 105. Held RIGHT changes position (28 of 44 games) or value (10) outputs in 29 games. Each of the 18 possible joystick inputs was tested by holding it throughout the window. In 7 of the other 15, none changes any memory cell up to frame 105 (Gopher, Kangaroo, Kung-Fu Master, Ms. Pac-Man, Name This Game, Pac-Man, Q*bert). Kangaroo and Q*bert do not read the joystick port through frame 150; Pac-Man first reads it after frame 105. The other 8 are Atlantis, Bowling, Double Dunk, H.E.R.O., Krull, Pitfall, Seaquest and Space Invaders. At frame 105, held inputs change at most 1 to 3 unlabelled memory cells, depending on the game, and no labelled cell or pixel. RIGHT held for 60 frames changes pixels by frame 150 in 6 of these 8 games; Bowling and Krull show no change. All 15 retain the joystick as a candidate cause with zero true effect. There
 are 8 to 54 candidate causes per game.
 
 Each method runs with one fixed setting for ranking. Automated circuit discovery is the only method
@@ -36,8 +38,7 @@ between attribution magnitudes and absolute true effects across candidate causes
 the fitted-line test. Minimality uses the standard rule. It divides the number of candidate causes
 whose intervention changes the output by the number the method names, capped at 1. A method names a
 cause if its attribution exceeds one millionth of the largest attribution. Eleven of the 12 methods
-assign the same attribution to both causes of a memory cell. No attribution method assigns weight to
-the background colour or the joystick action in any record.
+assign the same attribution to both causes of a memory cell. The 10 methods restricted to memory cells give the background colour and joystick zero attribution by design. Occlusion and extremal perturbation can weight both. Each gives the joystick non-zero attribution in 27 position outputs and 8 value outputs, but never weights the background colour.
 
 For activation patching, attribution patching and interchange interventions with alignment search,
 the scored items are pairs of a patch and an output. Effects retain their sign, and only increases

@@ -15,6 +15,9 @@
 % Conventions in the cells: "+17" and "+37" are the cell's value plus 17 or 37; "standard rule"
 % is the minimality rule of the Methods; "signed" means effects keep their sign, so only increases
 % count for minimality; "--" means not defined.
+% todo.md 7.5 (2026-12-19): joystick-cause wording, items S13, S14, by ChatGPT from a
+% correction prompt, checked by Claude Code against the re-run records (commit 0ee891cb) and
+% inserted as received. Number-only updates from the re-run were applied directly.
 
 {\scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -77,7 +80,7 @@ Causal cells divided by 128. \\
 \begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}
   >{\raggedright\arraybackslash}X
   >{\raggedright\arraybackslash}X@{}}
-\caption{\textbf{Protocols for the 12 attribution methods.} The columns give the method, the attribution of a candidate cause, and the settings and budget used to compute the attributions. Every method is applied to the value output and the position output. Gradient methods differentiate a single read at frame 90. Attributions are magnitudes. Zeroing means setting a memory cell or the background colour to 0, or removing the joystick action. The accompanying note describes the common rules for faithfulness, sufficiency and minimality.}\label{supp:tab:proto-attr}\\
+\caption{\textbf{Protocols for the 12 attribution methods.} The columns give the method, the attribution of a candidate cause, and the settings and budget used to compute the attributions. Every method is applied to the value output and the position output. Gradient methods differentiate a single read at frame 90. Attributions are magnitudes. Zeroing means setting a memory cell or the background colour to 0, or giving no joystick input throughout frames 91 to 105 instead of the recorded actions. The accompanying note describes the common rules for faithfulness, sufficiency and minimality.}\label{supp:tab:proto-attr}\\
 \toprule
 Method & Attribution of a candidate cause & Settings and budget \\
 \midrule
@@ -137,7 +140,7 @@ Method & Reads and settings & Faithfulness & Sufficiency & Minimality \\
 \bottomrule
 \endfoot
 Activation patching & Shared state. For $n$ candidate cells, $3n+1$ patches: +17, the cell's value
-from runs with LEFT or RIGHT as action 90 (different in 22 of 1,250), and the background colour.
+from runs with LEFT or no input as action 90 (different in 38 of 1,250), and the background colour.
 Outputs: the 2 candidate cells moved most by any cause, and the position output. & Own outputs: 1
 minus the largest difference from the same writes repeated from a fresh start; position output:
 Pearson correlation of the same. 1 in every game (determinism check). & Fitted-line test. &
@@ -166,7 +169,7 @@ predicted from the other 127 cells (least squares, ridge 0.01; 70\% of frames to
 test). Control task: a random label for each value. Decodable: accuracy at least 0.5 and
 selectivity at least 0.1. & Pearson correlation of selectivity with whether a +17 write persists in
 the cell (interchange record). & -- & Standard rule on positive selectivity. \\
-Logit and tuned lens & 48 runs of frames 90 to 105: 1 unchanged, 1 with RIGHT as action 90, 46 runs cycling through candidate cells, raising values by 17, 34, 64, 128 or 200; amount advances after each full cycle. All five amounts in 16 games (at most 11 candidate cells); only 17 and 34 in 4 games. Ridge maps (penalty 0.001) from the 128 cells at each
+Logit and tuned lens & 48 runs of frames 90 to 105: 1 unchanged, 1 with no input as action 90, 46 runs cycling through candidate cells, raising values by 17, 34, 64, 128 or 200; amount advances after each full cycle. All five amounts in 16 games (at most 11 candidate cells); only 17 and 34 in 4 games. Ridge maps (penalty 0.001) from the 128 cells at each
 frame; 34 runs to fit, 14 to test. & Share of map weight on true causes at the first frame where
 held-out $R^2$ reaches 0.9, over the variables that reach it. & -- & Standard rule over all 128
 cells. \\

@@ -29,8 +29,8 @@
 % eq:doy, prop:zero kept for the Supplementary Information.
 % The proof of prop:zero is given in full here (decided 2026-12-14; no Supplementary section).
 % Precisions from the code, 2026-12-14 (Claude Code): the joystick intervention uses RIGHT
-% (oracle_intervene.jl); gradient x input and the on-distribution counterfactual choose their own
-% value cell (gradxinput.jl select_content_cell: differs in 31/44 games; counterfactual.jl
+% (oracle_intervene.jl; held for frames 91-105 since todo.md 7.4); gradient x input and the on-distribution counterfactual choose their own
+% value cell (gradxinput.jl select_content_cell: differs in 31/44 games, 32/44 after the 7.4 re-run; counterfactual.jl
 % pick_cf_content_idx: 15/44), all other attribution methods share saliency.jl's cell; the
 % position output counts every changed pixel and is the same for all methods.
 % ROM provenance stated as checked on 2026-12-14 (53/64 identical to AutoROM 0.6.1; bug_fix_log),
@@ -55,6 +55,9 @@
 % DOI; web URLs go in the text). Approved by Siqi Chen.
 % Jargon check (2026-12-15): the six running examples are named in "Emulator and games" (ChatGPT,
 % as received), so the main text can say "six example games (Methods)".
+% todo.md 7.5 (2026-12-19): joystick-cause wording, items M1, by ChatGPT from a
+% correction prompt, checked by Claude Code against the re-run records (commit 0ee891cb) and
+% inserted as received. Number-only updates from the re-run were applied directly.
 \section{Methods}\label{sec:methods}
 
 % Hand edits approved by Siqi Chen (step F, 2026-12-14): 51 labelled games, not 54 (three label
@@ -93,8 +96,7 @@ We fix the set of candidate causes for each game before running any method under
 memory cell with an external label receives two separate interventions. One adds 17 to its
 current value modulo 256, retaining the remainder after division by 256. The other sets the
 cell to 0. We also set the background colour register, which controls the background colour
-of the screen, to white. A further intervention replaces the joystick action at the
-intervention frame with the action RIGHT. Methods in all three traditions are scored against the same candidate causes. Some methods also apply their own changes, such as plus 37, plus or minus 1, or plus 24.
+of the screen, to white. The joystick cause holds RIGHT throughout frames 91 to 105, replacing recorded actions. For comparison, the unchanged run keeps them. All games share a random action sequence with RIGHT at frames 90 and 91, so replacing either action with RIGHT changes nothing. Held RIGHT changes the position output in 28 of the 44 scored games and the value output in 10, covering 29 games. In the other 15 games, it changes no labelled memory cell or pixel at frame 105 (Supplementary Note 7). Methods in all three traditions are scored against the same candidate causes. Some methods also apply their own changes, such as plus 37, plus or minus 1, or plus 24.
 
 An intervention can assign a value that the game program never writes during normal
 operation. The exact machine still determines the effect of this assignment. The reference
@@ -107,7 +109,7 @@ these methods against the same reference as all other methods.
 
 \subsection{Output types}\label{sec:outputs}
 
-A value output is the value of an externally labelled memory cell at frame 105. We select the candidate cell whose value changes most under any single intervention: for example, cell 54 in Pong, 39 in Q*bert and 30 in Breakout. Ten of the 12 attribution methods use this cell. Gradient times input gives zero attribution to cells holding 0. It uses a labelled cell with a non-zero value whose change persists to frame 105, preferring a score cell. This cell differs in 31 of the 44 games. The on-distribution counterfactual needs a real alternative value. It uses a cell whose value also varies across other frames of the same game. This cell differs in 15 of the 44 games.
+A value output is the value of an externally labelled memory cell at frame 105. We select the candidate cell whose value changes most under any single intervention: for example, cell 54 in Pong, 39 in Q*bert and 30 in Breakout. Ten of the 12 attribution methods use this cell. Gradient times input gives zero attribution to cells holding 0. It uses a labelled cell with a non-zero value whose change persists to frame 105, preferring a score cell. This cell differs in 32 of the 44 games. The on-distribution counterfactual needs a real alternative value. It uses a cell whose value also varies across other frames of the same game. This cell differs in 15 of the 44 games.
 
 A position output counts screen pixels at frame 105 that differ from the frame without intervention. It reflects movement, addition or removal of objects, or other screen changes. All methods scored on positions use this count. Gradient methods cannot differentiate this count and instead differentiate a smooth read-out of one pixel of a moving object (see subsection ``Smooth position read-out and whole-program gradient'').
 
@@ -161,7 +163,7 @@ Faithfulness asks whether a method names true causes. Scores range from 0 to 1 a
 
 Activation patching compares its effects with those of the same writes repeated from a fresh start to check determinism; its first record covers two candidate cells and the position output (Supplementary Note 3).
 
-For connectomics, Granger causality, automated circuit discovery and path patching, F1 compares wiring diagrams with true data-flow links. A true link from cell A to cell B means setting A to 0 or adding 17 or 37 at frame 90 changes B at frame 105. Path patching is scored against direct links only (Supplementary Note 3). F1 is the harmonic mean of the fractions of recovered links that are true and true links that are recovered. We average per-game F1 scores. In 13 games, path patching finds no direct links and no true direct links exist, giving F1 of 1 by convention. Excluding these 13 games from the mean for path patching alone gives 0.437 instead of 0.603. All other methods retain all their games. Mean faithfulness for causal and intervention methods then falls from 0.709 to 0.694. The difference between the groups falls from 0.324 to 0.309. For automated circuit discovery, choosing the pruning threshold (cutoff for removing links) that maximises F1 against true links favours the method.
+For connectomics, Granger causality, automated circuit discovery and path patching, F1 compares wiring diagrams with true data-flow links. A true link from cell A to cell B means setting A to 0 or adding 17 or 37 at frame 90 changes B at frame 105. Path patching is scored against direct links only (Supplementary Note 3). F1 is the harmonic mean of the fractions of recovered links that are true and true links that are recovered. We average per-game F1 scores. In 13 games, path patching finds no direct links and no true direct links exist, giving F1 of 1 by convention. Excluding these 13 games from the mean for path patching alone gives 0.437 instead of 0.603. All other methods retain all their games. Mean faithfulness for causal and intervention methods then falls from 0.706 to 0.691. The difference between the groups falls from 0.336 to 0.320. For automated circuit discovery, choosing the pruning threshold (cutoff for removing links) that maximises F1 against true links favours the method.
 
 Single-unit lesions, tuning curves, spike-word correlations, dictionaries and the sparse autoencoder rank cells, cell pairs or features. Spearman correlation (agreement between ranks) compares these rankings with true causal importance. Local field potentials and dimension reduction are ranked by their own scores, without comparison with true causes (Supplementary Note 1; Supplementary Table 4).
 
@@ -264,7 +266,7 @@ vectors~\cite{olah2017feature,kim2018interpretability}.
 
 Method faithfulness averages available records: 38 games for connectomics, Granger causality and
 automated circuit discovery; 36 for spike-word correlations; 42 for local field potentials and
-the sparse autoencoder. Linear probing has scores in 26; all others cover all 44.
+the sparse autoencoder. Linear probing has scores in 29; all others cover all 44.
 
 We subtract the gradient and correlation mean (14 methods) from the causal and intervention mean
 (11), weighting methods equally. Extended Data Table 4 compares equal game weighting (averaging

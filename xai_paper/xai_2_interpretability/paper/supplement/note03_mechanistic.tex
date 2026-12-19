@@ -15,28 +15,29 @@
 % (L32 deleted: the failed self-check for Kung-Fu Master is not recorded): attribution patching's
 % differences, circuit-discovery thresholds and sufficiency, causal-scrubbing outputs, lens runs,
 % dictionaries' scored method.
+% todo.md 7.5 (2026-12-19): joystick-cause wording, items S5-S8, by ChatGPT from a
+% correction prompt, checked by Claude Code against the re-run records (commit 0ee891cb) and
+% inserted as received. Number-only updates from the re-run were applied directly.
 
 \suppnote{Mechanistic methods}\label{supp:note-mechanistic}
 
 The 10 mechanistic methods are detailed in Extended Data Table 3 and Extended Data Fig. 1b.
 
 \textbf{Activation patching.} Patches set each candidate cell to its value plus 17, set the
-background colour or transfer a cell value from another run. The other runs differ only in joystick
-action at frame 90, supplying changed values in 22 of 1,250 cases. The outputs are the two candidate
+background colour or transfer a cell value from another run. The other runs replace the recorded RIGHT at frame 90 with LEFT or no input. Their cell values at frame 90 differ from those of the unchanged run in 38 of 1,250 cases. The outputs are the two candidate
 cells that change most under any cause and the position output. Faithfulness compares patch effects
 with the same writes repeated from a fresh start. It is 1 in all 88 records, a determinism check.
 Sufficiency is 0.996. Minimality is below 1 in 24 of the method's 44 own records because effects
 retain their signs and only increases count.
 
 \textbf{Attribution patching.} The method estimates the output slope from two re-runs of the program, with the patched cell's value raised and lowered by 1. At 0 and 255, the estimate uses a change in only one direction. Multiplying this slope by the patch size estimates
-the effect. Faithfulness is the Pearson correlation with the exact effects: 0.482. Before setting
-negative correlations to 0 in 7 games, the mean is 0.446. Alien has the lowest correlation (minus
+the effect. Faithfulness is the Pearson correlation with the exact effects: 0.480. Before setting
+negative correlations to 0 in 7 games, the mean is 0.443. Alien has the lowest correlation (minus
 0.684).
 
 \textbf{Interchange interventions with alignment search.} Scoring writes the cell's value plus 17
 into the aligned cell and reads it back at the same frame. Faithfulness is therefore 1 in all 44
-games by construction. The alternative run with a different joystick action never changes a
-candidate cell. A control using a wrongly aligned cell scores 0 in all 44 games.
+games by construction. The alternative run replaces the recorded RIGHT at frame 90 with no input. It changes 16 candidate cells at frame 90 in 14 games. When written into the aligned cells, the changed values read back correctly in all 16 cases. This check is separate from the score. A control using a wrongly aligned cell scores 0 in all 44 games.
 
 \textbf{Path patching.} The method sets a sender cell to its value plus 17. After one frame, it
 restores all other candidate cells and checks whether the receiver differs at frame 105. The true
@@ -63,15 +64,12 @@ examples (Pong, Breakout, Space Invaders, Seaquest, Ms. Pac-Man and Q*bert) is 0
 not used by the program, 2 are decodable. They are Pong cell 50 (accuracy 0.822 against 0.389 for
 the control) and Space Invaders cell 90. Across 44 games, 17 cells are decodable but not used. Here,
 ``used'' means that a cell's own written value persists to frame 105, as recorded by interchange
-interventions. In some games, the probe used an earlier version of this record. For Air Raid, the
-earlier version lists no unused cell, whereas the reported version lists three. Faithfulness is
-undefined in 18 games: 2 lack the record and 16 lack unused probeable cells. It is 0.211 across the
-remaining 26 games.
+interventions. The probe uses the reported record in every game. Faithfulness is undefined in 15 games, all lacking an unused cell that can be probed. It is 0.246 across the remaining 29 games.
 
 \textbf{Logit and tuned lens.} Ridge maps predict each variable's final value from the 128 memory
-cells. The maps are ridge regressions with a fixed penalty. They are fitted at each of the 16 frames from 90 to 105, using 34 of 48 runs. Of the 48 runs, 1 is unchanged and 1 changes the joystick action at frame 90. The remaining 46 runs each raise one cell's value, cycling through the candidate cells. The amount advances through 17, 34, 64, 128 and 200 only after a full cycle of the cells. All five amounts occur only in the 16 games with at most 11 candidate cells. In 4 games, only 17 and 34 occur. In 14 games with few candidate cells, some runs repeat, so a test run can duplicate a training run. With 34 runs and 129 inputs, the fit is underdetermined. Faithfulness measures
+cells. The maps are ridge regressions with a fixed penalty. They are fitted at each of the 16 frames from 90 to 105, using 34 of 48 runs. Of the 48 runs, 1 is unchanged and 1 replaces the recorded RIGHT at frame 90 with no joystick input. The remaining 46 runs each raise one cell's value, cycling through the candidate cells. The amount advances through 17, 34, 64, 128 and 200 only after a full cycle of the cells. All five amounts occur only in the 16 games with at most 11 candidate cells. In 4 games, only 17 and 34 occur. In 14 games with few candidate cells, some runs repeat, so a test run can duplicate a training run. With 34 runs and 129 inputs, the fit is underdetermined. Faithfulness measures
 the share of read-out weight on true causes at the first frame where the map explains at least 0.9
-of the variance. Only 369 of 625 variables reach this threshold. Faithfulness is 0.793, the mean over the 44 games of each game's mean faithfulness over variables reaching the threshold.
+of the variance. Only 369 of 625 variables reach this threshold. Faithfulness is 0.787, the mean over the 44 games of each game's mean faithfulness over variables reaching the threshold.
 
 \textbf{Sparse autoencoder.} A rectified linear unit autoencoder uses 128 standardized memory cells
 from a 150-frame recording (200 for Q*bert, 400 for Ms. Pac-Man). Held-out reconstruction selects

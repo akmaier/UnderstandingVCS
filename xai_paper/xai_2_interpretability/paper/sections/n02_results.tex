@@ -54,6 +54,10 @@
 % test's own +17 writes explain low sufficiency (acdc.jl scrubbing_preserved); the 14 unused
 % cells are in the six example games; Fig. 4 shows six non-applicable methods in five rows
 % (fig6_failure_taxonomy.py NA_LEAF), not three; Fig. 2 star and arrow explained.
+% todo.md 7.5 (2026-12-19): joystick-cause wording, items R1, by ChatGPT from a
+% correction prompt, checked by Claude Code against the re-run records (commit 0ee891cb) and
+% inserted as received (R1 revised in a second round: one name for the unperturbed run). Number-only updates from the re-run were applied directly.
+% The whole-program value-faithfulness sentence was deleted by hand (Siqi Chen's decision).
 \section{Results}\label{sec:results}
 % R1, rewritten 2026-12-11: text and Fig. 1 legend by ChatGPT from a fact sheet (two rounds
 % for the text, one for the legend), checked by Claude Code; one hand edit by Siqi Chen on
@@ -75,7 +79,7 @@ recorded. Surrogate gradients are substitute derivatives for gradient computatio
 the copy matched the reference emulator in memory and on screen on every frame from start-up
 to frame 105. Each scored state was run twice from start-up, with identical results.
 
-The exact intervention reference maps output effects of candidate causes: machine variables with specified changes (Fig.~\ref{fig:platform}, centre). Changes add 17 or set values to 0 per labelled memory cell, set the background to white or replace joystick input with RIGHT. We can set values the running program never writes. No game model or smoothness assumption is needed. At frame 105, value outputs are labelled memory values; position outputs count pixels differing from the unperturbed run. Events and scores are excluded. Counting whole clock ticks gives whole-number object positions.
+The exact intervention reference maps output effects of candidate causes: machine variables with specified changes (Fig.~\ref{fig:platform}, centre). Changes add 17 or set values to 0 per labelled memory cell, set the background to white or replace recorded actions with RIGHT throughout 15 frames (91--105). We can set values the running program never writes. No game model or smoothness assumption is needed. At frame 105, value outputs are labelled memory values; position outputs count pixels differing from the unperturbed run. Events and scores are excluded. Counting whole clock ticks gives whole-number object positions.
 The gradient of the exact program is exactly zero for positions and events (Methods).
 Each gradient method is a
 method under test, never part of the reference.
@@ -123,27 +127,27 @@ random joystick inputs and followed by a 15-frame analysis window.
 Across the 44 games, causal and intervention methods have higher average faithfulness than
 gradient and correlation methods (Fig.~\ref{fig:faithfulness}). Of the 30 methods, 11 belong
 to the former group, 14 to the latter, and five to neither. The grouping follows method types rather than whether a method re-runs the program. KernelSHAP, LIME and RISE re-run it but belong to the gradient and correlation group as attribution-type methods (Methods). The average scores are
-0.709 and 0.384, respectively. The difference is 0.324. The 95\% confidence interval of the
-difference (0.297 to 0.351), from resampling games, does not include zero. Activation patching writes memory values at the intervention frame and runs the program on. Interchange interventions with alignment search receive externally labelled variable names and memory cells, then write and read back values at that frame. Both methods score 1.000 by construction. Granger causality ranks low (0.157). Per-method results are given in Extended Data Tables 1 to 3 and Supplementary Notes 1 to 3. Weighting games equally rather than methods gives a similar difference of
-0.329 (Extended Data Table 4). Excluding methods whose operation matches that of the exact
-intervention reference lowers the causal and intervention group's average to 0.507. The
-difference falls to 0.122, but its confidence interval (0.081 to 0.159) still does not
+0.706 and 0.371, respectively. The difference is 0.336. The 95\% confidence interval of the
+difference (0.309 to 0.362), from resampling games, does not include zero. Activation patching writes memory values at the intervention frame and runs the program on. Interchange interventions with alignment search receive externally labelled variable names and memory cells, then write and read back values at that frame. Both methods score 1.000 by construction. Granger causality ranks low (0.157). Per-method results are given in Extended Data Tables 1 to 3 and Supplementary Notes 1 to 3. Weighting games equally rather than methods gives a similar difference of
+0.341 (Extended Data Table 4). Excluding methods whose operation matches that of the exact
+intervention reference lowers the causal and intervention group's average to 0.503. The
+difference falls to 0.132, but its confidence interval (0.092 to 0.172) still does not
 include zero.
 
-The difference between the groups depends on the type of output (Extended Data Fig. 1). On value outputs, only the 12 attribution methods are scored. The 3 causal and intervention methods (occlusion, extremal perturbation and the on-distribution counterfactual) average 0.637. The 9 gradient and correlation methods average 0.642.
-The difference of minus 0.005 has a 95\% confidence interval of minus 0.056 to 0.050, which
-includes zero. Here, gradient-based saliency can agree closely with the true effects, scoring 0.999 on Q*bert. On the on-screen positions of moving objects, the same methods and activation patching are scored. The 4 causal and intervention methods average 0.560, and the 9 gradient and correlation methods average 0.222. The difference is 0.338,
-with a 95\% confidence interval of 0.293 to 0.382. The gradient methods were scored on
+The difference between the groups depends on the type of output (Extended Data Fig. 1). On value outputs, only the 12 attribution methods are scored. The 3 causal and intervention methods (occlusion, extremal perturbation and the on-distribution counterfactual) average 0.631. The 9 gradient and correlation methods average 0.613.
+The difference of 0.019 has a 95\% confidence interval of minus 0.037 to 0.079, which
+includes zero. Here, gradient-based saliency can agree closely with the true effects, scoring 0.999 on Q*bert. On the on-screen positions of moving objects, the same methods and activation patching are scored. The 4 causal and intervention methods average 0.554, and the 9 gradient and correlation methods average 0.210. The difference is 0.344,
+with a 95\% confidence interval of 0.299 to 0.388. The gradient methods were scored on
 positions with a smooth position read-out switched on. Without it, the gradient is exactly
 zero for positions (Methods). Re-running the program instead of differentiating it can
-improve faithfulness on positions. Occlusion sets a memory cell or the background colour to 0 and re-runs the program. Setting cells to 0 is a reference intervention. For these causes (38 to 48\% of candidates), occlusion repeats the intervention, recovering the exact effect. Its score of 0.619 on positions and its overall score of 0.685 therefore hold partly by construction. The overall score is the highest among the attribution methods. Extremal perturbation re-runs the program, adding causes to a mask to maximise output change. The mask holds up to a quarter of the causes, rounded up. The on-distribution counterfactual replaces cell values with earlier ones from the same game. Extremal perturbation and the on-distribution counterfactual score 0.342 and 0.280 on positions, respectively. On positions, activation patching is more faithful (1.000 versus 0.092), but saliency is rated more convincing (plausibility 0.9 against 0.5; see below).
+improve faithfulness on positions. Occlusion sets a memory cell or the background colour to 0 and re-runs the program. Setting cells to 0 is a reference intervention. For these causes (38 to 48\% of candidates), occlusion repeats the intervention, recovering the exact effect. Its score of 0.614 on positions and its overall score of 0.683 therefore hold partly by construction. The overall score is the highest among the attribution methods. Extremal perturbation re-runs the program, adding causes to a mask to maximise output change. The mask holds up to a quarter of the causes, rounded up. The on-distribution counterfactual replaces cell values with earlier ones from the same game. Extremal perturbation and the on-distribution counterfactual score 0.335 and 0.265 on positions, respectively. On positions, activation patching is more faithful (1.000 versus 0.088), but saliency is rated more convincing (plausibility 0.9 against 0.5; see below).
 
 For eight neuroscience analyses applied by Jonas and Kording to a microprocessor \cite{jonas2017could}, faithfulness ranges from 0.157 to 1.000 and averages 0.46 (Extended Data Fig. 2). Single-unit lesions disable individual memory cells to test effects, a causal intervention scoring 0.964. Connectomics maps data flow between cells. Across 38 scored games, it reports 60 links, finding only 46 of the 409 true links. Its faithfulness of 0.21 is the mean of the per-game F1 scores (Methods). These scores quantify the difficulties identified
 by Jonas and Kording. Across six example games (Methods), activation patching matches the reference exactly (largest deviation 0.0). Its faithfulness is 1.000 on all 44 games. It repeats the reference's own operation.
 
 Methods whose explanations look convincing are not necessarily faithful
 (Fig.~\ref{fig:faithfulness}). Plausibility is a fixed rubric for how convincing a method type's explanations are taken to be, not a measure from human participants (Methods). We fixed one value per method type, with a stated rationale, before the 44-game scores were computed. Across the 30 methods, faithfulness and plausibility are negatively correlated in
-rank (Spearman correlation minus 0.50). This relationship remains negative under 12 alternative plausibility assignments, with correlations ranging from minus 0.82 to minus 0.10 (Extended Data Table 5). Twelve of the 30 methods are convincing but not faithful, with plausibility of at least 0.7 and faithfulness below 0.4. Linear probing reads information with a linear model (plausibility 0.85, faithfulness 0.211). Expected gradients average attributions over reference inputs (0.9 and 0.186); tuning curves relate cell values to a variable (0.8 and 0.207).
+rank (Spearman correlation minus 0.51). This relationship remains negative under 12 alternative plausibility assignments, with correlations ranging from minus 0.80 to minus 0.10 (Extended Data Table 5). Twelve of the 30 methods are convincing but not faithful, with plausibility of at least 0.7 and faithfulness below 0.4. Linear probing reads information with a linear model (plausibility 0.85, faithfulness 0.246). Expected gradients average attributions over reference inputs (0.9 and 0.170); tuning curves relate cell values to a variable (0.8 and 0.207).
 
 \begin{figure}[t]
 \centering
@@ -168,7 +172,9 @@ Extended Data Tables 1 to 3.}\label{fig:faithfulness}
 % tools/xai_study/phaseB_attribution/sampler_on/out/sampler_*.json (30 records: read-out off
 % 0.000 everywhere; Pong 0.7906, Q*bert 0.5289; best six-game mean 0.2199; Pong cause = cell 54)
 % and its runner (150 no-op frames, frame 120, 30-frame window); whole-program gradient =
-% ../../NUMBERS_OF_RECORD.md (35/44 same map, 8 vanish, value outputs 0.631 -> 0.598).
+% ../../NUMBERS_OF_RECORD.md (35/44 same map, 8 vanish). The sentence comparing value-output
+% faithfulness (0.631 -> 0.598) was deleted in todo 7.5: the whole-program records still score
+% the old joystick cause, so they are not comparable with the single-read scores.
 % Fig. 3 (file fig7_...) was relabelled the same day.
 % Step I (2026-12-15, ChatGPT, as received): the mechanism sentence now matches the earlier paper (a
 % value read from a computed address carries a gradient; the choice of branch or address does not;
@@ -193,7 +199,7 @@ On Pong, the restored gradient falls entirely on memory cell 54. An external ann
 identifies this cell as holding the ball's vertical position, and the exact intervention
 reference confirms that it is a true cause. But attribution weights do not explain what the cell holds, what reading it achieves or how a routine computes a bounce. The method does not produce the annotation. By construction, attributions weight causes, not concepts; none names a game concept in the 30 cases (5 methods in 6 games) per condition (read-out off or on). 
 
-In all 44 games (Methods), we traced gradients from output at the end of the 15-frame window to memory at its start, through every intervening instruction. The program's outputs remained exact. Saliency's whole-program and intervention-frame read gradients gave matching candidate-cause attributions, up to rounding, in 35 of the 44 games per output (value and position). Gradients to other cells left these unchanged. Both matched in 30 games. Gradients vanished in 8 games for each output type, including 3 games for both (Air Raid, Assault and Chopper Command). Mean value-output faithfulness fell from 0.631 to 0.598. Surrogate gradients follow copied or added values, including reads from computed addresses. They do not follow address calculations, branches (next-instruction choices) or bit operations. Graphics and memory/timer chip reads count as constants, stopping gradients. This independent check on different outputs agrees with our earlier findings \cite{maier2025vcs}. These repairs
+In all 44 games (Methods), we traced gradients from output at the end of the 15-frame window to memory at its start, through every intervening instruction. The program's outputs remained exact. Saliency's whole-program and intervention-frame read gradients gave matching candidate-cause attributions, up to rounding, in 35 of the 44 games per output (value and position). Gradients to other cells left these unchanged. Both matched in 30 games. Gradients vanished in 8 games for each output type, including 3 games for both (Air Raid, Assault and Chopper Command). Surrogate gradients follow copied or added values, including reads from computed addresses. They do not follow address calculations, branches (next-instruction choices) or bit operations. Graphics and memory/timer chip reads count as constants, stopping gradients. This independent check on different outputs agrees with our earlier findings \cite{maier2025vcs}. These repairs
 restore gradients in some games, but they do not make gradient methods faithful in general
 or reveal what the causes mean.
 

@@ -14,7 +14,7 @@ measured before/after, and any conformance (PXC) numbers that moved.
 
 ---
 
-### ⚠️ Paper 2 joystick cause is an identity: the recorded action at frame 91 is already RIGHT — 2026-12-17 (OPEN)
+### ✅ Paper 2 joystick cause is an identity: the recorded action at frame 91 is already RIGHT — 2026-12-17; FIXED 2026-12-19 (todo.md 7.1–7.5)
 - **Symptom**: the cause `joystick:RIGHT` has a true effect of exactly 0 in every f90+15 record of
   all 12 attribution methods, and no method gives it any weight.
 - **Root cause (reference)**: `oracle_intervene.jl run_intervention` replaces `actions[91]` by 3 (RIGHT).
@@ -133,7 +133,27 @@ measured before/after, and any conformance (PXC) numbers that moved.
   `compare/out/e2e_vs_single.{json,md}` still score against `joystick:RIGHT`. Their map categories do
   not depend on the cause; the mean-F comparison does (single read, value outputs: 0.631 in those
   files, 0.599 after this re-run). The pilot records (not aggregated) also keep the old cause name.
-- **Still open**: 7.5 (text).
+- **Paper text** (`todo.md` 7.5, 2026-12-19): the re-run's numbers were updated directly (main
+  text, Methods, Extended Data legends, Supplementary Notes 2–4, 6, 8, 9); the wording is by ChatGPT
+  from a correction prompt (two rounds), checked against the records. The cause now reads "RIGHT held
+  throughout frames 91–105, replacing the recorded actions" (Results, Methods, Supplementary Notes 2,
+  5, 7, 10, protocol tables); the Methods give the counts 28 / 10 / 29 and Supplementary Note 7 the
+  reasons for the other 15 games. Changed statements:
+  - "No attribution method weights the joystick": now 10 methods give the background and joystick
+    causes 0 by design (6 gradient methods, KernelSHAP, LIME, RISE, counterfactual: they act only on
+    memory cells); occlusion and extremal perturbation give the joystick non-zero attribution in 27
+    position + 8 value records each, because their removal (no input for 91–105) is not the
+    reference's change; neither weights the background in any record.
+  - Activation patching: donor values differ in 38 of 1,250 cases (was 22).
+  - Interchange interventions: the source run (no input at frame 90) changes 16 candidate cells in
+    14 games, all read back correctly (was "never changes a candidate cell").
+  - Linear probing: undefined in 15 games (was 18), all lacking an unused probeable cell; the two
+    "earlier version of the record" sentences (Supplementary Note 3, Extended Data Table 3 legend)
+    are deleted.
+  - Counterfactual: Enduro's value output no longer has zero attribution (new value cell 46).
+  - The whole-program sentence "Mean value-output faithfulness fell from 0.631 to 0.598" and its
+    Supplementary Note 4 / 9 cells are deleted (the e2e records still score the old cause).
+  Main text 3,423 words (texcount, intro + Results + Discussion); Methods 3,401.
 
 ### 📊 P2 regression follow-ups: frame-105 streams 44/44 unchanged; e2e pong does not fit in 24 h — 2026-12-15
 - **Streams**: `p2_stream_dump.jl` at 9103eb8e (the commit of the 44/44 xitari table) and at

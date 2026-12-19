@@ -357,7 +357,7 @@ baseline, but the baseline is now random actions. Details and measurements: `bug
   the leaderboard, confidence intervals, figures, Extended Data tables and
   `NUMBERS_OF_RECORD.md`. Compare old and new with `tools/xai_study/repro/p2_regress_compare.py`.
   Report every changed headline number, whichever way it moves.
-- [ ] **7.5 Text.** Methods (cause definition), Results ("replace joystick input with RIGHT"),
+- [x] **7.5 Text.** (this commit: wording by ChatGPT from correction prompts, two rounds; the 7.4 numbers updated; the whole-program value-faithfulness sentence deleted; main text 3,423 words; details in `bug_fix_log.md`) Methods (cause definition), Results ("replace joystick input with RIGHT"),
   Supplementary Notes 2, 3, 5, 7 and 10 and the protocol tables. Re-check "No attribution method
   assigns weight to ... the joystick action": for methods that only take memory cells as input this
   holds by design, not as a finding, and the text should say so.

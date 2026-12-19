@@ -16,6 +16,9 @@
 % (38 to 48% instead of half; ~\cite): absolute gradients in SmoothGrad, integrated-gradients
 % references, occlusion by construction, KernelSHAP's double kernel, counterfactual frame choice,
 % sanity check on value outputs (position: zero against zero).
+% todo.md 7.5 (2026-12-19): joystick-cause wording, items S1-S4, by ChatGPT from a
+% correction prompt, checked by Claude Code against the re-run records (commit 0ee891cb) and
+% inserted as received. Number-only updates from the re-run were applied directly.
 
 % Step I (2026-12-15, ChatGPT from a correction prompt, as received): read-out counts aligned with the
 % Methods (saliency_<game>_position.json over the 44 scored games: attribution on candidate causes in 32;
@@ -24,13 +27,12 @@
 \suppnote{Attribution methods}\label{supp:note-attribution}
 
 Each labelled memory cell contributes candidate causes that set it to its value plus 17 or to 0.
-Other causes set the graphics chip's background colour register to a light value or apply the
-joystick action RIGHT at frame 91. Each game has 8 to 54 candidate causes. Faithfulness ranges from
+Other causes set the graphics chip's background colour register to a light value or hold RIGHT from frame 91 to frame 105, replacing recorded actions. Each game has 8 to 54 candidate causes. Faithfulness ranges from
 0 (no agreement with the true causal map) to 1 (exact agreement); negative correlations count as 0.
 
 For the 12 attribution methods, the value output is a labelled memory cell at frame 105. Ten methods
 use the cell whose value changes most under any single intervention. Gradient times input selects a
-cell with a non-zero value whose change persists, preferring a score cell. This choice differs in 31
+cell with a non-zero value whose change persists, preferring a score cell. This choice differs in 32
 of 44 games. The on-distribution counterfactual selects a cell varying across earlier frames, a
 different choice in 15 of 44 games. The position output counts changed pixels at frame 105 (Extended
 Data Table 2 and Extended Data Fig. 1a).
@@ -40,13 +42,13 @@ integrated gradients and expected gradients differentiate a single read at frame
 outputs, this read returns the cell's own value, so only its two candidate causes can receive
 non-zero attribution. Faithfulness thus measures whether that cell carries the largest true effects.
 Saliency, SmoothGrad, guided backpropagation, integrated gradients and expected gradients give
-identical faithfulness whenever their attribution is non-zero. Value-output faithfulness is 0.631
-for saliency and 0.850 for gradient times input. The different output-cell choice accounts for the
+identical faithfulness whenever their attribution is non-zero. Value-output faithfulness is 0.599
+for saliency and 0.841 for gradient times input. The different output-cell choice accounts for the
 entire difference.
 
 For position outputs, these methods differentiate one pixel through the smooth position read-out.
 The read-out gradient reaches a candidate cause in 32 of the 44 games and is negative in those games. In 11 games the gradient is zero: in 3, no labelled cell moves a compact object; in 2, the read-out cell is not a candidate cause; in the remaining 6, the slope is zero at the read pixel. In one game (Enduro), the gradient is non-zero but reaches a memory cell that is not a candidate cause. Position-output faithfulness is
-0.092 for saliency and gradient times input, and 0.029 for expected gradients. Guided
+0.088 for saliency and gradient times input, and 0.027 for expected gradients. Guided
 backpropagation retains only positive gradients, giving zero position attribution in all 44 games.
 Its score of 0.000 reflects the read-out's sign rather than the games.
 
@@ -55,7 +57,7 @@ additional games, but all 6 correlations are negative and count as 0.
 
 \textbf{Integrated gradients.} Integration starts from all-zero memory and uses 64
 steps~\cite{sundararajan2017axiomatic}. Value attribution vanishes in the 5 games where the output
-cell holds 0. One alternative reference sets every cell to the mean of the state's 128 values. The other uses random byte values rather than a state reached by the program. The mean-value reference changes faithfulness by at most 0.02 in any game and output. The random-byte reference lowers position faithfulness by 0.746 in Gopher, 0.481 in Pac-Man and 0.188 in Ice Hockey. In every other game and output, it changes faithfulness by less than 0.05. Using memory at frame 45 gives zero attribution whenever the output cell holds the
+cell holds 0. One alternative reference sets every cell to the mean of the state's 128 values. The other uses random byte values rather than a state reached by the program. The mean-value reference changes faithfulness by at most 0.02 in any game and output. The random-byte reference lowers position faithfulness by 0.746 in Gopher, 0.481 in Pac-Man and 0.175 in Ice Hockey. In every other game and output, it changes faithfulness by less than 0.05. Using memory at frame 45 gives zero attribution whenever the output cell holds the
 same value (25 of 44 value outputs). Faithfulness changes by more than 0.5 in 15 value and 3
 position outputs. The largest change is 0.9999 (shown as ``up to 1.00'' in Fig. 5).
 
@@ -63,26 +65,25 @@ position outputs. The largest change is 0.9999 (shown as ``up to 1.00'' in Fig. 
 frames 1 to 90 of the same stream, repeated with 5 seeds~\cite{erion2021improving}. Value
 attribution is zero in 20 of 44 games. In 18, the output cell is constant across all 90 reference
 states. In Q*bert and Road Runner, one reference state differs but is never sampled. Faithfulness is
-0.186, the lowest among attribution methods. Faithfulness uses the first seed, whereas sufficiency
-and minimality use the mean attribution across all 5 seeds. Across all value and position outputs, the mean standard deviation across the 5 seeds is 0.0033 before negative correlations are set to 0. For faithfulness itself, it is 0.0020. The seeds agree exactly on every value output. However, for Video Pinball's position output, the first seed scores 0 and the
-other four seeds score 0.160.
+0.170, the lowest among attribution methods. Faithfulness uses the first seed, whereas sufficiency
+and minimality use the mean attribution across all 5 seeds. Across all value and position outputs, the mean standard deviation across the 5 seeds is 0.0028 before negative correlations are set to 0. For faithfulness itself, it is 0.0014. The seeds agree exactly on every value output. However, for Video Pinball's position output, the first seed scores 0 and the
+other four seeds score 0.091.
 
-\textbf{Occlusion.} For each candidate cause, the method sets the corresponding memory cell or the background colour to 0, or removes the joystick action. It then re-runs the program. Setting a cell to 0 is also a reference intervention. For every cause that sets a cell to 0 (38 to 48\% of the candidate causes), the attribution equals the true effect. The high score therefore holds partly by construction. Faithfulness is
-0.685 (value 0.752, position 0.619), the highest among attribution methods.
+\textbf{Occlusion.} For each candidate cause, the method sets the corresponding memory cell or the background colour to 0, or removes joystick input. Removal replaces the recorded actions with no joystick input from frame 91 to frame 105. The method then re-runs the program. The reference holds RIGHT instead, so the joystick attribution does not measure its true effect. Occlusion gives the joystick non-zero attribution in 27 position outputs and 8 value outputs. Setting a cell to 0 is also a reference intervention. For every cause that sets a cell to 0 (38 to 48\% of the candidate causes), the attribution equals the true effect. The high score therefore holds partly by construction. Faithfulness is
+0.683 (value 0.751, position 0.614), the highest among attribution methods.
 
-\textbf{Extremal perturbation.} The method adds a greedily selected mask covering up to a quarter of the causes, rounded up (for example, 5 of 18). Faithfulness is 0.458.
+\textbf{Extremal perturbation.} The method adds a greedily selected mask covering up to a quarter of the causes, rounded up (for example, 5 of 18). Faithfulness is 0.452.
 
 \textbf{RISE, LIME and KernelSHAP.} RISE averages 500 random masks over memory cells (faithfulness
-0.544). LIME fits a weighted linear model to 300 perturbations (0.640). KernelSHAP fits Shapley values from 512 coalitions (0.650). It draws coalition sizes from the Shapley kernel and also weights each sampled coalition by that kernel. Standard KernelSHAP uses the kernel only once. Across the six running examples, LIME's mean standard deviation
-of faithfulness over 5 refits with different seeds is 0.0051. For RISE and KernelSHAP, standard deviations are averaged over the six running examples. For RISE, the standard deviation is 0.061 before setting negative correlations to 0 and 0.051 for faithfulness. For KernelSHAP, it is 0.019 either way. They
+0.512). LIME fits a weighted linear model to 300 perturbations (0.608). KernelSHAP fits Shapley values from 512 coalitions (0.616). It draws coalition sizes from the Shapley kernel and also weights each sampled coalition by that kernel. Standard KernelSHAP uses the kernel only once. Across the six running examples, LIME's mean standard deviation
+of faithfulness over 5 refits with different seeds is 0.0052. For RISE and KernelSHAP, standard deviations are averaged over the six running examples. For RISE, the standard deviation is 0.061 before setting negative correlations to 0 and 0.051 for faithfulness. For KernelSHAP, it is 0.019 either way. They
 compare four sample budgets of one run (one eighth, a quarter, a half and all of the samples), not
-different seeds. Neither these methods nor occlusion or extremal perturbation assigns weight to the
-background colour or joystick action in the records.
+different seeds. RISE, LIME and KernelSHAP perturb only memory cells. The six gradient methods and the on-distribution counterfactual also act only on memory cells. These 10 methods give the background colour and joystick zero attribution by design. Occlusion and extremal perturbation can weight both causes. Each gives the joystick non-zero attribution in 27 position outputs and 8 value outputs. Neither weights the background colour in any record.
 
 \textbf{On-distribution counterfactual.} The method replaces a cell with its value from one of 8
-earlier frames of the same stream (15, 22, 30, 45, 60, 67, 75, 80). For each output separately, the method selects the frame whose values change that output most when substituted for all candidate cells at once. Faithfulness is 0.433. None of these frames changes either output in
-Space Invaders, Ms. Pac-Man, Q*bert, Gopher, Kangaroo, Kung-Fu Master or Pac-Man. The same holds for
-Enduro's value output. These cases have zero attribution and faithfulness 0.
+earlier frames of the same stream (15, 22, 30, 45, 60, 67, 75, 80). For each output separately, the method selects the frame whose values change that output most when substituted for all candidate cells at once. Faithfulness is 0.420. None of these frames changes either output in
+Space Invaders, Ms. Pac-Man, Q*bert, Gopher, Kangaroo, Kung-Fu Master or Pac-Man.
+These cases have zero attribution and faithfulness 0.
 
 \textbf{Sanity check.} Following Adebayo et al.~\cite{adebayo2018sanity}, we scramble the program and compare guided backpropagation maps, which on value outputs equal the saliency maps. Each game uses three scrambled programs. On average across the three programs, 70 to 128 of the 128 memory cells change. Yet on the value output, the map remains identical in all 44 games (cosine similarity 1.000). On the position output, both maps are zero, so their similarity is 1 only by convention. The gradient of a single read does not depend on the program, so
 the map cannot change.

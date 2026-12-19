@@ -6,6 +6,9 @@
 % Step G4 (2026-12-14): text by ChatGPT from a fact sheet (one round), checked by Claude Code, inserted
 % as received (\~ -> ~ only). Glossary rows by ChatGPT, typeset by Claude Code.
 % Facts: record fields (e.g. phaseC_mechanistic/out/das_pong.json), compare/leaderboard.py.
+% todo.md 7.5 (2026-12-19): joystick-cause wording, items S15, by ChatGPT from a
+% correction prompt, checked by Claude Code against the re-run records (commit 0ee891cb) and
+% inserted as received. Number-only updates from the re-run were applied directly.
 
 \suppnote{Records and glossary}
 \label{supp:note-records}
@@ -49,7 +52,7 @@ Term & Meaning \\
 \endhead
 \bottomrule
 \endfoot
-candidate cause & At frame 90, setting a labelled memory cell to its value plus 17 or 0, or the background colour register to a light value; joystick action RIGHT at frame 91. \\
+candidate cause & At frame 90, adding 17 to a labelled memory cell or setting it to 0, or setting the background colour register to a light value; holding RIGHT throughout frames 91 to 105 instead of recorded actions. \\
 exact intervention reference & Re-running the exact program from the shared state with one candidate cause applied and everything else unchanged. \\
 true effect & The change of an output at frame 105 under one candidate cause. \\
 true causal map & The true effects of all candidate causes on an output. \\
