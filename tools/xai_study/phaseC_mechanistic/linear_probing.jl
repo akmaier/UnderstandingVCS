@@ -76,6 +76,7 @@ module LinearProbing
 using LinearAlgebra
 using Random
 using Statistics
+import JSON
 
 using JuTari
 using JuTari.Env: StellaEnvironment, env_reset!, env_step!, get_ram
@@ -215,13 +216,16 @@ function oracle_transient_cells(game::AbstractString)
     for base in (normpath(joinpath(@__DIR__, "..", "..", "..")), _PRIMARY_REPO)
         p = joinpath(base, "tools", "xai_study", "phaseC_mechanistic", "out", "das_$(game).json")
         isfile(p) || continue
-        txt = read(p, String)
-        # the das var names embed the cell index as "...@<idx>"; the transient list
-        # holds those names. Pull the bracketed array then parse the @<idx> tails.
-        m = match(r"\"transient_downstream_cells\"\s*:\s*\[(.*?)\]", txt)
-        m === nothing && return out
-        for vm in eachmatch(r"@(\d+)", m.captures[1])
-            push!(out, parse(Int, vm.captures[1]))
+        # the das var names end in the cell index, "...@<idx>"; names may hold brackets
+        # ("score[3]@59"), so the list is read with a JSON parser (a regex up to the first
+        # "]" missed cells in hero and frostbite)
+        names = get(get(JSON.parsefile(p), "extra", Dict{String,Any}()),
+                    "transient_downstream_cells", nothing)
+        names === nothing && return out
+        for name in names
+            m = match(r"@(\d+)$", String(name))
+            m === nothing && error("$p: transient cell name without a trailing @<idx>: $name")
+            push!(out, parse(Int, m.captures[1]))
         end
         return out
     end
