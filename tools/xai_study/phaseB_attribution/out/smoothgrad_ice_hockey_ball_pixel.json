@@ -1,7 +1,7 @@
 {
   "arrays": "smoothgrad_ice_hockey_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-SmoothGrad causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run. NaN = a genuinely flat experiment.",
     "cause_names": [
@@ -26,27 +26,27 @@
       "ram[91]:set",
       "ram[91]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "harness_positive_control": {
-      "deletion_auc": 0.8903743315508023,
-      "insertion_auc": 0.5975935828877006,
+      "deletion_auc": 0.8596363636363636,
+      "insertion_auc": 0.612090909090909,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the SmoothGrad numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
       "precision_at_k": 1.0
     },
     "metrics": {
-      "deletion_auc": 0.7785741229724633,
-      "insertion_auc": 0.6786118445869482,
-      "pearson_corr": 0.1879335293880801,
+      "deletion_auc": 0.7516363636363637,
+      "insertion_auc": 0.7138181818181818,
+      "pearson_corr": 0.17543792006547496,
       "precision_at_k": 0.3333333333333333,
-      "spearman_corr": 0.40533202317133543,
+      "spearman_corr": 0.40415475660368366,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 100.0,
       "ram[52]:occlude": 132.0,
       "ram[52]:set": 132.0,
       "ram[53]:occlude": 118.0,
@@ -81,7 +81,7 @@
     },
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE SmoothGrad over outputs×causes×games on GPU; the forward is bit-exact to this map.",
     "sg_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[52]:occlude": 0.05999999865889549,
       "ram[52]:set": 0.05999999865889549,
       "ram[53]:occlude": 0.0,
@@ -110,7 +110,7 @@
     "smoothgrad_sigma_units": "raw RAM-byte units (byte∈0..255; σ=8.0 ≈ 3.1% of full scale)",
     "substrate": "jutari (Julia) — Zygote SmoothGrad over the RAM tape + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "testbed": {
-      "cause_density_above_floor": 17,
+      "cause_density_above_floor": 18,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -123,20 +123,20 @@
       "state_kind": "seeded_random_action_gameplay"
     },
     "triad": {
-      "F": 0.1879335293880801,
+      "F": 0.17543792006547496,
       "M": 1.0,
       "M_named_size": 2,
-      "M_note": "|U*|=17 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 17,
-      "S": 0.18181818181818182,
-      "S_note": "held-out predictive fit: 2/11 held-out do(u) within ε=19.7 (calib=11, fit Δy≈658.333·attr+92.5)",
+      "M_note": "|U*|=18 (oracle movers) / |U_hat|=2 (method above-threshold)",
+      "M_true_minimal_size": 18,
+      "S": 0.2727272727272727,
+      "S_note": "held-out predictive fit: 3/11 held-out do(u) within ε=19.7 (calib=11, fit Δy≈658.333·attr+92.5)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     },
     "vanilla_gradient_reference": {
       "interpretation": "Δpearson = SmoothGrad − vanilla |grad|. ≈0 ⇒ smoothing did NOT change FAITHFULNESS (it denoises the visual map; on a one-hot content read the map is already on the true cause, nothing to denoise; on the vanishing position output both are 0 — smoothing cannot create a gradient).",
-      "pearson_corr": 0.1879335293880802,
+      "pearson_corr": 0.17543792006547487,
       "precision_at_k": 0.3333333333333333,
-      "smoothing_delta_pearson": -8.326672684688674e-17
+      "smoothing_delta_pearson": 8.326672684688674e-17
     },
     "y_full": 0.0
   },
@@ -151,7 +151,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r92c61",
-  "timestamp": "1793019248",
-  "value": 0.1879335293880801,
+  "timestamp": "1797612034",
+  "value": 0.17543792006547496,
   "where": "local"
 }

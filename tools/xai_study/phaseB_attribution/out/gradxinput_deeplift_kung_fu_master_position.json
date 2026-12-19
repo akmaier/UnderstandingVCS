@@ -1,7 +1,7 @@
 {
   "arrays": "gradxinput_deeplift_kung_fu_master_position.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-attributed causes occluded (deletion) / restored (insertion); each curve point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "baseline": "all-zeros RAM (the 'absent' state)",
@@ -26,14 +26,14 @@
       "ram[96]:set",
       "ram[96]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Grad×Input/DeepLIFT (signed, input-weighted) vs vanilla saliency (|∂y/∂u|): on the one-hot content read all three rank the score byte top-1, but DeepLIFT adds completeness (Σ attr = Δy) which saliency lacks.",
     "deeplift_completeness_err": null,
     "grad_l1": 0.0,
     "harness_positive_control": {
       "attr_per_cause": {
-        "joystick:RIGHT": 0.0,
+        "joystick:RIGHT_hold": 0.0,
         "ram[29]:occlude": 20.0,
         "ram[29]:set": 24.0,
         "ram[35]:occlude": 0.0,
@@ -66,7 +66,7 @@
     "methods": {
       "deeplift_rescale": {
         "attr_per_cause": {
-          "joystick:RIGHT": 0.0,
+          "joystick:RIGHT_hold": 0.0,
           "ram[29]:occlude": 0.0,
           "ram[29]:set": 0.0,
           "ram[35]:occlude": 0.0,
@@ -97,7 +97,7 @@
       },
       "grad_x_input": {
         "attr_per_cause": {
-          "joystick:RIGHT": 0.0,
+          "joystick:RIGHT_hold": 0.0,
           "ram[29]:occlude": 0.0,
           "ram[29]:set": 0.0,
           "ram[35]:occlude": 0.0,
@@ -128,7 +128,7 @@
       },
       "vanilla_saliency": {
         "attr_per_cause": {
-          "joystick:RIGHT": 0.0,
+          "joystick:RIGHT_hold": 0.0,
           "ram[29]:occlude": 0.0,
           "ram[29]:set": 0.0,
           "ram[35]:occlude": 0.0,
@@ -159,7 +159,7 @@
       }
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[29]:occlude": 20.0,
       "ram[29]:set": 24.0,
       "ram[35]:occlude": 0.0,
@@ -229,7 +229,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "position:screen_region(n_changed_px)@r105c80",
-  "timestamp": "1793023641",
+  "timestamp": "1797617017",
   "value": 0.0,
   "where": "local"
 }

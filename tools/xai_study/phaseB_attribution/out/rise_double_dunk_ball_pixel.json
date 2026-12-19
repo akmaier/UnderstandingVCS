@@ -1,7 +1,7 @@
 {
   "arrays": "rise_double_dunk_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-RISE causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -38,7 +38,7 @@
       "ram[119]:set",
       "ram[119]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "convergence_sweep": {
@@ -96,7 +96,7 @@
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[118]:occlude": 0.0,
       "ram[118]:set": 38.0,
       "ram[119]:occlude": 0.0,
@@ -126,7 +126,7 @@
     "output_kind": "position",
     "output_note": "POSITION/INDEX output (ball_pixel) — the §7 CONTRAST: unlike IG/saliency (which VANISH on position outputs because the pixel is a round/argmax sprite column with no differentiable RAM path), RISE — a BLACK-BOX perturb-and-re-run method — STILL produces a real attribution here. It masks candidate RAM cells to 0 and RE-RUNS the real ROM, reading the real pixel; no differentiation needed. Reported, not asserted to be large; the intervention oracle remains the sole truth.",
     "rise_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[118]:occlude": 2.698333333332812,
       "ram[118]:set": 2.698333333332812,
       "ram[119]:occlude": 74.20633333333285,
@@ -190,7 +190,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r105c80",
-  "timestamp": "1793019212",
+  "timestamp": "1797611939",
   "value": 0.2455611379737082,
   "where": "local"
 }

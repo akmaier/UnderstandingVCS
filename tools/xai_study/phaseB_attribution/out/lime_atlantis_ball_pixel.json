@@ -1,7 +1,7 @@
 {
   "arrays": "lime_atlantis_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-LIME causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -34,12 +34,12 @@
       "ram[62]:set",
       "ram[62]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "harness_positive_control": {
-      "deletion_auc": 0.9487500000000001,
-      "insertion_auc": 0.19541666666666666,
+      "deletion_auc": 0.9464583333333335,
+      "insertion_auc": 0.16520833333333335,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the LIME numbers above are then a true measurement, not an artefact of the metric.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -47,8 +47,8 @@
       "precision_at_k": 1.0
     },
     "headline_metrics": {
-      "deletion_auc": 0.9550000000000001,
-      "insertion_auc": 0.09083333333333332,
+      "deletion_auc": 0.9527083333333335,
+      "insertion_auc": 0.07395833333333332,
       "pearson_corr": 0.6480647865440146,
       "precision_at_k": 0.3333333333333333,
       "spearman_corr": 0.7392185280134136,
@@ -56,7 +56,7 @@
       "topk": 3
     },
     "lime_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[33]:occlude": 0.13908872358447386,
       "ram[33]:set": 0.13908872358447386,
       "ram[34]:occlude": 107.09661659494228,
@@ -78,7 +78,7 @@
       "tia[COLUBK]:set": 0.0
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[33]:occlude": 0.0,
       "ram[33]:set": 74.0,
       "ram[34]:occlude": 107.0,
@@ -191,7 +191,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": 0.0004413937293470414,
   "target_output": "screen_region(n_changed_px)@r22c76",
-  "timestamp": "1793017089",
+  "timestamp": "1797610104",
   "value": 0.6480647865440146,
   "where": "local"
 }

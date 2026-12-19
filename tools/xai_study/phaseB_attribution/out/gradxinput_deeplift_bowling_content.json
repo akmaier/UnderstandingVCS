@@ -1,7 +1,7 @@
 {
   "arrays": "gradxinput_deeplift_bowling_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-attributed causes occluded (deletion) / restored (insertion); each curve point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "baseline": "all-zeros RAM (the 'absent' state)",
@@ -48,14 +48,14 @@
       "ram[47]:set",
       "ram[47]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Grad×Input/DeepLIFT (signed, input-weighted) vs vanilla saliency (|∂y/∂u|): on the one-hot content read all three rank the score byte top-1, but DeepLIFT adds completeness (Σ attr = Δy) which saliency lacks.",
     "deeplift_completeness_err": 0.0,
     "grad_l1": 1.0,
     "harness_positive_control": {
       "attr_per_cause": {
-        "joystick:RIGHT": 0.0,
+        "joystick:RIGHT_hold": 0.0,
         "ram[13]:occlude": 12.0,
         "ram[13]:set": 0.0,
         "ram[18]:occlude": 0.0,
@@ -98,8 +98,8 @@
         "ram[66]:set": 0.0,
         "tia[COLUBK]:set": 0.0
       },
-      "deletion_auc": 0.48214285714285715,
-      "insertion_auc": 0.6011904761904762,
+      "deletion_auc": 0.4801587301587301,
+      "insertion_auc": 0.4682539682539682,
       "interpretation": "corr=1 & precision@k=1 ⇒ the scoring harness rewards a faithful map; the method numbers above are then a true measurement, not an artefact.",
       "method": "oracle_abs_delta",
       "pearson_corr": 1.0,
@@ -110,7 +110,7 @@
     "methods": {
       "deeplift_rescale": {
         "attr_per_cause": {
-          "joystick:RIGHT": 0.0,
+          "joystick:RIGHT_hold": 0.0,
           "ram[13]:occlude": 0.0,
           "ram[13]:set": 0.0,
           "ram[18]:occlude": 0.0,
@@ -153,8 +153,8 @@
           "ram[66]:set": 0.0,
           "tia[COLUBK]:set": 0.0
         },
-        "deletion_auc": 0.125,
-        "insertion_auc": 0.6011904761904762,
+        "deletion_auc": 0.123015873015873,
+        "insertion_auc": 0.4682539682539682,
         "method": "deeplift_rescale",
         "pearson_corr": 0.9082780639326895,
         "precision_at_k": 0.6666666666666666,
@@ -163,7 +163,7 @@
       },
       "grad_x_input": {
         "attr_per_cause": {
-          "joystick:RIGHT": 0.0,
+          "joystick:RIGHT_hold": 0.0,
           "ram[13]:occlude": 0.0,
           "ram[13]:set": 0.0,
           "ram[18]:occlude": 0.0,
@@ -206,8 +206,8 @@
           "ram[66]:set": 0.0,
           "tia[COLUBK]:set": 0.0
         },
-        "deletion_auc": 0.125,
-        "insertion_auc": 0.6011904761904762,
+        "deletion_auc": 0.123015873015873,
+        "insertion_auc": 0.4682539682539682,
         "method": "grad_x_input",
         "pearson_corr": 0.9082780639326895,
         "precision_at_k": 0.6666666666666666,
@@ -216,7 +216,7 @@
       },
       "vanilla_saliency": {
         "attr_per_cause": {
-          "joystick:RIGHT": 0.0,
+          "joystick:RIGHT_hold": 0.0,
           "ram[13]:occlude": 0.0,
           "ram[13]:set": 0.0,
           "ram[18]:occlude": 0.0,
@@ -259,8 +259,8 @@
           "ram[66]:set": 0.0,
           "tia[COLUBK]:set": 0.0
         },
-        "deletion_auc": 0.125,
-        "insertion_auc": 0.6011904761904762,
+        "deletion_auc": 0.123015873015873,
+        "insertion_auc": 0.4682539682539682,
         "method": "vanilla_saliency",
         "pearson_corr": 0.9082780639326892,
         "precision_at_k": 0.6666666666666666,
@@ -269,7 +269,7 @@
       }
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[13]:occlude": 12.0,
       "ram[13]:set": 0.0,
       "ram[18]:occlude": 0.0,
@@ -342,7 +342,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content:score@ram[29]",
-  "timestamp": "1793016492",
+  "timestamp": "1797609331",
   "value": 0.9082780639326895,
   "where": "local"
 }

@@ -1,7 +1,7 @@
 {
   "arrays": "perturbation_name_this_game_position.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-attributed causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -25,12 +25,12 @@
       "ram[100]:set",
       "ram[100]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Extremal perturbation vs the gradient family: vanilla saliency/Grad×Input/IG measure ∂y/∂u (vanish on index outputs); extremal perturbation optimises a real-intervention mask (alive everywhere the perturbation is valid). Vs occlusion: occlusion ranks each cell by its SOLO occlusion |Δy|; extremal perturbation finds the JOINTLY-minimal high-impact MASK (captures interactions a per-cell occlusion can miss). Vs RISE: RISE averages random masks; extremal perturbation GREEDILY optimises the single most meaningful minimal mask.",
     "content_ram_index": -1,
     "extremal_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[100]:occlude": 210.0,
       "ram[100]:set": 420.0,
       "ram[50]:occlude": 0.0,
@@ -78,7 +78,7 @@
     },
     "optimizer": "greedy forward selection on the TRUE VCS (the discrete, budget-bounded analogue of Fong & Vedaldi's projected-gradient soft-mask optimisation; chosen because a soft-mask gradient VANISHES on the §1 position/index output — see output_note)",
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[100]:occlude": 210.0,
       "ram[100]:set": 210.0,
       "ram[50]:occlude": 0.0,
@@ -99,7 +99,7 @@
     "output_kind": "position",
     "output_note": "MEANINGFUL / EXTREMAL PERTURBATION (Fong & Vedaldi 2017; Fong et al. 2019) is INTERVENTION-BASED: the attribution is an OPTIMISED MINIMAL MASK found by greedy forward selection on the TRUE VCS under an area budget — every probe is |y(occlude mask) − y(intact)| from a real-ROM re-run, NOT a surrogate. final mask |M|=3/3 (area≤0.25·C), mask |Δy|=534.0, pert L1=1070.0, budget=72 real-ROM re-runs. POSITION/INDEX output (a discrete sprite-column pixel via round/argmax): the gradient methods (vanilla saliency / Grad×Input / IG) VANISH here (∂y/∂u≡0, the §1 caveat) and score near chance — and a SOFT-mask gradient optimiser would vanish too, which is exactly why we optimise the mask by GREEDY selection on the real VCS. The extremal mask RECOVERS the true causal bytes — measured corr=0.729, precision@3=0.667, mask_IoU=0.6666666666666666, del_auc=0.8665730337078652, ins_auc=0.3665730337078652. This is the §7 'Succeed/partial — faithful when the perturbation is a valid intervention' prediction.",
     "pert_l1": 1068.0,
-    "perturbation_baseline": "0 (masked RAM cell / TIA register set to 0; joystick masked == NOOP, the baseline trace) — the oracle's occlude! operator",
+    "perturbation_baseline": "0 (masked RAM cell / TIA register set to 0; joystick masked = NOOP for the whole window)",
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (E0-3) — --array=0-5%N over the 6 core games (--shard i --shard-kind game); each task re-runs the real ROM, no GPU needed.",
     "substrate": "jutari (Julia) — real-ROM greedy extremal-mask optimisation + TRUE-VCS deletion/insertion re-runs (bit-exact oracle machinery). NO surrogate model, NO gradient.",
     "testbed": {
@@ -137,7 +137,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r106c109",
-  "timestamp": "1793020202",
+  "timestamp": "1797613401",
   "value": 0.729274029172104,
   "where": "local"
 }

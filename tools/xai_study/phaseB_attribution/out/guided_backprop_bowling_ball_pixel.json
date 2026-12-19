@@ -1,7 +1,7 @@
 {
   "arrays": "guided_backprop_bowling_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "adebayo_sanity_check": {
       "failure_mode": "model_invariant_saliency_constant_jacobian",
@@ -61,11 +61,11 @@
       "ram[47]:set",
       "ram[47]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "gbp_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[13]:occlude": 0.0,
       "ram[13]:set": 0.0,
       "ram[18]:occlude": 0.0,
@@ -117,8 +117,8 @@
       "vanilla_precision_at_k": 0.3333333333333333
     },
     "harness_positive_control": {
-      "deletion_auc": 0.6087724063009238,
-      "insertion_auc": 0.1618232844468586,
+      "deletion_auc": 0.4897496763055675,
+      "insertion_auc": 0.18166450870378364,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the Guided-BP numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -126,15 +126,15 @@
     },
     "method_reference": "Springenberg et al. 2015 (Guided Backprop / deconvnet); sanity check: Adebayo et al. 2018.",
     "metrics": {
-      "deletion_auc": 0.7310799319727894,
-      "insertion_auc": 0.2874453352769679,
+      "deletion_auc": 0.7361819727891159,
+      "insertion_auc": 0.38001093294460636,
       "pearson_corr": 0.0,
       "precision_at_k": 0.3333333333333333,
       "spearman_corr": 0.0,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[13]:occlude": 270.0,
       "ram[13]:set": 58.0,
       "ram[18]:occlude": 0.0,
@@ -224,7 +224,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r164c33",
-  "timestamp": "1793016885",
+  "timestamp": "1797609780",
   "value": 0.0,
   "where": "local"
 }

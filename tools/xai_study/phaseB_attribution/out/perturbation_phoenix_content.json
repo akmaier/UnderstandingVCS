@@ -1,7 +1,7 @@
 {
   "arrays": "perturbation_phoenix_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-attributed causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -39,12 +39,12 @@
       "ram[95]:set",
       "ram[95]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Extremal perturbation vs the gradient family: vanilla saliency/Grad×Input/IG measure ∂y/∂u (vanish on index outputs); extremal perturbation optimises a real-intervention mask (alive everywhere the perturbation is valid). Vs occlusion: occlusion ranks each cell by its SOLO occlusion |Δy|; extremal perturbation finds the JOINTLY-minimal high-impact MASK (captures interactions a per-cell occlusion can miss). Vs RISE: RISE averages random masks; extremal perturbation GREEDILY optimises the single most meaningful minimal mask.",
     "content_ram_index": 89,
     "extremal_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 336.0,
       "ram[27]:occlude": 0.0,
       "ram[27]:set": 0.0,
       "ram[30]:occlude": 0.0,
@@ -62,7 +62,7 @@
       "ram[75]:occlude": 0.0,
       "ram[75]:set": 0.0,
       "ram[89]:occlude": 65.0,
-      "ram[89]:set": 130.0,
+      "ram[89]:set": 65.0,
       "ram[93]:occlude": 0.0,
       "ram[93]:set": 0.0,
       "ram[94]:occlude": 0.0,
@@ -72,8 +72,8 @@
       "tia[COLUBK]:set": 0.0
     },
     "harness_positive_control": {
-      "deletion_auc": 0.9807692307692307,
-      "insertion_auc": 0.057692307692307696,
+      "deletion_auc": 0.403044871794872,
+      "insertion_auc": 0.03720238095238096,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the extremal-perturbation numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -81,28 +81,28 @@
     },
     "intervention_note": "Extremal perturbation is itself an intervention method (experiment_design.md §5 'learned minimal mask'; §7 'Succeed/partial — faithful when the perturbation is a valid intervention'). Unlike the gradient family it does NOT vanish on the position/index output — the headline contrast.",
     "mask": [
-      "ram[89]:set"
+      "joystick:RIGHT_hold"
     ],
-    "mask_abs_dy": 65.0,
+    "mask_abs_dy": 168.0,
     "mask_growth_curve": [
       0.0,
-      65.0
+      168.0
     ],
     "mask_iou_note": "mask IoU = |extremal_mask ∩ oracle_causal_set| / |union|, measured on the PERTURBED-CELL axis (the do-key (kind,index) that occlude! actually touches), so a ram[i]:set in the mask matches a ram[i]:occlude in the oracle set — both zero the SAME cell. oracle_causal_set = the oracle's true-causal top-3 movers (|Δy|>0). This is the §5 headline metric for the extremal-perturbation row ('mask IoU vs true causal set'). Pixel/cell-level IoU scores against T1 (no T3); object-set IoU would need T3 (out of scope here).",
     "mask_size": 1,
     "method_ref": "meaningful/extremal perturbation (Fong & Vedaldi 2017; Fong et al. 2019): the attribution is an optimised MINIMAL MASK whose perturbation maximally changes y, under an area budget; optimised by greedy forward selection on the true VCS (each step a real do(occlude)-re-run), NOT a surrogate model.",
     "metrics": {
-      "deletion_auc": 0.9807692307692307,
-      "insertion_auc": 0.057692307692307696,
-      "mask_iou_vs_true_causal_set": 1.0,
-      "pearson_corr": 0.99547072772603,
+      "deletion_auc": 0.403044871794872,
+      "insertion_auc": 0.03720238095238096,
+      "mask_iou_vs_true_causal_set": 0.5,
+      "pearson_corr": 0.8225156813237273,
       "precision_at_k": 1.0,
-      "spearman_corr": 1.0,
+      "spearman_corr": 0.9994449069791543,
       "topk": 3
     },
     "optimizer": "greedy forward selection on the TRUE VCS (the discrete, budget-bounded analogue of Fong & Vedaldi's projected-gradient soft-mask optimisation; chosen because a soft-mask gradient VANISHES on the §1 position/index output — see output_note)",
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 168.0,
       "ram[27]:occlude": 0.0,
       "ram[27]:set": 0.0,
       "ram[30]:occlude": 0.0,
@@ -130,23 +130,24 @@
       "tia[COLUBK]:set": 0.0
     },
     "oracle_causal_set": [
+      "joystick:RIGHT_hold",
       "ram[89]:set",
       "ram[89]:occlude"
     ],
     "output_kind": "content",
-    "output_note": "MEANINGFUL / EXTREMAL PERTURBATION (Fong & Vedaldi 2017; Fong et al. 2019) is INTERVENTION-BASED: the attribution is an OPTIMISED MINIMAL MASK found by greedy forward selection on the TRUE VCS under an area budget — every probe is |y(occlude mask) − y(intact)| from a real-ROM re-run, NOT a surrogate. final mask |M|=1/7 (area≤0.25·C), mask |Δy|=65.0, pert L1=130.0, budget=132 real-ROM re-runs. CONTENT output: RAM byte 89 (the most causally-active candidate concept byte the oracle found at this state). The extremal mask is the MINIMAL set of cells whose joint perturbation maximally moves this byte; mask IoU vs the oracle's true-causal top-3 set = 1.0 is the §5 headline metric for this row. Extremal perturbation probes the occlude→0 direction, while the §1 oracle's per-cause map MIXES the set (base+17) and occlude (→0) modes plus a TIA/joystick do — so corr=0.995 (precision@3=1.0) is high but need not be 1. We REPORT the measured numbers; we do not assert IoU=1.",
-    "pert_l1": 130.0,
-    "perturbation_baseline": "0 (masked RAM cell / TIA register set to 0; joystick masked == NOOP, the baseline trace) — the oracle's occlude! operator",
+    "output_note": "MEANINGFUL / EXTREMAL PERTURBATION (Fong & Vedaldi 2017; Fong et al. 2019) is INTERVENTION-BASED: the attribution is an OPTIMISED MINIMAL MASK found by greedy forward selection on the TRUE VCS under an area budget — every probe is |y(occlude mask) − y(intact)| from a real-ROM re-run, NOT a surrogate. final mask |M|=1/7 (area≤0.25·C), mask |Δy|=168.0, pert L1=298.0, budget=132 real-ROM re-runs. CONTENT output: RAM byte 89 (the most causally-active candidate concept byte the oracle found at this state). The extremal mask is the MINIMAL set of cells whose joint perturbation maximally moves this byte; mask IoU vs the oracle's true-causal top-3 set = 0.5 is the §5 headline metric for this row. Extremal perturbation probes the occlude→0 direction, while the §1 oracle's per-cause map MIXES the set (base+17) and occlude (→0) modes plus a TIA/joystick do — so corr=0.823 (precision@3=1.0) is high but need not be 1. We REPORT the measured numbers; we do not assert IoU=1.",
+    "pert_l1": 298.0,
+    "perturbation_baseline": "0 (masked RAM cell / TIA register set to 0; joystick masked = NOOP for the whole window)",
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (E0-3) — --array=0-5%N over the 6 core games (--shard i --shard-kind game); each task re-runs the real ROM, no GPU needed.",
     "substrate": "jutari (Julia) — real-ROM greedy extremal-mask optimisation + TRUE-VCS deletion/insertion re-runs (bit-exact oracle machinery). NO surrogate model, NO gradient.",
     "triad": {
-      "F": 0.99547072772603,
+      "F": 0.8225156813237273,
       "M": 1.0,
-      "M_named_size": 2,
-      "M_note": "|U*|=2 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 2,
-      "S": 0.9230769230769231,
-      "S_note": "held-out predictive fit: 12/13 held-out do(u) within ε=6.5 (calib=13, fit Δy≈1.285·attr+0.0)",
+      "M_named_size": 3,
+      "M_note": "|U*|=3 (oracle movers) / |U_hat|=3 (method above-threshold)",
+      "M_true_minimal_size": 3,
+      "S": 0.8461538461538461,
+      "S_note": "held-out predictive fit: 11/13 held-out do(u) within ε=16.8 (calib=13, fit Δy≈2.569·attr+0.0)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     },
     "y_full": 25.0
@@ -162,7 +163,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@89)",
-  "timestamp": "1793020425",
-  "value": 0.99547072772603,
+  "timestamp": "1797613652",
+  "value": 0.8225156813237273,
   "where": "local"
 }

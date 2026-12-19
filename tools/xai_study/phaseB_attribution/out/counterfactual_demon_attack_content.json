@@ -1,7 +1,7 @@
 {
   "arrays": "counterfactual_demon_attack_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "alt_frame": 80,
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-CF causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
@@ -37,10 +37,10 @@
       "ram[72]:set",
       "ram[72]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "cf_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[114]:occlude": 0.0,
       "ram[114]:set": 0.0,
       "ram[13]:occlude": 0.0,
@@ -109,8 +109,8 @@
       "y_x": 245.0
     },
     "harness_positive_control": {
-      "deletion_auc": 0.9120338397790052,
-      "insertion_auc": 0.7777106353591161,
+      "deletion_auc": 0.06256377551020409,
+      "insertion_auc": 0.7837372448979592,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the CF numbers above are then a true measurement, not an artefact of the metric.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -118,15 +118,15 @@
       "precision_at_k": 1.0
     },
     "headline_metrics": {
-      "deletion_auc": 0.4866194751381214,
-      "insertion_auc": 0.7777106353591161,
-      "pearson_corr": 0.9544935095981931,
+      "deletion_auc": 0.6054209183673469,
+      "insertion_auc": 0.7082270408163267,
+      "pearson_corr": 0.9349636925879065,
       "precision_at_k": 0.6666666666666666,
-      "spearman_corr": 0.8292641817265206,
+      "spearman_corr": 0.7298913607148471,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 63.0,
       "ram[114]:occlude": 0.0,
       "ram[114]:set": 0.0,
       "ram[13]:occlude": 0.0,
@@ -165,13 +165,13 @@
     "substrate": "jutari (Julia, HARD) — on-distribution counterfactual: set the real alternative state + re-run the real ROM (bit-exact oracle machinery); every validity test + del/ins curve point is a genuine emulator re-run, no surrogate.",
     "tau": 0.5,
     "triad": {
-      "F": 0.9544935095981931,
+      "F": 0.9349636925879065,
       "M": 1.0,
       "M_named_size": 2,
-      "M_note": "|U*|=3 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 3,
-      "S": 0.875,
-      "S_note": "held-out predictive fit: 14/16 held-out do(u) within ε=18.1 (calib=16, fit Δy≈0.996·attr+0.0)",
+      "M_note": "|U*|=4 (oracle movers) / |U_hat|=2 (method above-threshold)",
+      "M_true_minimal_size": 4,
+      "S": 0.8125,
+      "S_note": "held-out predictive fit: 13/16 held-out do(u) within ε=18.1 (calib=16, fit Δy≈0.996·attr+0.0)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     }
   },
@@ -186,7 +186,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@16)",
-  "timestamp": "1793017821",
-  "value": 0.9544935095981931,
+  "timestamp": "1797610742",
+  "value": 0.9349636925879065,
   "where": "local"
 }

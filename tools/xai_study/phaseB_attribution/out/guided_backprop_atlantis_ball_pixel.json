@@ -1,7 +1,7 @@
 {
   "arrays": "guided_backprop_atlantis_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "adebayo_sanity_check": {
       "failure_mode": "model_invariant_saliency_constant_jacobian",
@@ -39,11 +39,11 @@
       "ram[62]:set",
       "ram[62]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "gbp_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[33]:occlude": 0.0,
       "ram[33]:set": 0.0,
       "ram[34]:occlude": 0.0,
@@ -73,8 +73,8 @@
       "vanilla_precision_at_k": 0.3333333333333333
     },
     "harness_positive_control": {
-      "deletion_auc": 0.9487500000000001,
-      "insertion_auc": 0.19541666666666666,
+      "deletion_auc": 0.9464583333333335,
+      "insertion_auc": 0.16520833333333335,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the Guided-BP numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -82,15 +82,15 @@
     },
     "method_reference": "Springenberg et al. 2015 (Guided Backprop / deconvnet); sanity check: Adebayo et al. 2018.",
     "metrics": {
-      "deletion_auc": 0.8333333333333333,
-      "insertion_auc": 0.2125,
+      "deletion_auc": 0.8310416666666667,
+      "insertion_auc": 0.168125,
       "pearson_corr": 0.0,
       "precision_at_k": 0.3333333333333333,
       "spearman_corr": 0.0,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[33]:occlude": 0.0,
       "ram[33]:set": 74.0,
       "ram[34]:occlude": 107.0,
@@ -158,7 +158,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r22c76",
-  "timestamp": "1793016399",
+  "timestamp": "1797609266",
   "value": 0.0,
   "where": "local"
 }

@@ -1,7 +1,7 @@
 {
   "arrays": "occlusion_yars_revenge_position.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-occlusion causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -38,13 +38,13 @@
       "ram[99]:set",
       "ram[99]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Occlusion vs the gradient family: vanilla saliency/Grad×Input/IG measure ∂y/∂u (vanish on index outputs); occlusion measures Δy under a real intervention (alive everywhere the perturbation is valid). Occlusion vs the full §1 oracle: occlusion probes ONE direction (occlude→0) at ONE baseline; the oracle mixes set+occlude+do — so occlusion is the coarse twin of the oracle.",
     "content_ram_index": -1,
     "harness_positive_control": {
       "deletion_auc": 0.9418987720874513,
-      "insertion_auc": 0.13271188978736145,
+      "insertion_auc": 0.13349805330937406,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the occlusion numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -54,16 +54,16 @@
     "method_ref": "occlusion (Zeiler & Fergus 2014): attribution = |y(occlude u) − y(intact)|, a single-cause perturbation re-run on the true VCS",
     "metrics": {
       "deletion_auc": 0.9766771488469602,
-      "insertion_auc": 0.061957172806229414,
-      "pearson_corr": 0.03952298202524191,
+      "insertion_auc": 0.062743336328242,
+      "pearson_corr": 0.038673429687180474,
       "precision_at_k": 0.3333333333333333,
-      "spearman_corr": 0.8531531205643708,
+      "spearman_corr": 0.8503941038459845,
       "topk": 3
     },
-    "occ_l1": 7944.0,
+    "occ_l1": 8028.0,
     "occ_max_abs": 3628.0,
     "occlusion_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 84.0,
       "ram[26]:occlude": 3628.0,
       "ram[26]:set": 3628.0,
       "ram[31]:occlude": 104.0,
@@ -92,9 +92,9 @@
       "ram[99]:set": 0.0,
       "tia[COLUBK]:set": 0.0
     },
-    "occlusion_baseline": "0 (RAM cell / TIA register set to 0; joystick occluded == NOOP, the baseline trace)",
+    "occlusion_baseline": "0 (RAM cell / TIA register set to 0; joystick removed = NOOP for the whole window)",
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 104.0,
       "ram[26]:occlude": 3628.0,
       "ram[26]:set": 432.0,
       "ram[31]:occlude": 104.0,
@@ -124,11 +124,11 @@
       "tia[COLUBK]:set": 28200.0
     },
     "output_kind": "position",
-    "output_note": "OCCLUSION (Zeiler & Fergus 2014) is INTERVENTION-BASED: every attribution is |y(occlude u) − y(intact)| from a real-ROM re-run on the TRUE VCS, NOT a surrogate. occ max|attr|=3630.0, occ L1=7940.0, budget=87 real-ROM re-runs. POSITION/INDEX output (a discrete sprite-column pixel via round/argmax): the gradient methods (vanilla saliency / Grad×Input / IG) VANISH here (∂y/∂u≡0, the §1 caveat) and score near chance. Occlusion, being a valid intervention, RECOVERS the true causal bytes — measured corr=0.04, precision@3=0.333, del_auc=0.9766771488469602, ins_auc=0.061957172806229414. This is the §7 'Succeed/partial — faithful when the perturbation is a valid intervention' prediction, and the headline contrast with the vanishing gradients, in numbers.",
+    "output_note": "OCCLUSION (Zeiler & Fergus 2014) is INTERVENTION-BASED: every attribution is |y(occlude u) − y(intact)| from a real-ROM re-run on the TRUE VCS, NOT a surrogate. occ max|attr|=3630.0, occ L1=8030.0, budget=87 real-ROM re-runs. POSITION/INDEX output (a discrete sprite-column pixel via round/argmax): the gradient methods (vanilla saliency / Grad×Input / IG) VANISH here (∂y/∂u≡0, the §1 caveat) and score near chance. Occlusion, being a valid intervention, RECOVERS the true causal bytes — measured corr=0.039, precision@3=0.333, del_auc=0.9766771488469602, ins_auc=0.062743336328242. This is the §7 'Succeed/partial — faithful when the perturbation is a valid intervention' prediction, and the headline contrast with the vanishing gradients, in numbers.",
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (E0-3) — --array=0-5%N over the 6 core games (--shard i --shard-kind game); each task re-runs the real ROM, no GPU needed.",
     "substrate": "jutari (Julia) — real-ROM single-cause occlusion + TRUE-VCS deletion/insertion re-runs (bit-exact oracle machinery). NO surrogate model.",
     "testbed": {
-      "cause_density_above_floor": 9,
+      "cause_density_above_floor": 10,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -140,11 +140,11 @@
       "state_kind": "seeded_random_action_gameplay"
     },
     "triad": {
-      "F": 0.03952298202524191,
+      "F": 0.038673429687180474,
       "M": 1.0,
-      "M_named_size": 8,
-      "M_note": "|U*|=9 (oracle movers) / |U_hat|=8 (method above-threshold)",
-      "M_true_minimal_size": 9,
+      "M_named_size": 9,
+      "M_note": "|U*|=10 (oracle movers) / |U_hat|=9 (method above-threshold)",
+      "M_true_minimal_size": 10,
       "S": 0.0,
       "S_note": "held-out predictive fit: 0/14 held-out do(u) within ε=362.8 (calib=14, fit Δy≈-0.554·attr+2254.457)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -162,7 +162,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r84c6",
-  "timestamp": "1793022529",
-  "value": 0.03952298202524191,
+  "timestamp": "1797615788",
+  "value": 0.038673429687180474,
   "where": "local"
 }

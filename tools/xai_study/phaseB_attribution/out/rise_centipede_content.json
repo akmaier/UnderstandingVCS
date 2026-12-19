@@ -1,7 +1,7 @@
 {
   "arrays": "rise_centipede_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-RISE causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -32,7 +32,7 @@
       "ram[118]:set",
       "ram[118]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 110,
     "convergence_sweep": {
@@ -40,41 +40,41 @@
       "points": [
         {
           "deletion_auc": 0.41811594202898555,
-          "insertion_auc": 0.7905797101449277,
+          "insertion_auc": 0.523913043478261,
           "n_masks": 62,
-          "pearson_corr": 0.4136105870955062,
-          "precision_at_k": 0.6666666666666666,
-          "spearman_corr": 0.5536003009787126
+          "pearson_corr": 0.40335603691623867,
+          "precision_at_k": 0.3333333333333333,
+          "spearman_corr": 0.3130792998884596
         },
         {
           "deletion_auc": 0.2253623188405797,
-          "insertion_auc": 0.8833333333333332,
+          "insertion_auc": 0.6239130434782609,
           "n_masks": 125,
-          "pearson_corr": 0.668678277264985,
+          "pearson_corr": 0.6612378168471533,
           "precision_at_k": 0.6666666666666666,
-          "spearman_corr": 0.6118740168712087
+          "spearman_corr": 0.3713768246952762
         },
         {
           "deletion_auc": 0.12536231884057972,
-          "insertion_auc": 0.8833333333333332,
+          "insertion_auc": 0.7239130434782609,
           "n_masks": 250,
-          "pearson_corr": 0.7299359646275844,
+          "pearson_corr": 0.7211734486812678,
           "precision_at_k": 0.6666666666666666,
-          "spearman_corr": 0.6118740168712087
+          "spearman_corr": 0.3713768246952762
         },
         {
           "deletion_auc": 0.12536231884057972,
-          "insertion_auc": 0.8833333333333332,
+          "insertion_auc": 0.7239130434782609,
           "n_masks": 500,
-          "pearson_corr": 0.6780170530533524,
+          "pearson_corr": 0.6695495086739554,
           "precision_at_k": 0.6666666666666666,
-          "spearman_corr": 0.6118740168712087
+          "spearman_corr": 0.3713768246952762
         }
       ]
     },
     "harness_positive_control": {
-      "deletion_auc": 0.3753623188405797,
-      "insertion_auc": 0.8760869565217388,
+      "deletion_auc": 0.4253623188405798,
+      "insertion_auc": 0.8282608695652174,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the RISE numbers above are then a true measurement, not an artefact of the metric.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -83,14 +83,14 @@
     },
     "headline_metrics": {
       "deletion_auc": 0.12536231884057972,
-      "insertion_auc": 0.8833333333333332,
-      "pearson_corr": 0.6780170530533524,
+      "insertion_auc": 0.7239130434782609,
+      "pearson_corr": 0.6695495086739554,
       "precision_at_k": 0.6666666666666666,
-      "spearman_corr": 0.6118740168712087,
+      "spearman_corr": 0.3713768246952762,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 3.0,
       "ram[109]:occlude": 0.0,
       "ram[109]:set": 0.0,
       "ram[110]:occlude": 0.0,
@@ -112,9 +112,9 @@
       "tia[COLUBK]:set": 0.0
     },
     "output_kind": "content",
-    "output_note": "CONTENT output: RAM byte 110 (the most causally-active candidate concept byte — SAME pick as the IG/EG/saliency/CF siblings). RISE (Petsiuk 2018) draws 500 RANDOM BINARY MASKS (keep_prob=0.5) over the candidate cells, masks the dropped cells to 0, RE-RUNS the real ROM, and weights each mask by the masked output: importance(i)=(1/(N·p))·Σ y·m[i]. Faithfulness corr=0.678 @N=500; convergence corr grows 0.414→0.678 as N goes 62→500 (RISE variance ∝ 1/N). Every probe is a genuine emulator re-run (RAM→0 = the oracle's own occlude!), so RISE is apples-to-apples with the del/ins curves.",
+    "output_note": "CONTENT output: RAM byte 110 (the most causally-active candidate concept byte — SAME pick as the IG/EG/saliency/CF siblings). RISE (Petsiuk 2018) draws 500 RANDOM BINARY MASKS (keep_prob=0.5) over the candidate cells, masks the dropped cells to 0, RE-RUNS the real ROM, and weights each mask by the masked output: importance(i)=(1/(N·p))·Σ y·m[i]. Faithfulness corr=0.67 @N=500; convergence corr grows 0.403→0.67 as N goes 62→500 (RISE variance ∝ 1/N). Every probe is a genuine emulator re-run (RAM→0 = the oracle's own occlude!), so RISE is apples-to-apples with the del/ins curves.",
     "rise_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[109]:occlude": 4.205777777777783,
       "ram[109]:set": 4.205777777777783,
       "ram[110]:occlude": 7.454222222222221,
@@ -138,11 +138,11 @@
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (--shard i --nshards n --shard-kind game): one Slurm array task per core game; or batched SOFT-STE masked re-runs over masks×cells×games on GPU (the forward is bit-exact to this HARD map).",
     "substrate": "jutari (Julia, HARD) — RISE (Petsiuk 2018) randomized-mask saliency: draw N random binary masks over the candidate RAM cells, mask the dropped cells to 0, RE-RUN the real ROM (bit-exact oracle machinery), weight each mask by the masked output. Every probe is a genuine emulator re-run; no gradient, no surrogate.",
     "triad": {
-      "F": 0.6780170530533524,
-      "M": 0.16666666666666666,
+      "F": 0.6695495086739554,
+      "M": 0.2222222222222222,
       "M_named_size": 18,
-      "M_note": "|U*|=3 (oracle movers) / |U_hat|=18 (method above-threshold)",
-      "M_true_minimal_size": 3,
+      "M_note": "|U*|=4 (oracle movers) / |U_hat|=18 (method above-threshold)",
+      "M_true_minimal_size": 4,
       "S": 0.9,
       "S_note": "held-out predictive fit: 9/10 held-out do(u) within ε=6.5 (calib=10, fit Δy≈0.652·attr+-2.098)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -160,7 +160,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@110)",
-  "timestamp": "1793018437",
-  "value": 0.6780170530533524,
+  "timestamp": "1797611197",
+  "value": 0.6695495086739554,
   "where": "local"
 }

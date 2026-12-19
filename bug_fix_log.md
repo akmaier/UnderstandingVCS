@@ -84,8 +84,56 @@ measured before/after, and any conformance (PXC) numbers that moved.
       seaquest (116–120) and space_invaders (8–96); atlantis 2, bowling and krull 0. At f105 hero's
       power bar and seaquest's oxygen bar are still filling and double_dunk shows its play-selection
       screen.
-- **Still open**: 7.4 (re-run the records, with enduro's new content byte; the e2e control and the
-  pilots also carry the old cause name), 7.5 (text).
+- **Records re-run** (`todo.md` 7.4; cluster jobs 784864/784865, lme51, 4 h 34 min and 4 h 14 min; all
+  31 runners rc=0). The worktree was at `988d1f6b`, which has the code of `21ce4c8d` (they differ only in
+  `todo.md`); the records' `commit` field says `988d1f6b`.
+  - Gotcha: run one process per runner over `--games scored`, as in October (jobs 780453/780454). The
+    runners also write combined files from the games of their own process (`*_core_summary.json`,
+    `A1_connectomics.json`, `A2_lesions.json`, `A3_tuning_all.json`, `A7_dimred_all.json`,
+    `A8_wholestate.json`, `na_audit_combined.json`, `gradxinput_deeplift_summary_*`); one process per
+    game leaves them with one game. fig3 and fig5 read them. A first submission by game (jobs
+    784861/784862) was cancelled for this.
+  - Against HEAD (`p2_regress_compare.py records`, 44 games): of the 1906 committed records 1598 changed
+    and 308 are identical; none was left unwritten. Per-cause values of causes other than the joystick
+    changed only in the 11 enduro value-output records (byte 59 -> 46, as the census said) and in 5
+    extremal-perturbation records (alien, ice_hockey, road_runner, video_pinball position; phoenix
+    value), whose mask search now meets a joystick cause with an effect. The npz per-cause arrays
+    (`oracle_abs_delta`, `occlusion_attr_per_cause`, `extremal_attr_per_cause`) change only at the
+    joystick entry. The other changed arrays are deletion/insertion curves, metrics, the patching
+    donors (NOOP at action 90), logit lens and the DAS source run.
+  - Gradient x input keeps byte 59 in enduro: its own `select_content_cell` (self-persistence, score
+    preferred) already picked a different byte from saliency in 34 games.
+- **Linear probing read only part of the interchange record's list** (fixed in `a903298e`; re-run as
+  job 1117804, lme51, 1 h 28 min). `oracle_transient_cells` took `extra.transient_downstream_cells` with
+  the regex `\[(.*?)\]`, which stops at the first "]"; names such as `score[3]@59` hold brackets. Hero
+  read no transient cell (should be 59, 60, 115) and frostbite only 4 (should be 4, 84–87). It now
+  parses the record as JSON and takes the trailing `@<idx>` of each name (all 48 DAS records checked;
+  the old regex differs only in these two games). Only these two probing records change. Separately,
+  the October probing records had read DAS records older than the committed ones (air_raid, enduro,
+  skiing and yars_revenge differ); the DAS transient lists of this re-run equal the committed ones in
+  all 44 games. Probing F 0.211 [0.137, 0.301] on 26 games -> 0.246 [0.167, 0.336] on 29; cells not
+  causally used 79 -> 93 (86 before the fix).
+- **Aggregates** (leaderboard, uncertainty, position_bootstrap, faithful_demo, plausibility_sensitivity;
+  `p2_regress_compare.py aggregates`: 427 values change at 3 decimals):
+  - all-output gap 0.324 [0.297, 0.351] -> 0.336 [0.309, 0.362], family means 0.709 / 0.384 -> 0.706 /
+    0.371; position gap 0.338 [0.293, 0.382] -> 0.344 [0.299, 0.388], family means 0.560 / 0.222 ->
+    0.554 / 0.210; value outputs only (Extended Data Table 4) -0.005 -> 0.019 [-0.037, 0.079].
+  - 16 methods change (per-method table in `NUMBERS_OF_RECORD.md`), e.g. saliency 0.361 -> 0.343
+    (value outputs 0.631 -> 0.599), KernelSHAP 0.650 -> 0.616, LIME 0.640 -> 0.608, RISE 0.544 ->
+    0.512, expected gradients 0.186 -> 0.170, occlusion 0.685 -> 0.683. Unchanged: A1–A8, ACDC, causal
+    scrubbing, DAS, dictionaries, path patching, SAE.
+  - Plausibility: Spearman -0.499 -> -0.510; alternatives -0.816 … -0.097 -> -0.800 … -0.098; still 12
+    methods in the convincing-not-faithful region.
+- **Figures and tables**: fig2, fig5, fig6 and Extended Data Fig. 1 change; fig1, fig7 and Extended Data
+  Fig. 2 render pixel-identical and were kept; fig3 and fig4 (not in the paper) were kept. Extended Data
+  Tables 2–6 change (Table 6: causes above the density floor +1 in the 28 games where the joystick moves
+  the position output). The self-check constants of `make_ed_tables.py` now hold the new values; the
+  paper text still quotes the old ones until 7.5.
+- **Not re-run**: the end-to-end gradient control (8–23 h per game) and
+  `compare/out/e2e_vs_single.{json,md}` still score against `joystick:RIGHT`. Their map categories do
+  not depend on the cause; the mean-F comparison does (single read, value outputs: 0.631 in those
+  files, 0.599 after this re-run). The pilot records (not aggregated) also keep the old cause name.
+- **Still open**: 7.5 (text).
 
 ### 📊 P2 regression follow-ups: frame-105 streams 44/44 unchanged; e2e pong does not fit in 24 h — 2026-12-15
 - **Streams**: `p2_stream_dump.jl` at 9103eb8e (the commit of the 44/44 xitari table) and at

@@ -1,7 +1,7 @@
 {
   "arrays": "saliency_bank_heist_position.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-saliency causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment (e.g. the vanishing position output).",
     "baseline": "none (vanilla saliency uses no baseline and no input weighting)",
@@ -17,14 +17,14 @@
       "ram[86]:set",
       "ram[86]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Vanilla saliency (|∂y/∂u|, bare gradient) is the baseline of the gradient family: Grad×Input adds u⊙, DeepLIFT adds (u−baseline)⊙ + completeness, SmoothGrad adds noise-averaging. On the one-hot content read all share the same constant ∂y/∂u=e_idx, so saliency already pins the self-byte; the siblings differ only in weighting/completeness, not in WHICH byte they top.",
     "content_ram_index": -1,
     "grad_l1": 1.0,
     "harness_positive_control": {
-      "deletion_auc": 0.09144664466446643,
-      "insertion_auc": 0.0865572668377949,
+      "deletion_auc": 0.09086115187087303,
+      "insertion_auc": 0.003935864514551235,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the vanilla-saliency numbers are then a true measurement, not a harness artefact.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -32,15 +32,15 @@
     },
     "method_ref": "vanilla gradient / saliency (Simonyan et al. 2014): attribution = |∂y/∂u|",
     "metrics": {
-      "deletion_auc": 0.008999511062217332,
-      "insertion_auc": 0.3346931915413765,
-      "pearson_corr": -0.1275533091121092,
+      "deletion_auc": 0.9050925925925924,
+      "insertion_auc": 0.48379629629629645,
+      "pearson_corr": -0.12787715410182038,
       "precision_at_k": 0.3333333333333333,
-      "spearman_corr": 0.4624047813530715,
+      "spearman_corr": 0.4574414378247186,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 24.0,
       "ram[12]:occlude": 16.0,
       "ram[12]:set": 16.0,
       "ram[28]:occlude": 10904.0,
@@ -57,7 +57,7 @@
     "output_note": "POSITION/INDEX output — the §1 caveat: the pixel value comes from a discrete sprite column (round/argmax), so there is no differentiable RAM read and the content-path gradient VANISHES (max|attr|=1.0, grad L1=1.0). The oracle has real causal signal here, so vanilla saliency scores near chance — the 'plausible ≠ faithful' contrast; the intervention oracle is the sole truth. This is the §7 'Fail (zero on index outputs)' prediction for vanilla gradient, in numbers.",
     "sal_max_abs": 1.0,
     "saliency_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[12]:occlude": 0.0,
       "ram[12]:set": 0.0,
       "ram[28]:occlude": 0.0,
@@ -80,7 +80,7 @@
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE saliency over outputs×causes×games on GPU; the forward is bit-exact to this map.",
     "substrate": "jutari (Julia) — Zygote content-path |∂y/∂u| over the RAM tape + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "testbed": {
-      "cause_density_above_floor": 8,
+      "cause_density_above_floor": 9,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -93,11 +93,11 @@
       "state_kind": "seeded_random_action_gameplay"
     },
     "triad": {
-      "F": -0.1275533091121092,
+      "F": -0.12787715410182038,
       "M": 1.0,
       "M_named_size": 2,
-      "M_note": "|U*|=8 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 8,
+      "M_note": "|U*|=9 (oracle movers) / |U_hat|=2 (method above-threshold)",
+      "M_true_minimal_size": 9,
       "S": 0.8333333333333334,
       "S_note": "held-out predictive fit: 5/6 held-out do(u) within ε=1090.4 (calib=6, fit Δy≈39.6·attr+32.4)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -115,7 +115,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r81c23",
-  "timestamp": "1793016413",
-  "value": -0.1275533091121092,
+  "timestamp": "1797609237",
+  "value": -0.12787715410182038,
   "where": "local"
 }

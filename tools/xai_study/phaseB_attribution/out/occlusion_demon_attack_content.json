@@ -1,7 +1,7 @@
 {
   "arrays": "occlusion_demon_attack_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-occlusion causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -42,13 +42,13 @@
       "ram[72]:set",
       "ram[72]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Occlusion vs the gradient family: vanilla saliency/Grad×Input/IG measure ∂y/∂u (vanish on index outputs); occlusion measures Δy under a real intervention (alive everywhere the perturbation is valid). Occlusion vs the full §1 oracle: occlusion probes ONE direction (occlude→0) at ONE baseline; the oracle mixes set+occlude+do — so occlusion is the coarse twin of the oracle.",
     "content_ram_index": 16,
     "harness_positive_control": {
-      "deletion_auc": 0.9120338397790052,
-      "insertion_auc": 0.7777106353591161,
+      "deletion_auc": 0.06256377551020409,
+      "insertion_auc": 0.7837372448979592,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the occlusion numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -57,17 +57,17 @@
     "intervention_note": "Occlusion is itself a (coarse, single-direction) intervention oracle (experiment_design.md §5 '≈ coarse intervention oracle'; §7 'Succeed/partial — faithful when the perturbation is a valid intervention'). Unlike the gradient family it does NOT vanish on the position/index output — the headline contrast.",
     "method_ref": "occlusion (Zeiler & Fergus 2014): attribution = |y(occlude u) − y(intact)|, a single-cause perturbation re-run on the true VCS",
     "metrics": {
-      "deletion_auc": 0.9120338397790052,
-      "insertion_auc": 0.9710808011049725,
-      "pearson_corr": 0.944998220546597,
+      "deletion_auc": 0.09317602040816328,
+      "insertion_auc": 0.9286352040816327,
+      "pearson_corr": 0.946130457830047,
       "precision_at_k": 0.6666666666666666,
-      "spearman_corr": 0.8705628387201343,
+      "spearman_corr": 0.8866287773277195,
       "topk": 3
     },
-    "occ_l1": 522.0,
+    "occ_l1": 586.0,
     "occ_max_abs": 181.0,
     "occlusion_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 64.0,
       "ram[114]:occlude": 0.0,
       "ram[114]:set": 0.0,
       "ram[13]:occlude": 0.0,
@@ -100,9 +100,9 @@
       "ram[72]:set": 0.0,
       "tia[COLUBK]:set": 0.0
     },
-    "occlusion_baseline": "0 (RAM cell / TIA register set to 0; joystick occluded == NOOP, the baseline trace)",
+    "occlusion_baseline": "0 (RAM cell / TIA register set to 0; joystick removed = NOOP for the whole window)",
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 63.0,
       "ram[114]:occlude": 0.0,
       "ram[114]:set": 0.0,
       "ram[13]:occlude": 0.0,
@@ -136,15 +136,15 @@
       "tia[COLUBK]:set": 0.0
     },
     "output_kind": "content",
-    "output_note": "OCCLUSION (Zeiler & Fergus 2014) is INTERVENTION-BASED: every attribution is |y(occlude u) − y(intact)| from a real-ROM re-run on the TRUE VCS, NOT a surrogate. occ max|attr|=181.0, occ L1=522.0, budget=99 real-ROM re-runs. CONTENT output: RAM byte 16 (the most causally-active candidate concept byte the oracle found at this state). Occlusion probes ONLY the occlude-to-0 direction, while the §1 oracle's per-cause map MIXES the set (base+17) and occlude (→0) modes plus a TIA/joystick do — so occlusion is a COARSE oracle (§5 '≈ coarse intervention oracle'): the occlude-mode causes line up, the set-mode causes can disagree. Expect high but not perfect corr=0.945 (precision@3=0.667). We REPORT the measured numbers; we do not assert corr=1.",
+    "output_note": "OCCLUSION (Zeiler & Fergus 2014) is INTERVENTION-BASED: every attribution is |y(occlude u) − y(intact)| from a real-ROM re-run on the TRUE VCS, NOT a surrogate. occ max|attr|=181.0, occ L1=586.0, budget=99 real-ROM re-runs. CONTENT output: RAM byte 16 (the most causally-active candidate concept byte the oracle found at this state). Occlusion probes ONLY the occlude-to-0 direction, while the §1 oracle's per-cause map MIXES the set (base+17) and occlude (→0) modes plus a TIA/joystick do — so occlusion is a COARSE oracle (§5 '≈ coarse intervention oracle'): the occlude-mode causes line up, the set-mode causes can disagree. Expect high but not perfect corr=0.946 (precision@3=0.667). We REPORT the measured numbers; we do not assert corr=1.",
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (E0-3) — --array=0-5%N over the 6 core games (--shard i --shard-kind game); each task re-runs the real ROM, no GPU needed.",
     "substrate": "jutari (Julia) — real-ROM single-cause occlusion + TRUE-VCS deletion/insertion re-runs (bit-exact oracle machinery). NO surrogate model.",
     "triad": {
-      "F": 0.944998220546597,
-      "M": 0.75,
-      "M_named_size": 4,
-      "M_note": "|U*|=3 (oracle movers) / |U_hat|=4 (method above-threshold)",
-      "M_true_minimal_size": 3,
+      "F": 0.946130457830047,
+      "M": 0.8,
+      "M_named_size": 5,
+      "M_note": "|U*|=4 (oracle movers) / |U_hat|=5 (method above-threshold)",
+      "M_true_minimal_size": 4,
       "S": 0.9375,
       "S_note": "held-out predictive fit: 15/16 held-out do(u) within ε=18.1 (calib=16, fit Δy≈1.128·attr+-3.458)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -162,7 +162,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@16)",
-  "timestamp": "1793017618",
-  "value": 0.944998220546597,
+  "timestamp": "1797610519",
+  "value": 0.946130457830047,
   "where": "local"
 }

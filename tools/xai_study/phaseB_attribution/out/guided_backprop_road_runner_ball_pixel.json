@@ -1,7 +1,7 @@
 {
   "arrays": "guided_backprop_road_runner_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "adebayo_sanity_check": {
       "failure_mode": "model_invariant_saliency_constant_jacobian",
@@ -57,11 +57,11 @@
       "ram[90]:set",
       "ram[90]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "gbp_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[24]:occlude": 0.0,
       "ram[24]:set": 0.0,
       "ram[32]:occlude": 0.0,
@@ -109,8 +109,8 @@
       "vanilla_precision_at_k": 0.0
     },
     "harness_positive_control": {
-      "deletion_auc": 0.9012619267466914,
-      "insertion_auc": 0.09202831640504772,
+      "deletion_auc": 0.8081379461113843,
+      "insertion_auc": 0.10482592774771822,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the Guided-BP numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -119,14 +119,14 @@
     "method_reference": "Springenberg et al. 2015 (Guided Backprop / deconvnet); sanity check: Adebayo et al. 2018.",
     "metrics": {
       "deletion_auc": 0.36524966261808367,
-      "insertion_auc": 0.7113360323886639,
+      "insertion_auc": 0.8493927125506072,
       "pearson_corr": 0.0,
       "precision_at_k": 0.0,
       "spearman_corr": 0.0,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 274.0,
       "ram[24]:occlude": 33.0,
       "ram[24]:set": 60.0,
       "ram[32]:occlude": 0.0,
@@ -177,7 +177,7 @@
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE guided gradients over outputs×causes×games on GPU; the forward is bit-exact to this map.",
     "substrate": "jutari (Julia) — Zygote content-path ∂y/∂u over the RAM tape, guided rule g⊙1[g>0] (suppress −grad), + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "testbed": {
-      "cause_density_above_floor": 11,
+      "cause_density_above_floor": 12,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -194,7 +194,7 @@
       "M": null,
       "M_named_size": 0,
       "M_note": "M undefined: method names nothing (all-zero attribution) at this state",
-      "M_true_minimal_size": 11,
+      "M_true_minimal_size": 12,
       "S": 0.15789473684210525,
       "S_note": "held-out predictive fit: 3/19 held-out do(u) within ε=77.9 (calib=19, fit Δy≈0.0·attr+81.263)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -212,7 +212,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r74c30",
-  "timestamp": "1793022210",
+  "timestamp": "1797615586",
   "value": 0.0,
   "where": "local"
 }

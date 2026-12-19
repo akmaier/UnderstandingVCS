@@ -1,7 +1,7 @@
 {
   "arrays": "kernelshap_frostbite_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-SHAP causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -53,7 +53,7 @@
       "ram[107]:set",
       "ram[107]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "KernelSHAP vs the gradient family: vanilla saliency/Grad×Input/IG measure ∂y/∂u (vanish on index outputs); KernelSHAP measures the Shapley value of each cell from real coalition re-runs (alive everywhere the perturbation is valid). KernelSHAP vs the §1 oracle: SHAP credits the average marginal contribution over coalitions (occlude→0 baseline only), so it is the SAMPLING-APPROXIMATION twin of the oracle — the §7 'Partial/Fail: baseline/sampling-dependent; approximations diverge' prediction, in numbers (reported, not asserted).",
     "content_ram_index": -1,
@@ -63,42 +63,42 @@
         {
           "completeness_residual": 0.0,
           "deletion_auc": 0.798436285936286,
-          "insertion_auc": 0.2798465423465423,
+          "insertion_auc": 0.2863733488733488,
           "n_coalitions": 64,
           "n_unique": 54,
-          "pearson_corr": 0.6857572327320021,
+          "pearson_corr": 0.6472474200077504,
           "precision_at_k": 0.6666666666666666,
-          "spearman_corr": 0.45933495354441467
+          "spearman_corr": 0.35544245981723555
         },
         {
           "completeness_residual": 4.547473508864641e-13,
           "deletion_auc": 0.7438325563325565,
-          "insertion_auc": 0.41634615384615375,
+          "insertion_auc": 0.42613636363636376,
           "n_coalitions": 128,
           "n_unique": 109,
-          "pearson_corr": 0.8131220475974141,
+          "pearson_corr": 0.7739849054736992,
           "precision_at_k": 0.6666666666666666,
-          "spearman_corr": 0.2756009721266488
+          "spearman_corr": 0.17956541525447453
         },
         {
           "completeness_residual": 4.547473508864641e-13,
           "deletion_auc": 0.7652389277389278,
-          "insertion_auc": 0.3402777777777778,
+          "insertion_auc": 0.34598873348873355,
           "n_coalitions": 256,
           "n_unique": 209,
-          "pearson_corr": 0.8255113181408991,
+          "pearson_corr": 0.7860645593908786,
           "precision_at_k": 0.6666666666666666,
-          "spearman_corr": 0.3354122469286024
+          "spearman_corr": 0.2368322233626583
         },
         {
           "completeness_residual": 4.547473508864641e-13,
           "deletion_auc": 0.8431787969425057,
-          "insertion_auc": 0.24857926221335985,
+          "insertion_auc": 0.24927716849451637,
           "n_coalitions": 512,
           "n_unique": 397,
-          "pearson_corr": 0.8040880317915734,
+          "pearson_corr": 0.7651263998399596,
           "precision_at_k": 0.6666666666666666,
-          "spearman_corr": 0.271496276797103
+          "spearman_corr": 0.17471229592327253
         }
       ]
     },
@@ -111,8 +111,8 @@
       "sum_phi": -2090.0000000000005
     },
     "harness_positive_control": {
-      "deletion_auc": 0.8001651126651128,
-      "insertion_auc": 0.2543997668997669,
+      "deletion_auc": 0.8040209790209791,
+      "insertion_auc": 0.2754467754467754,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the KernelSHAP numbers above are then a true measurement, not an artefact of the metric.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -121,15 +121,15 @@
     },
     "headline_metrics": {
       "deletion_auc": 0.8431787969425057,
-      "insertion_auc": 0.24857926221335985,
-      "pearson_corr": 0.8040880317915734,
+      "insertion_auc": 0.24927716849451637,
+      "pearson_corr": 0.7651263998399596,
       "precision_at_k": 0.6666666666666666,
-      "spearman_corr": 0.271496276797103,
+      "spearman_corr": 0.17471229592327253,
       "topk": 3
     },
     "method_ref": "KernelSHAP / Shapley sampling (Lundberg & Lee, NeurIPS 2017; Štrumbelj & Kononenko, KAIS 2014): sample coalitions from the Shapley kernel, re-run the true ROM with absent cells masked to 0, solve the efficiency-constrained weighted least squares for the SHAP values φ = attribution.",
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 1322.0,
       "ram[100]:occlude": 257.0,
       "ram[100]:set": 1212.0,
       "ram[102]:occlude": 257.0,
@@ -174,7 +174,7 @@
     "output_note": "POSITION/INDEX output (ball_pixel) — the §7 CONTRAST: unlike IG/saliency (which VANISH on position outputs because the pixel is a round/argmax sprite column with no differentiable RAM path), KernelSHAP — a BLACK-BOX perturb-and-re-run method — STILL produces a real attribution here. It masks the absent coalition cells to 0 and RE-RUNS the real ROM, reading the real pixel; no differentiation. Reported, not asserted to be large; the intervention oracle remains the sole truth.",
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (--shard i --nshards n --shard-kind game): one Slurm array task per core game; or batched SOFT-STE coalition re-runs over coalitions×games on GPU (the forward is bit-exact to this HARD map).",
     "shap_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[100]:occlude": 51.72735976387433,
       "ram[100]:set": 51.72735976387433,
       "ram[102]:occlude": 14.548304337909633,
@@ -239,7 +239,7 @@
     "shapley_kernel_note": "coalitions sampled with size s ~ p(s)∝(C−1)/(s·(C−s)); each row of the WLS is weighted by the Shapley kernel π(s)=(C−1)/(binom(C,s)·s·(C−s)) (Lundberg & Lee Theorem 2). Endpoints s∈{0,C} carry infinite weight ⇒ pinned exactly by the efficiency constraint (not sampled). A 1e-8 ridge stabilises rank-deficient designs.",
     "substrate": "jutari (Julia, HARD) — real-ROM coalition re-runs (bit-exact oracle machinery) + closed-form efficiency-constrained WLS solve. NO surrogate model: the value function IS the true emulator, so the only approximation is the coalition sampling + the additive (linear) SHAP model.",
     "testbed": {
-      "cause_density_above_floor": 23,
+      "cause_density_above_floor": 24,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -251,11 +251,11 @@
       "state_kind": "seeded_random_action_gameplay"
     },
     "triad": {
-      "F": 0.8040880317915734,
-      "M": 0.6052631578947368,
+      "F": 0.7651263998399596,
+      "M": 0.631578947368421,
       "M_named_size": 38,
-      "M_note": "|U*|=23 (oracle movers) / |U_hat|=38 (method above-threshold)",
-      "M_true_minimal_size": 23,
+      "M_note": "|U*|=24 (oracle movers) / |U_hat|=38 (method above-threshold)",
+      "M_true_minimal_size": 24,
       "S": 0.35,
       "S_note": "held-out predictive fit: 7/20 held-out do(u) within ε=248.5 (calib=20, fit Δy≈1.153·attr+261.88)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -272,7 +272,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r181c14",
-  "timestamp": "1793019346",
-  "value": 0.8040880317915734,
+  "timestamp": "1797612309",
+  "value": 0.7651263998399596,
   "where": "local"
 }

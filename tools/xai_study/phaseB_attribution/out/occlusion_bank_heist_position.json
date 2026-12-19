@@ -1,7 +1,7 @@
 {
   "arrays": "occlusion_bank_heist_position.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-occlusion causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -22,13 +22,13 @@
       "ram[86]:set",
       "ram[86]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Occlusion vs the gradient family: vanilla saliency/Grad×Input/IG measure ∂y/∂u (vanish on index outputs); occlusion measures Δy under a real intervention (alive everywhere the perturbation is valid). Occlusion vs the full §1 oracle: occlusion probes ONE direction (occlude→0) at ONE baseline; the oracle mixes set+occlude+do — so occlusion is the coarse twin of the oracle.",
     "content_ram_index": -1,
     "harness_positive_control": {
-      "deletion_auc": 0.09144664466446643,
-      "insertion_auc": 0.0865572668377949,
+      "deletion_auc": 0.09086115187087303,
+      "insertion_auc": 0.003935864514551235,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the occlusion numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -37,17 +37,17 @@
     "intervention_note": "Occlusion is itself a (coarse, single-direction) intervention oracle (experiment_design.md §5 '≈ coarse intervention oracle'; §7 'Succeed/partial — faithful when the perturbation is a valid intervention'). Unlike the gradient family it does NOT vanish on the position/index output — the headline contrast.",
     "method_ref": "occlusion (Zeiler & Fergus 2014): attribution = |y(occlude u) − y(intact)|, a single-cause perturbation re-run on the true VCS",
     "metrics": {
-      "deletion_auc": 0.17414098801662992,
-      "insertion_auc": 0.003255685986793837,
-      "pearson_corr": 0.6763489411706871,
+      "deletion_auc": 0.17341495475666432,
+      "insertion_auc": 0.0034773171924675967,
+      "pearson_corr": 0.676186290793101,
       "precision_at_k": 0.3333333333333333,
-      "spearman_corr": 0.8629014604700141,
+      "spearman_corr": 0.8264877519646444,
       "topk": 3
     },
-    "occ_l1": 22024.0,
+    "occ_l1": 22048.0,
     "occ_max_abs": 10904.0,
     "occlusion_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 24.0,
       "ram[12]:occlude": 16.0,
       "ram[12]:set": 16.0,
       "ram[28]:occlude": 10904.0,
@@ -60,9 +60,9 @@
       "ram[8]:set": 88.0,
       "tia[COLUBK]:set": 0.0
     },
-    "occlusion_baseline": "0 (RAM cell / TIA register set to 0; joystick occluded == NOOP, the baseline trace)",
+    "occlusion_baseline": "0 (RAM cell / TIA register set to 0; joystick removed = NOOP for the whole window)",
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 24.0,
       "ram[12]:occlude": 16.0,
       "ram[12]:set": 16.0,
       "ram[28]:occlude": 10904.0,
@@ -76,11 +76,11 @@
       "tia[COLUBK]:set": 0.0
     },
     "output_kind": "position",
-    "output_note": "OCCLUSION (Zeiler & Fergus 2014) is INTERVENTION-BASED: every attribution is |y(occlude u) − y(intact)| from a real-ROM re-run on the TRUE VCS, NOT a surrogate. occ max|attr|=10900.0, occ L1=22000.0, budget=39 real-ROM re-runs. POSITION/INDEX output (a discrete sprite-column pixel via round/argmax): the gradient methods (vanilla saliency / Grad×Input / IG) VANISH here (∂y/∂u≡0, the §1 caveat) and score near chance. Occlusion, being a valid intervention, RECOVERS the true causal bytes — measured corr=0.676, precision@3=0.333, del_auc=0.17414098801662992, ins_auc=0.003255685986793837. This is the §7 'Succeed/partial — faithful when the perturbation is a valid intervention' prediction, and the headline contrast with the vanishing gradients, in numbers.",
+    "output_note": "OCCLUSION (Zeiler & Fergus 2014) is INTERVENTION-BASED: every attribution is |y(occlude u) − y(intact)| from a real-ROM re-run on the TRUE VCS, NOT a surrogate. occ max|attr|=10900.0, occ L1=22000.0, budget=39 real-ROM re-runs. POSITION/INDEX output (a discrete sprite-column pixel via round/argmax): the gradient methods (vanilla saliency / Grad×Input / IG) VANISH here (∂y/∂u≡0, the §1 caveat) and score near chance. Occlusion, being a valid intervention, RECOVERS the true causal bytes — measured corr=0.676, precision@3=0.333, del_auc=0.17341495475666432, ins_auc=0.0034773171924675967. This is the §7 'Succeed/partial — faithful when the perturbation is a valid intervention' prediction, and the headline contrast with the vanishing gradients, in numbers.",
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (E0-3) — --array=0-5%N over the 6 core games (--shard i --shard-kind game); each task re-runs the real ROM, no GPU needed.",
     "substrate": "jutari (Julia) — real-ROM single-cause occlusion + TRUE-VCS deletion/insertion re-runs (bit-exact oracle machinery). NO surrogate model.",
     "testbed": {
-      "cause_density_above_floor": 8,
+      "cause_density_above_floor": 9,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -92,11 +92,11 @@
       "state_kind": "seeded_random_action_gameplay"
     },
     "triad": {
-      "F": 0.6763489411706871,
+      "F": 0.676186290793101,
       "M": 1.0,
-      "M_named_size": 8,
-      "M_note": "|U*|=8 (oracle movers) / |U_hat|=8 (method above-threshold)",
-      "M_true_minimal_size": 8,
+      "M_named_size": 9,
+      "M_note": "|U*|=9 (oracle movers) / |U_hat|=9 (method above-threshold)",
+      "M_true_minimal_size": 9,
       "S": 0.8333333333333334,
       "S_note": "held-out predictive fit: 5/6 held-out do(u) within ε=1090.4 (calib=6, fit Δy≈0.002·attr+34.691)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -114,7 +114,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r81c23",
-  "timestamp": "1793016388",
-  "value": 0.6763489411706871,
+  "timestamp": "1797609242",
+  "value": 0.676186290793101,
   "where": "local"
 }

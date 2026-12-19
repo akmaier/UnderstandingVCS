@@ -1,7 +1,7 @@
 {
   "arrays": "guided_backprop_assault_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "adebayo_sanity_check": {
       "failure_mode": "model_invariant_saliency_constant_jacobian",
@@ -61,11 +61,11 @@
       "ram[110]:set",
       "ram[110]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 39,
     "gbp_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[0]:occlude": 0.0,
       "ram[0]:set": 0.0,
       "ram[101]:occlude": 0.0,
@@ -113,12 +113,12 @@
       "delta_pearson_guided_minus_vanilla": 0.0,
       "guided_equals_vanilla": true,
       "interpretation": "Guided BP = vanilla |∂y/∂u| with negative-gradient suppression. On the VCS the explained output is a one-hot RAM read (a LINEAR unit, ∂y/∂u ≥ 0) and the soft emulator has NO deep ReLU stack, so the suppression removes nothing ⇒ Guided BP DEGENERATES to saliency (Δpearson = 0). The negative-suppression rule IS wired (it provably rectifies a mixed-sign surrogate — see guided_demo_rectifies); it simply has nothing to do on this substrate. This is the honest finding the DoD asks for.",
-      "vanilla_pearson": -0.057225058769929046,
+      "vanilla_pearson": -0.06690046300401647,
       "vanilla_precision_at_k": 0.0
     },
     "harness_positive_control": {
-      "deletion_auc": 0.5978997289972899,
-      "insertion_auc": 0.2858594657375144,
+      "deletion_auc": 0.6217092528068138,
+      "insertion_auc": 0.28053619821912495,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the Guided-BP numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -127,14 +127,14 @@
     "method_reference": "Springenberg et al. 2015 (Guided Backprop / deconvnet); sanity check: Adebayo et al. 2018.",
     "metrics": {
       "deletion_auc": 0.3154761904761905,
-      "insertion_auc": 0.8810975609756101,
-      "pearson_corr": -0.057225058769929046,
+      "insertion_auc": 0.9550425861401473,
+      "pearson_corr": -0.06690046300401647,
       "precision_at_k": 0.0,
-      "spearman_corr": -0.0819992253062166,
+      "spearman_corr": -0.09095683101526132,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 191.0,
       "ram[0]:occlude": 0.0,
       "ram[0]:set": 0.0,
       "ram[101]:occlude": 191.0,
@@ -182,13 +182,13 @@
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE guided gradients over outputs×causes×games on GPU; the forward is bit-exact to this map.",
     "substrate": "jutari (Julia) — Zygote content-path ∂y/∂u over the RAM tape, guided rule g⊙1[g>0] (suppress −grad), + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "triad": {
-      "F": -0.057225058769929046,
+      "F": -0.06690046300401647,
       "M": 1.0,
       "M_named_size": 2,
-      "M_note": "|U*|=5 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 5,
-      "S": 0.8571428571428571,
-      "S_note": "held-out predictive fit: 18/21 held-out do(u) within ε=19.1 (calib=21, fit Δy≈-2.45·attr+2.45)",
+      "M_note": "|U*|=6 (oracle movers) / |U_hat|=2 (method above-threshold)",
+      "M_true_minimal_size": 6,
+      "S": 0.8095238095238095,
+      "S_note": "held-out predictive fit: 17/21 held-out do(u) within ε=19.1 (calib=21, fit Δy≈-2.45·attr+2.45)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     },
     "y_full": 55.0
@@ -204,7 +204,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@39)",
-  "timestamp": "1793016088",
-  "value": -0.057225058769929046,
+  "timestamp": "1797608949",
+  "value": -0.06690046300401647,
   "where": "local"
 }

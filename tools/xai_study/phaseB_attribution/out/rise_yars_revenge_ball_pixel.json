@@ -1,7 +1,7 @@
 {
   "arrays": "rise_yars_revenge_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-RISE causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -40,7 +40,7 @@
       "ram[99]:set",
       "ram[99]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "convergence_sweep": {
@@ -48,41 +48,41 @@
       "points": [
         {
           "deletion_auc": 0.9629754417490267,
-          "insertion_auc": 0.08756364180892486,
+          "insertion_auc": 0.0947514225816113,
           "n_masks": 62,
-          "pearson_corr": -0.04338344351463188,
+          "pearson_corr": -0.04390234371389931,
           "precision_at_k": 0.3333333333333333,
-          "spearman_corr": 0.09786891529139492
+          "spearman_corr": 0.003841334680806434
         },
         {
           "deletion_auc": 0.9684411500449236,
-          "insertion_auc": 0.079177897574124,
+          "insertion_auc": 0.0908580413297395,
           "n_masks": 125,
-          "pearson_corr": -0.03100075634294939,
+          "pearson_corr": -0.031464121876144405,
           "precision_at_k": 0.3333333333333333,
-          "spearman_corr": 0.2975744046022143
+          "spearman_corr": 0.19846895850833243
         },
         {
           "deletion_auc": 0.9661200958370769,
-          "insertion_auc": 0.08127433363282423,
+          "insertion_auc": 0.08846211440551068,
           "n_masks": 250,
-          "pearson_corr": -0.019797637229847433,
+          "pearson_corr": -0.020219027674731813,
           "precision_at_k": 0.3333333333333333,
-          "spearman_corr": 0.16928677239592635
+          "spearman_corr": 0.07554624872252654
         },
         {
           "deletion_auc": 0.958707696915244,
-          "insertion_auc": 0.09025905959868231,
+          "insertion_auc": 0.09272985923929325,
           "n_masks": 500,
-          "pearson_corr": -0.018372796387221946,
+          "pearson_corr": -0.018793829998160375,
           "precision_at_k": 0.3333333333333333,
-          "spearman_corr": -0.06083743382978603
+          "spearman_corr": -0.14853160765784876
         }
       ]
     },
     "harness_positive_control": {
       "deletion_auc": 0.9418987720874513,
-      "insertion_auc": 0.13271188978736145,
+      "insertion_auc": 0.13349805330937406,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the RISE numbers above are then a true measurement, not an artefact of the metric.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -91,14 +91,14 @@
     },
     "headline_metrics": {
       "deletion_auc": 0.958707696915244,
-      "insertion_auc": 0.09025905959868231,
-      "pearson_corr": -0.018372796387221946,
+      "insertion_auc": 0.09272985923929325,
+      "pearson_corr": -0.018793829998160375,
       "precision_at_k": 0.3333333333333333,
-      "spearman_corr": -0.06083743382978603,
+      "spearman_corr": -0.14853160765784876,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 104.0,
       "ram[26]:occlude": 3628.0,
       "ram[26]:set": 432.0,
       "ram[31]:occlude": 104.0,
@@ -130,7 +130,7 @@
     "output_kind": "position",
     "output_note": "POSITION/INDEX output (ball_pixel) — the §7 CONTRAST: unlike IG/saliency (which VANISH on position outputs because the pixel is a round/argmax sprite column with no differentiable RAM path), RISE — a BLACK-BOX perturb-and-re-run method — STILL produces a real attribution here. It masks candidate RAM cells to 0 and RE-RUNS the real ROM, reading the real pixel; no differentiation needed. Reported, not asserted to be large; the intervention oracle remains the sole truth.",
     "rise_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[26]:occlude": 1631.8633846153848,
       "ram[26]:set": 1631.8633846153848,
       "ram[31]:occlude": 119.84861538461519,
@@ -162,7 +162,7 @@
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (--shard i --nshards n --shard-kind game): one Slurm array task per core game; or batched SOFT-STE masked re-runs over masks×cells×games on GPU (the forward is bit-exact to this HARD map).",
     "substrate": "jutari (Julia, HARD) — RISE (Petsiuk 2018) randomized-mask saliency: draw N random binary masks over the candidate RAM cells, mask the dropped cells to 0, RE-RUN the real ROM (bit-exact oracle machinery), weight each mask by the masked output. Every probe is a genuine emulator re-run; no gradient, no surrogate.",
     "testbed": {
-      "cause_density_above_floor": 9,
+      "cause_density_above_floor": 10,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -174,11 +174,11 @@
       "state_kind": "seeded_random_action_gameplay"
     },
     "triad": {
-      "F": -0.018372796387221946,
-      "M": 0.34615384615384615,
+      "F": -0.018793829998160375,
+      "M": 0.38461538461538464,
       "M_named_size": 26,
-      "M_note": "|U*|=9 (oracle movers) / |U_hat|=26 (method above-threshold)",
-      "M_true_minimal_size": 9,
+      "M_note": "|U*|=10 (oracle movers) / |U_hat|=26 (method above-threshold)",
+      "M_true_minimal_size": 10,
       "S": 0.0,
       "S_note": "held-out predictive fit: 0/14 held-out do(u) within ε=362.8 (calib=14, fit Δy≈-2.79·attr+2747.627)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -196,7 +196,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r84c6",
-  "timestamp": "1793026356",
-  "value": -0.018372796387221946,
+  "timestamp": "1797620085",
+  "value": -0.018793829998160375,
   "where": "local"
 }

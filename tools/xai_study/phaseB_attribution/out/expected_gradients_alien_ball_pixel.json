@@ -1,7 +1,7 @@
 {
   "arrays": "expected_gradients_alien_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-EG causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "cause_names": [
@@ -18,13 +18,13 @@
       "ram[64]:set",
       "ram[64]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_byte_strictly_constant_over_D": false,
     "content_byte_value": -1,
     "content_ram_index": -1,
     "eg_attr_mean_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[32]:occlude": 0.0,
       "ram[32]:set": 0.0,
       "ram[45]:occlude": 0.0,
@@ -42,8 +42,8 @@
     "eg_samples": 64,
     "eg_self_baseline_invariant": false,
     "harness_positive_control": {
-      "deletion_auc": 0.9059065934065933,
-      "insertion_auc": 0.2857142857142857,
+      "deletion_auc": 0.9077757685352622,
+      "insertion_auc": 0.2472875226039783,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the EG numbers above are a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -52,9 +52,9 @@
     },
     "headline_metrics": {
       "completeness_err": 0.0,
-      "deletion_auc": 0.5737514518002323,
+      "deletion_auc": 0.42397660818713445,
       "eg_max_abs": 0.0,
-      "insertion_auc": 0.5574912891986062,
+      "insertion_auc": 0.8709273182957392,
       "pearson_corr": 0.0,
       "precision_at_k": 0.0,
       "spearman_corr": 0.0,
@@ -64,7 +64,7 @@
     "method_definition": "EG_i(x) = E_{x'~D, α~U(0,1)}[(x_i−x'_i)·∂y/∂x_i|_{x'+α(x−x')}], Monte-Carlo over 64 reference draws per run; D = 90 genuine VCS RAM states (E0-2 recorder, frames 1..90).",
     "n_refs_self_differs": -1,
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 124.0,
       "ram[32]:occlude": 0.0,
       "ram[32]:set": 0.0,
       "ram[45]:occlude": 78.0,
@@ -103,7 +103,7 @@
       "per_seed": [
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[32]:occlude": 0.0,
             "ram[32]:set": 0.0,
             "ram[45]:occlude": 0.0,
@@ -119,9 +119,9 @@
             "tia[COLUBK]:set": 0.0
           },
           "completeness_err": 0.0,
-          "deletion_auc": 0.5737514518002323,
+          "deletion_auc": 0.42397660818713445,
           "eg_max_abs": 0.0,
-          "insertion_auc": 0.5574912891986062,
+          "insertion_auc": 0.8709273182957392,
           "pearson_corr": 0.0,
           "precision_at_k": 0.0,
           "seed": 0,
@@ -131,7 +131,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[32]:occlude": 0.0,
             "ram[32]:set": 0.0,
             "ram[45]:occlude": 0.0,
@@ -147,9 +147,9 @@
             "tia[COLUBK]:set": 0.0
           },
           "completeness_err": 0.0,
-          "deletion_auc": 0.5737514518002323,
+          "deletion_auc": 0.42397660818713445,
           "eg_max_abs": 0.0,
-          "insertion_auc": 0.5574912891986062,
+          "insertion_auc": 0.8709273182957392,
           "pearson_corr": 0.0,
           "precision_at_k": 0.0,
           "seed": 1,
@@ -159,7 +159,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[32]:occlude": 0.0,
             "ram[32]:set": 0.0,
             "ram[45]:occlude": 0.0,
@@ -175,9 +175,9 @@
             "tia[COLUBK]:set": 0.0
           },
           "completeness_err": 0.0,
-          "deletion_auc": 0.5737514518002323,
+          "deletion_auc": 0.42397660818713445,
           "eg_max_abs": 0.0,
-          "insertion_auc": 0.5574912891986062,
+          "insertion_auc": 0.8709273182957392,
           "pearson_corr": 0.0,
           "precision_at_k": 0.0,
           "seed": 2,
@@ -187,7 +187,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[32]:occlude": 0.0,
             "ram[32]:set": 0.0,
             "ram[45]:occlude": 0.0,
@@ -203,9 +203,9 @@
             "tia[COLUBK]:set": 0.0
           },
           "completeness_err": 0.0,
-          "deletion_auc": 0.5737514518002323,
+          "deletion_auc": 0.42397660818713445,
           "eg_max_abs": 0.0,
-          "insertion_auc": 0.5574912891986062,
+          "insertion_auc": 0.8709273182957392,
           "pearson_corr": 0.0,
           "precision_at_k": 0.0,
           "seed": 3,
@@ -215,7 +215,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[32]:occlude": 0.0,
             "ram[32]:set": 0.0,
             "ram[45]:occlude": 0.0,
@@ -231,9 +231,9 @@
             "tia[COLUBK]:set": 0.0
           },
           "completeness_err": 0.0,
-          "deletion_auc": 0.5737514518002323,
+          "deletion_auc": 0.42397660818713445,
           "eg_max_abs": 0.0,
-          "insertion_auc": 0.5574912891986062,
+          "insertion_auc": 0.8709273182957392,
           "pearson_corr": 0.0,
           "precision_at_k": 0.0,
           "seed": 4,
@@ -247,7 +247,7 @@
     },
     "substrate": "jutari (Julia) — Zygote Expected Gradients (Erion 2021) over the RAM tape with a reference distribution of real states + TRUE-VCS deletion/insertion re-runs.",
     "testbed": {
-      "cause_density_above_floor": 6,
+      "cause_density_above_floor": 7,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -266,9 +266,9 @@
       "M": null,
       "M_named_size": 0,
       "M_note": "M undefined: method names nothing (all-zero attribution) at this state",
-      "M_true_minimal_size": 6,
+      "M_true_minimal_size": 7,
       "S": 0.14285714285714285,
-      "S_note": "held-out predictive fit: 1/7 held-out do(u) within ε=9.7 (calib=7, fit Δy≈0.0·attr+22.0)",
+      "S_note": "held-out predictive fit: 1/7 held-out do(u) within ε=12.4 (calib=7, fit Δy≈0.0·attr+22.0)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     },
     "vs_single_baseline_ig": {
@@ -277,8 +277,8 @@
       "delta_precision_at_k": 0.0,
       "ig_baseline": "zeros",
       "ig_completeness_err": 0.0,
-      "ig_deletion_auc": 0.5737514518002323,
-      "ig_insertion_auc": 0.5574912891986062,
+      "ig_deletion_auc": 0.42397660818713445,
+      "ig_insertion_auc": 0.8709273182957392,
       "ig_max_abs": 0.0,
       "ig_pearson": 0.0,
       "ig_precision_at_k": 0.0,
@@ -298,7 +298,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": 0.0,
   "target_output": "screen_region(n_changed_px)@r64c78",
-  "timestamp": "1793015980",
+  "timestamp": "1797608801",
   "value": 0.0,
   "where": "local"
 }

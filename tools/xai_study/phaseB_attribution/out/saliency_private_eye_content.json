@@ -1,7 +1,7 @@
 {
   "arrays": "saliency_private_eye_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-saliency causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment (e.g. the vanishing position output).",
     "baseline": "none (vanilla saliency uses no baseline and no input weighting)",
@@ -55,7 +55,7 @@
       "ram[97]:set",
       "ram[97]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Vanilla saliency (|∂y/∂u|, bare gradient) is the baseline of the gradient family: Grad×Input adds u⊙, DeepLIFT adds (u−baseline)⊙ + completeness, SmoothGrad adds noise-averaging. On the one-hot content read all share the same constant ∂y/∂u=e_idx, so saliency already pins the self-byte; the siblings differ only in weighting/completeness, not in WHICH byte they top.",
     "content_ram_index": 68,
@@ -78,7 +78,7 @@
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[38]:occlude": 0.0,
       "ram[38]:set": 0.0,
       "ram[39]:occlude": 0.0,
@@ -133,7 +133,7 @@
     "output_note": "CONTENT output: RAM byte 68 read one-hot through soft_ram_peek (∂y/∂ram[68]=1) — the most causally-active candidate concept byte the oracle found at this state. The STE gradient is ALIVE (grad L1=1.0), so vanilla saliency puts its mass on this self-byte (precision@1 vs the self-byte=1). Whether that equals the ORACLE's top cause is the FAITHFULNESS question: saliency answers 'what is y a function of NOW' (the self-byte), the oracle 'what CAUSES y over the horizon' (possibly an upstream byte) — measured corr=0.758, precision@3=1.0. Vanilla saliency has NO input weighting and NO completeness (unlike Grad×Input/DeepLIFT) — the bare gradient baseline.",
     "sal_max_abs": 1.0,
     "saliency_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[38]:occlude": 0.0,
       "ram[38]:set": 0.0,
       "ram[39]:occlude": 0.0,
@@ -209,7 +209,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@68)",
-  "timestamp": "1793020889",
+  "timestamp": "1797613788",
   "value": 0.757645073690618,
   "where": "local"
 }

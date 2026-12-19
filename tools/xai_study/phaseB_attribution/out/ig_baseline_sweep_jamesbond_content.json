@@ -1,14 +1,14 @@
 {
   "arrays": "ig_baseline_sweep_jamesbond_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-IG causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "baseline_sweep": {
       "baselines": [
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[111]:occlude": 0.0,
             "ram[111]:set": 0.0,
             "ram[25]:occlude": 0.0,
@@ -39,18 +39,18 @@
           },
           "baseline": "zeros",
           "completeness_err": 0.0,
-          "deletion_auc": 0.9821428571428571,
+          "deletion_auc": 0.966736694677871,
           "ig_max_abs": 36.0,
-          "insertion_auc": 0.05357142857142857,
-          "pearson_corr": 0.747414973101606,
-          "precision_at_k": 1.0,
-          "spearman_corr": 0.9993138935727439,
+          "insertion_auc": 0.13354341736694675,
+          "pearson_corr": 0.7460635305399267,
+          "precision_at_k": 0.6666666666666666,
+          "spearman_corr": 0.8310848857286045,
           "topk": 3,
           "y_baseline": 0.0
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[111]:occlude": 0.0,
             "ram[111]:set": 0.0,
             "ram[25]:occlude": 0.0,
@@ -81,18 +81,18 @@
           },
           "baseline": "mean_ram",
           "completeness_err": 0.0,
-          "deletion_auc": 0.9821428571428571,
+          "deletion_auc": 0.966736694677871,
           "ig_max_abs": 41.671875,
-          "insertion_auc": 0.05357142857142857,
-          "pearson_corr": 0.7474149731016063,
-          "precision_at_k": 1.0,
-          "spearman_corr": 0.9993138935727439,
+          "insertion_auc": 0.13354341736694675,
+          "pearson_corr": 0.7460635305399267,
+          "precision_at_k": 0.6666666666666666,
+          "spearman_corr": 0.8310848857286045,
           "topk": 3,
           "y_baseline": 77.671875
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[111]:occlude": 0.0,
             "ram[111]:set": 0.0,
             "ram[25]:occlude": 0.0,
@@ -123,18 +123,18 @@
           },
           "baseline": "random",
           "completeness_err": 0.0,
-          "deletion_auc": 0.9821428571428571,
+          "deletion_auc": 0.966736694677871,
           "ig_max_abs": 215.0,
-          "insertion_auc": 0.05357142857142857,
-          "pearson_corr": 0.7474149731016057,
-          "precision_at_k": 1.0,
-          "spearman_corr": 0.9993138935727439,
+          "insertion_auc": 0.13354341736694675,
+          "pearson_corr": 0.7460635305399267,
+          "precision_at_k": 0.6666666666666666,
+          "spearman_corr": 0.8310848857286045,
           "topk": 3,
           "y_baseline": 251.0
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[111]:occlude": 0.0,
             "ram[111]:set": 0.0,
             "ram[25]:occlude": 0.0,
@@ -165,20 +165,20 @@
           },
           "baseline": "real_alt",
           "completeness_err": 0.0,
-          "deletion_auc": 0.9821428571428571,
+          "deletion_auc": 0.966736694677871,
           "ig_max_abs": 1.0,
-          "insertion_auc": 0.05357142857142857,
-          "pearson_corr": 0.7474149731016062,
-          "precision_at_k": 1.0,
-          "spearman_corr": 0.9993138935727439,
+          "insertion_auc": 0.13354341736694675,
+          "pearson_corr": 0.7460635305399268,
+          "precision_at_k": 0.6666666666666666,
+          "spearman_corr": 0.8310848857286045,
           "topk": 3,
           "y_baseline": 35.0
         }
       ],
       "completeness_err_max": 0.0,
-      "corr_max": 0.7474149731016063,
-      "corr_min": 0.7474149731016057,
-      "corr_sensitivity": 6.661338147750939e-16,
+      "corr_max": 0.7460635305399268,
+      "corr_min": 0.7460635305399267,
+      "corr_sensitivity": 1.1102230246251565e-16,
       "definitions": {
         "mean_ram": "constant baseline = mean(x) per byte (the 'average input')",
         "random": "one uniform-random RAM draw ∈ 0..255 (seed=0+9973)",
@@ -190,8 +190,8 @@
       "ig_max_abs_min": 1.0,
       "interpretation": "IG is baseline-sensitive (Sundararajan §3; Kapishnikov 2021; Sturmfels 2020) — and the VCS content path lets us say PRECISELY in what. The raw attribution MAGNITUDE moves a lot: IG_i = (x_i−x0_i)·∂y/∂x_i, so max|IG| ranges 1.0…215.0 across the four baselines (the (x−x0) factor), and the completeness reference y(x0) changes too. BUT the faithfulness CORR/RANKING is INVARIANT here (Δcorr=0.0): the forward-exact one-hot read makes ∂y/∂x = e_idx a CONSTANT (independent of x and the path), so every baseline puts ALL of IG's nonzero mass on the SAME content byte ⇒ the per-cause ranking, hence corr/precision@k/del-ins, does not move. The ONE way the baseline changes the RANKING is the DEGENERACY: when a baseline byte EQUALS the content byte's value, (x−x0)=0 there and IG VANISHES at the only cell it could rank (the `zeros` baseline on a 0-valued content byte) — `n_baselines_ig_alive` flags it; on-distribution baselines avoid it. Net: on this differentiable substrate IG's faithfulness is robust to the baseline EXCEPT at the degeneracy — a sharper, measured version of the textbook 'IG is baseline-sensitive' caveat.",
       "n_baselines_ig_alive": 4,
-      "precision_at_k_max": 1.0,
-      "precision_at_k_min": 1.0,
+      "precision_at_k_max": 0.6666666666666666,
+      "precision_at_k_min": 0.6666666666666666,
       "y_baseline_max": 251.0,
       "y_baseline_min": 0.0
     },
@@ -223,12 +223,12 @@
       "ram[111]:set",
       "ram[111]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 27,
     "harness_positive_control": {
-      "deletion_auc": 0.9821428571428571,
-      "insertion_auc": 0.05357142857142857,
+      "deletion_auc": 0.07387955182072828,
+      "insertion_auc": 0.13004201680672267,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the IG numbers above are then a true measurement, not an artefact of the metric.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -238,16 +238,16 @@
     "headline_baseline": "zeros",
     "headline_metrics": {
       "completeness_err": 0.0,
-      "deletion_auc": 0.9821428571428571,
-      "insertion_auc": 0.05357142857142857,
-      "pearson_corr": 0.747414973101606,
-      "precision_at_k": 1.0,
-      "spearman_corr": 0.9993138935727439,
+      "deletion_auc": 0.966736694677871,
+      "insertion_auc": 0.13354341736694675,
+      "pearson_corr": 0.7460635305399267,
+      "precision_at_k": 0.6666666666666666,
+      "spearman_corr": 0.8310848857286045,
       "topk": 3
     },
     "ig_steps": 64,
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 8.0,
       "ram[111]:occlude": 0.0,
       "ram[111]:set": 0.0,
       "ram[25]:occlude": 0.0,
@@ -281,11 +281,11 @@
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE IG over outputs×causes×games×baselines on GPU; the forward is bit-exact to this map.",
     "substrate": "jutari (Julia) — Zygote Integrated Gradients over the RAM tape + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "triad": {
-      "F": 0.747414973101606,
+      "F": 0.7460635305399267,
       "M": 1.0,
       "M_named_size": 2,
-      "M_note": "|U*|=2 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 2,
+      "M_note": "|U*|=3 (oracle movers) / |U_hat|=2 (method above-threshold)",
+      "M_true_minimal_size": 3,
       "S": 0.9285714285714286,
       "S_note": "held-out predictive fit: 13/14 held-out do(u) within ε=22.0 (calib=14, fit Δy≈0.472·attr+0.0)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -303,7 +303,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@27)",
-  "timestamp": "1793019740",
-  "value": 0.747414973101606,
+  "timestamp": "1797612760",
+  "value": 0.7460635305399267,
   "where": "local"
 }

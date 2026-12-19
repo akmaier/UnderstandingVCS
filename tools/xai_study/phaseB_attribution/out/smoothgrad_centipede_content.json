@@ -1,7 +1,7 @@
 {
   "arrays": "smoothgrad_centipede_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-SmoothGrad causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run. NaN = a genuinely flat experiment.",
     "cause_names": [
@@ -24,12 +24,12 @@
       "ram[118]:set",
       "ram[118]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 110,
     "harness_positive_control": {
-      "deletion_auc": 0.3753623188405797,
-      "insertion_auc": 0.8760869565217388,
+      "deletion_auc": 0.4253623188405798,
+      "insertion_auc": 0.8282608695652174,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the SmoothGrad numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -37,14 +37,14 @@
     },
     "metrics": {
       "deletion_auc": 0.40942028985507256,
-      "insertion_auc": 0.8992753623188403,
-      "pearson_corr": -0.09579551437222157,
+      "insertion_auc": 0.9239130434782608,
+      "pearson_corr": -0.09945313965319584,
       "precision_at_k": 0.0,
-      "spearman_corr": -0.13948208816291768,
+      "spearman_corr": -0.16537964611894462,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 3.0,
       "ram[109]:occlude": 0.0,
       "ram[109]:set": 0.0,
       "ram[110]:occlude": 0.0,
@@ -69,7 +69,7 @@
     "output_note": "CONTENT output: RAM byte 110 read one-hot through soft_ram_peek (∂y/∂ram[110]=1) — the most causally-active candidate concept byte the oracle found at this state. The STE gradient is alive, so SmoothGrad concentrates on this TRUE causal byte (precision@1=0.0). With NO IG (x−baseline) factor, SG is alive even when the byte equals the IG baseline. Smoothing leaves the one-hot mass on the byte (it denoises an already-concentrated map): Δcorr vs vanilla = 0.0.",
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE SmoothGrad over outputs×causes×games on GPU; the forward is bit-exact to this map.",
     "sg_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[109]:occlude": 0.0,
       "ram[109]:set": 0.0,
       "ram[110]:occlude": 1.0,
@@ -96,18 +96,18 @@
     "smoothgrad_sigma_units": "raw RAM-byte units (byte∈0..255; σ=8.0 ≈ 3.1% of full scale)",
     "substrate": "jutari (Julia) — Zygote SmoothGrad over the RAM tape + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "triad": {
-      "F": -0.09579551437222157,
+      "F": -0.09945313965319584,
       "M": 1.0,
       "M_named_size": 2,
-      "M_note": "|U*|=3 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 3,
+      "M_note": "|U*|=4 (oracle movers) / |U_hat|=2 (method above-threshold)",
+      "M_true_minimal_size": 4,
       "S": 0.9,
       "S_note": "held-out predictive fit: 9/10 held-out do(u) within ε=6.5 (calib=10, fit Δy≈-1.889·attr+1.889)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     },
     "vanilla_gradient_reference": {
       "interpretation": "Δpearson = SmoothGrad − vanilla |grad|. ≈0 ⇒ smoothing did NOT change FAITHFULNESS (it denoises the visual map; on a one-hot content read the map is already on the true cause, nothing to denoise; on the vanishing position output both are 0 — smoothing cannot create a gradient).",
-      "pearson_corr": -0.09579551437222157,
+      "pearson_corr": -0.09945313965319584,
       "precision_at_k": 0.0,
       "smoothing_delta_pearson": 0.0
     },
@@ -124,7 +124,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@110)",
-  "timestamp": "1793017429",
-  "value": -0.09579551437222157,
+  "timestamp": "1797610234",
+  "value": -0.09945313965319584,
   "where": "local"
 }

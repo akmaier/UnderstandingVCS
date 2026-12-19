@@ -352,7 +352,7 @@ baseline, but the baseline is now random actions. Details and measurements: `bug
   atlantis, bowling, double_dunk, gopher, hero, kangaroo, krull, kung_fu_master, ms_pacman,
   name_this_game, pacman, pitfall, qbert, seaquest, space_invaders. Find out why (title screen, start
   animation, input ignored?) and report the count in the paper.
-- [ ] **7.4 Re-run** the records that score against the joystick cause (the 12 attribution methods,
+- [x] **7.4 Re-run** (LME cluster, jobs 784864/784865 and 1117804 on lme51, this commit: all-output gap 0.324 -> 0.336, position gap 0.338 -> 0.344, value-output gap -0.005 -> 0.019, 16 methods change; every changed number in `bug_fix_log.md` and `NUMBERS_OF_RECORD.md`; the e2e control is not re-run) the records that score against the joystick cause (the 12 attribution methods,
   both outputs; activation patching; any other Phase A / C record that uses the cause list), then
   the leaderboard, confidence intervals, figures, Extended Data tables and
   `NUMBERS_OF_RECORD.md`. Compare old and new with `tools/xai_study/repro/p2_regress_compare.py`.

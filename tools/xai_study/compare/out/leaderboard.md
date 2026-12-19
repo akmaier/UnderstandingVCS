@@ -10,48 +10,48 @@ Pure read over every committed §R record under `phaseA_kording/` · `phaseB_att
 - **Plausibility (Y)** — DOCUMENTED METHOD-TRADITION PROXY (PLAUSIBILITY_BY_TRADITION), NOT a measurement — exposes the §0 danger zone. [0,1] higher=looks-more-convincing.
 
 ## Headline contrast
-On the **position/index regime** (discrete sprite-position outputs, naive gradient = 0): causal/intervention methods average **0.5602** (±0.3214, n=4) faithfulness vs gradient/correlational methods at **0.2221** (±0.1571, n=9) — a gap of **0.3381**.
+On the **position/index regime** (discrete sprite-position outputs, naive gradient = 0): causal/intervention methods average **0.5536** (±0.327, n=4) faithfulness vs gradient/correlational methods at **0.2097** (±0.1486, n=9) — a gap of **0.3439**.
 
-Across **all output regimes**, causal/intervention average **0.7086** (n=11) vs gradient/correlational **0.3843** (n=14), gap **0.3243**.
+Across **all output regimes**, causal/intervention average **0.7061** (n=11) vs gradient/correlational **0.3706** (n=14), gap **0.3355**.
 
 ## Per-phase rollups (mean ± 95% CI over the phase's methods)
 | Phase | n methods | Faithfulness | Plausibility (proxy) | F∧S∧M | Faith (position regime) |
 |---|---|---|---|---|---|
-| phaseA_kording | 8 | 0.4635 ± 0.2364 | 0.6688 | 0.4797 | None (n=0) |
-| phaseB_attribution | 12 | 0.4555 ± 0.0856 | 0.8125 | 0.5972 | 0.27 (n=12) |
-| phaseC_mechanistic | 10 | 0.6012 ± 0.2176 | 0.625 | 0.6786 | 1.0 (n=1) |
+| phaseA_kording | 8 | 0.4635 ± 0.2364 | 0.6687 | 0.4797 | None (n=0) |
+| phaseB_attribution | 12 | 0.4378 ± 0.0845 | 0.8125 | 0.59 | 0.2585 (n=12) |
+| phaseC_mechanistic | 10 | 0.6039 ± 0.2149 | 0.625 | 0.6797 | 1.0 (n=1) |
 
 ## Leaderboard (sorted by faithfulness, desc)
 | Phase | Method | Tradition | Faith | Faith(pos) | Plaus(proxy) | F | S | M | F∧S∧M | PC |
 |---|---|---|---|---|---|---|---|---|---|---|
 | phaseA_kording | A8_wholestate | descriptive | 1.0 | None | 0.3 | 1.0 | 1.0 | 0.0746 | 0.4209 |  |
-| phaseC_mechanistic | activation_patching | causal | 1.0 | 1.0 | 0.5 | 1.0 | 0.9962 | 0.964 | 0.9866 |  |
+| phaseC_mechanistic | activation_patching | causal | 1.0 | 1.0 | 0.5 | 1.0 | 0.9962 | 0.961 | 0.9856 |  |
 | phaseC_mechanistic | interchange_interventions_das | causal | 1.0 | None | 0.5 | 1.0 | 1.0 | 0.8688 | 0.9542 |  |
 | ground_truth | ORACLE | oracle | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | ✔ |
 | phaseC_mechanistic | causal_scrubbing | causal | 0.9975 | None | 0.5 | 0.9975 | 0.9975 | 0.8001 | 0.9268 |  |
 | phaseA_kording | A2_lesions | intervention | 0.9642 | None | 0.55 | 0.9642 | 0.6104 | 1.0 | 0.8381 |  |
-| phaseC_mechanistic | logit_tuned_lens | causal | 0.7931 | None | 0.5 | 0.7931 | None | 0.1915 | 0.4923 |  |
-| phaseB_attribution | occlusion | intervention | 0.6851 | 0.6185 | 0.55 | 0.6851 | 0.6539 | 0.9724 | 0.7581 |  |
-| phaseB_attribution | kernelshap | gradient | 0.6497 | 0.5937 | 0.9 | 0.6497 | 0.6371 | 0.565 | 0.6161 |  |
+| phaseC_mechanistic | logit_tuned_lens | causal | 0.7874 | None | 0.5 | 0.7874 | None | 0.1912 | 0.4893 |  |
+| phaseB_attribution | occlusion | intervention | 0.6826 | 0.6145 | 0.55 | 0.6826 | 0.6479 | 0.9765 | 0.7559 |  |
 | phaseC_mechanistic | ACDC | causal | 0.6483 | None | 0.5 | 0.6483 | 0.3141 | 1.0 | 0.5883 |  |
-| phaseB_attribution | lime | gradient | 0.6399 | 0.5813 | 0.9 | 0.6399 | 0.6463 | 0.5527 | 0.6114 |  |
+| phaseB_attribution | kernelshap | gradient | 0.6162 | 0.5635 | 0.9 | 0.6162 | 0.6269 | 0.582 | 0.6081 |  |
+| phaseB_attribution | lime | gradient | 0.6082 | 0.5525 | 0.9 | 0.6082 | 0.6339 | 0.5693 | 0.6032 |  |
 | phaseC_mechanistic | path_patching | causal | 0.6032 | None | 0.5 | 0.6032 | None | 1.0 | 0.8016 |  |
-| phaseB_attribution | rise | gradient | 0.5435 | 0.4259 | 0.9 | 0.5435 | 0.5631 | 0.3556 | 0.4774 |  |
 | phaseA_kording | A7_dim_reduction | dim_reduction | 0.5227 | None | 0.75 | None | None | None | None |  |
-| phaseC_mechanistic | attribution_patching | gradient | 0.4825 | None | 0.9 | 0.4825 | 0.7977 | 0.9904 | 0.725 |  |
-| phaseB_attribution | gradxinput_deeplift | gradient | 0.4713 | 0.0923 | 0.9 | 0.4713 | 0.6041 | 0.9932 | 0.6564 |  |
-| phaseB_attribution | extremal_perturbation | intervention | 0.4583 | 0.3418 | 0.55 | 0.4583 | 0.6079 | 0.9684 | 0.6462 |  |
-| phaseB_attribution | on_distribution_counterfactual | intervention | 0.4326 | 0.2805 | 0.55 | 0.4326 | 0.6103 | 0.9863 | 0.6386 |  |
+| phaseB_attribution | rise | gradient | 0.5119 | 0.3942 | 0.9 | 0.5119 | 0.5709 | 0.3809 | 0.481 |  |
+| phaseC_mechanistic | attribution_patching | gradient | 0.48 | None | 0.9 | 0.48 | 0.7973 | 0.9887 | 0.7233 |  |
+| phaseB_attribution | gradxinput_deeplift | gradient | 0.4644 | 0.0877 | 0.9 | 0.4644 | 0.5994 | 0.9932 | 0.6515 |  |
+| phaseB_attribution | extremal_perturbation | intervention | 0.4518 | 0.3354 | 0.55 | 0.4518 | 0.5987 | 0.9725 | 0.6408 |  |
+| phaseB_attribution | on_distribution_counterfactual | intervention | 0.4197 | 0.2647 | 0.55 | 0.4197 | 0.6158 | 0.9865 | 0.6341 |  |
 | phaseA_kording | A5_local_field_potentials | correlational | 0.3935 | None | 0.8 | None | None | None | None |  |
-| phaseB_attribution | smoothgrad | gradient | 0.3614 | 0.0923 | 0.9 | 0.3614 | 0.5579 | 0.9817 | 0.5828 |  |
-| phaseB_attribution | vanilla_saliency | gradient | 0.3614 | 0.0923 | 0.9 | 0.3614 | 0.5545 | 0.9803 | 0.5813 |  |
-| phaseB_attribution | integrated_gradients | gradient | 0.361 | 0.0919 | 0.9 | 0.361 | 0.5529 | 0.9846 | 0.5814 |  |
-| phaseB_attribution | guided_backprop | gradient | 0.3153 | 0.0 | 0.9 | 0.3153 | 0.5461 | 0.9659 | 0.5499 |  |
+| phaseB_attribution | smoothgrad | gradient | 0.3435 | 0.0877 | 0.9 | 0.3435 | 0.5551 | 0.9817 | 0.572 |  |
+| phaseB_attribution | vanilla_saliency | gradient | 0.3435 | 0.0877 | 0.9 | 0.3435 | 0.5517 | 0.9803 | 0.5706 |  |
+| phaseB_attribution | integrated_gradients | gradient | 0.3431 | 0.0873 | 0.9 | 0.3431 | 0.5501 | 0.9846 | 0.5706 |  |
+| phaseB_attribution | guided_backprop | gradient | 0.2996 | 0.0 | 0.9 | 0.2996 | 0.5433 | 0.9659 | 0.5397 |  |
 | phaseA_kording | A4_spike_word | correlational | 0.2506 | None | 0.8 | 0.2506 | 0.147 | 0.3929 | 0.2437 |  |
+| phaseC_mechanistic | linear_probing_control_tasks | probing | 0.2462 | None | 0.85 | 0.2462 | None | 0.9438 | 0.595 |  |
 | phaseA_kording | A1_connectomics | intervention | 0.2128 | None | 0.55 | 0.2128 | 0.9571 | 0.971 | 0.5826 |  |
-| phaseC_mechanistic | linear_probing_control_tasks | probing | 0.2114 | None | 0.85 | 0.2114 | None | 0.9441 | 0.5778 |  |
 | phaseA_kording | A3_tuning | correlational | 0.2074 | None | 0.8 | 0.2074 | 0.196 | 0.9177 | 0.3342 |  |
-| phaseB_attribution | expected_gradients | gradient | 0.1863 | 0.0295 | 0.9 | 0.1863 | 0.5481 | 1.0 | 0.4674 |  |
+| phaseB_attribution | expected_gradients | gradient | 0.1697 | 0.0267 | 0.9 | 0.1697 | 0.5453 | 1.0 | 0.4523 |  |
 | phaseA_kording | A6_granger | correlational | 0.1568 | None | 0.8 | 0.1568 | 0.8777 | 0.7006 | 0.4585 |  |
 | phaseC_mechanistic | sparse_autoencoder | dim_reduction | 0.1474 | None | 0.75 | 0.1474 | 0.1646 | 0.9244 | 0.282 |  |
 | phaseC_mechanistic | nmf_pca_dictionaries | dim_reduction | 0.1287 | None | 0.75 | 0.1287 | 0.7245 | 0.9848 | 0.4512 |  |
@@ -59,20 +59,20 @@ Across **all output regimes**, causal/intervention average **0.7086** (n=11) vs 
 ## Danger zone — high plausibility, low faithfulness (top 10)
 | Phase | Method | Tradition | Plaus(proxy) | Faith | Δ (plaus − faith) |
 |---|---|---|---|---|---|
-| phaseB_attribution | expected_gradients | gradient | 0.9 | 0.1863 | 0.7137 |
+| phaseB_attribution | expected_gradients | gradient | 0.9 | 0.1697 | 0.7303 |
 | phaseA_kording | A6_granger | correlational | 0.8 | 0.1568 | 0.6432 |
-| phaseC_mechanistic | linear_probing_control_tasks | probing | 0.85 | 0.2114 | 0.6386 |
 | phaseC_mechanistic | nmf_pca_dictionaries | dim_reduction | 0.75 | 0.1287 | 0.6213 |
+| phaseC_mechanistic | linear_probing_control_tasks | probing | 0.85 | 0.2462 | 0.6038 |
 | phaseC_mechanistic | sparse_autoencoder | dim_reduction | 0.75 | 0.1474 | 0.6026 |
+| phaseB_attribution | guided_backprop | gradient | 0.9 | 0.2996 | 0.6004 |
 | phaseA_kording | A3_tuning | correlational | 0.8 | 0.2074 | 0.5926 |
-| phaseB_attribution | guided_backprop | gradient | 0.9 | 0.3153 | 0.5847 |
-| phaseA_kording | A4_spike_word | correlational | 0.8 | 0.2506 | 0.5494 |
-| phaseB_attribution | integrated_gradients | gradient | 0.9 | 0.361 | 0.539 |
-| phaseB_attribution | smoothgrad | gradient | 0.9 | 0.3614 | 0.5386 |
+| phaseB_attribution | integrated_gradients | gradient | 0.9 | 0.3431 | 0.5569 |
+| phaseB_attribution | smoothgrad | gradient | 0.9 | 0.3435 | 0.5565 |
+| phaseB_attribution | vanilla_saliency | gradient | 0.9 | 0.3435 | 0.5565 |
 
 ## Self-check: PASS
 - [x] every expected method present — ok
 - [x] no method with null faithfulness — ok
 - [x] positive control present and == 1 — n_pc=1 faith=1.0
-- [x] position-regime gap (causal − gradient) > 0 — gap=0.3381
+- [x] position-regime gap (causal − gradient) > 0 — gap=0.3439
 - [x] plausibility proxy in [0,1] — ok

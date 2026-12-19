@@ -1,7 +1,7 @@
 {
   "arrays": "saliency_frostbite_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-saliency causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment (e.g. the vanishing position output).",
     "baseline": "none (vanilla saliency uses no baseline and no input weighting)",
@@ -45,14 +45,14 @@
       "ram[107]:set",
       "ram[107]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Vanilla saliency (|∂y/∂u|, bare gradient) is the baseline of the gradient family: Grad×Input adds u⊙, DeepLIFT adds (u−baseline)⊙ + completeness, SmoothGrad adds noise-averaging. On the one-hot content read all share the same constant ∂y/∂u=e_idx, so saliency already pins the self-byte; the siblings differ only in weighting/completeness, not in WHICH byte they top.",
     "content_ram_index": 77,
     "grad_l1": 1.0,
     "harness_positive_control": {
       "deletion_auc": 0.012598039215686275,
-      "insertion_auc": 0.8375,
+      "insertion_auc": 0.8125,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the vanilla-saliency numbers are then a true measurement, not a harness artefact.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -62,13 +62,13 @@
     "metrics": {
       "deletion_auc": 0.01426470588235294,
       "insertion_auc": 0.8625,
-      "pearson_corr": 0.48432029083983735,
+      "pearson_corr": 0.44510806889518995,
       "precision_at_k": 0.3333333333333333,
-      "spearman_corr": 0.45933787031196793,
+      "spearman_corr": 0.4146836630295352,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 255.0,
       "ram[100]:occlude": 0.0,
       "ram[100]:set": 255.0,
       "ram[102]:occlude": 0.0,
@@ -110,10 +110,10 @@
       "tia[COLUBK]:set": 0.0
     },
     "output_kind": "content",
-    "output_note": "CONTENT output: RAM byte 77 read one-hot through soft_ram_peek (∂y/∂ram[77]=1) — the most causally-active candidate concept byte the oracle found at this state. The STE gradient is ALIVE (grad L1=1.0), so vanilla saliency puts its mass on this self-byte (precision@1 vs the self-byte=1). Whether that equals the ORACLE's top cause is the FAITHFULNESS question: saliency answers 'what is y a function of NOW' (the self-byte), the oracle 'what CAUSES y over the horizon' (possibly an upstream byte) — measured corr=0.484, precision@3=0.333. Vanilla saliency has NO input weighting and NO completeness (unlike Grad×Input/DeepLIFT) — the bare gradient baseline.",
+    "output_note": "CONTENT output: RAM byte 77 read one-hot through soft_ram_peek (∂y/∂ram[77]=1) — the most causally-active candidate concept byte the oracle found at this state. The STE gradient is ALIVE (grad L1=1.0), so vanilla saliency puts its mass on this self-byte (precision@1 vs the self-byte=1). Whether that equals the ORACLE's top cause is the FAITHFULNESS question: saliency answers 'what is y a function of NOW' (the self-byte), the oracle 'what CAUSES y over the horizon' (possibly an upstream byte) — measured corr=0.445, precision@3=0.333. Vanilla saliency has NO input weighting and NO completeness (unlike Grad×Input/DeepLIFT) — the bare gradient baseline.",
     "sal_max_abs": 1.0,
     "saliency_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[100]:occlude": 0.0,
       "ram[100]:set": 0.0,
       "ram[102]:occlude": 0.0,
@@ -157,11 +157,11 @@
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE saliency over outputs×causes×games on GPU; the forward is bit-exact to this map.",
     "substrate": "jutari (Julia) — Zygote content-path |∂y/∂u| over the RAM tape + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "triad": {
-      "F": 0.48432029083983735,
+      "F": 0.44510806889518995,
       "M": 1.0,
       "M_named_size": 2,
-      "M_note": "|U*|=7 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 7,
+      "M_note": "|U*|=8 (oracle movers) / |U_hat|=2 (method above-threshold)",
+      "M_true_minimal_size": 8,
       "S": 0.05,
       "S_note": "held-out predictive fit: 1/20 held-out do(u) within ε=25.5 (calib=20, fit Δy≈198.737·attr+40.263)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -179,7 +179,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@77)",
-  "timestamp": "1793018405",
-  "value": 0.48432029083983735,
+  "timestamp": "1797611254",
+  "value": 0.44510806889518995,
   "where": "local"
 }

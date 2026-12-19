@@ -1,7 +1,7 @@
 {
   "arrays": "gradxinput_deeplift_yars_revenge_position.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-attributed causes occluded (deletion) / restored (insertion); each curve point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "baseline": "all-zeros RAM (the 'absent' state)",
@@ -34,14 +34,14 @@
       "ram[99]:set",
       "ram[99]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Grad×Input/DeepLIFT (signed, input-weighted) vs vanilla saliency (|∂y/∂u|): on the one-hot content read all three rank the score byte top-1, but DeepLIFT adds completeness (Σ attr = Δy) which saliency lacks.",
     "deeplift_completeness_err": null,
     "grad_l1": 0.0,
     "harness_positive_control": {
       "attr_per_cause": {
-        "joystick:RIGHT": 0.0,
+        "joystick:RIGHT_hold": 104.0,
         "ram[26]:occlude": 3628.0,
         "ram[26]:set": 432.0,
         "ram[31]:occlude": 104.0,
@@ -71,7 +71,7 @@
         "tia[COLUBK]:set": 28200.0
       },
       "deletion_auc": 0.9418987720874513,
-      "insertion_auc": 0.13271188978736145,
+      "insertion_auc": 0.13349805330937406,
       "interpretation": "corr=1 & precision@k=1 ⇒ the scoring harness rewards a faithful map; the method numbers above are then a true measurement, not an artefact.",
       "method": "oracle_abs_delta",
       "pearson_corr": 1.0,
@@ -82,7 +82,7 @@
     "methods": {
       "deeplift_rescale": {
         "attr_per_cause": {
-          "joystick:RIGHT": 0.0,
+          "joystick:RIGHT_hold": 0.0,
           "ram[26]:occlude": 0.0,
           "ram[26]:set": 0.0,
           "ram[31]:occlude": 0.0,
@@ -112,7 +112,7 @@
           "tia[COLUBK]:set": 0.0
         },
         "deletion_auc": 0.4388664270739743,
-        "insertion_auc": 0.6044848757112907,
+        "insertion_auc": 0.6235774183887389,
         "method": "deeplift_rescale",
         "pearson_corr": 0.0,
         "precision_at_k": 0.3333333333333333,
@@ -121,7 +121,7 @@
       },
       "grad_x_input": {
         "attr_per_cause": {
-          "joystick:RIGHT": 0.0,
+          "joystick:RIGHT_hold": 0.0,
           "ram[26]:occlude": 0.0,
           "ram[26]:set": 0.0,
           "ram[31]:occlude": 0.0,
@@ -151,7 +151,7 @@
           "tia[COLUBK]:set": 0.0
         },
         "deletion_auc": 0.4388664270739743,
-        "insertion_auc": 0.6044848757112907,
+        "insertion_auc": 0.6235774183887389,
         "method": "grad_x_input",
         "pearson_corr": 0.0,
         "precision_at_k": 0.3333333333333333,
@@ -160,7 +160,7 @@
       },
       "vanilla_saliency": {
         "attr_per_cause": {
-          "joystick:RIGHT": 0.0,
+          "joystick:RIGHT_hold": 0.0,
           "ram[26]:occlude": 0.0,
           "ram[26]:set": 0.0,
           "ram[31]:occlude": 0.0,
@@ -190,7 +190,7 @@
           "tia[COLUBK]:set": 0.0
         },
         "deletion_auc": 0.4388664270739743,
-        "insertion_auc": 0.6044848757112907,
+        "insertion_auc": 0.6235774183887389,
         "method": "vanilla_saliency",
         "pearson_corr": 0.0,
         "precision_at_k": 0.3333333333333333,
@@ -199,7 +199,7 @@
       }
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 104.0,
       "ram[26]:occlude": 3628.0,
       "ram[26]:set": 432.0,
       "ram[31]:occlude": 104.0,
@@ -242,7 +242,7 @@
     },
     "substrate": "jutari (Julia) — Zygote content-path ∂y/∂u over the RAM tape + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "testbed": {
-      "cause_density_above_floor": 9,
+      "cause_density_above_floor": 10,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -259,7 +259,7 @@
       "M": null,
       "M_named_size": 0,
       "M_note": "M undefined: method names nothing (all-zero attribution) at this state",
-      "M_true_minimal_size": 9,
+      "M_true_minimal_size": 10,
       "S": 0.0,
       "S_note": "held-out predictive fit: 0/14 held-out do(u) within ε=362.8 (calib=14, fit Δy≈0.0·attr+2097.286)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -277,7 +277,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "position:screen_region(n_changed_px)@r84c6",
-  "timestamp": "1793025533",
+  "timestamp": "1797619398",
   "value": 0.0,
   "where": "local"
 }

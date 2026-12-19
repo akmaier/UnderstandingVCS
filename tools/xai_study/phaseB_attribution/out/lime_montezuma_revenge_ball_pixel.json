@@ -1,7 +1,7 @@
 {
   "arrays": "lime_montezuma_revenge_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-LIME causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -46,12 +46,12 @@
       "ram[62]:set",
       "ram[62]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "harness_positive_control": {
-      "deletion_auc": 0.9780557298201589,
-      "insertion_auc": 0.08767034364979785,
+      "deletion_auc": 0.9774881516587678,
+      "insertion_auc": 0.09117342138277114,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the LIME numbers above are then a true measurement, not an artefact of the metric.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -59,16 +59,16 @@
       "precision_at_k": 1.0
     },
     "headline_metrics": {
-      "deletion_auc": 0.9738189216506346,
-      "insertion_auc": 0.07544568172312845,
-      "pearson_corr": 0.871009169090453,
+      "deletion_auc": 0.973685356844159,
+      "insertion_auc": 0.08489859213827708,
+      "pearson_corr": 0.870892801519969,
       "precision_at_k": 0.6666666666666666,
-      "spearman_corr": 0.5780942698201686,
+      "spearman_corr": 0.4687338269291755,
       "surrogate_r2": 0.929688035682152,
       "topk": 3
     },
     "lime_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[19]:occlude": 56.29532968136459,
       "ram[19]:set": 56.29532968136459,
       "ram[20]:occlude": 206.41878908065473,
@@ -102,7 +102,7 @@
       "tia[COLUBK]:set": 0.0
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 190.0,
       "ram[19]:occlude": 0.0,
       "ram[19]:set": 135.0,
       "ram[20]:occlude": 0.0,
@@ -140,42 +140,42 @@
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (--shard i --nshards n --shard-kind game): one Slurm array task per core game; or batched SOFT-STE masked re-runs over perturbations×cells×games on GPU (the forward is bit-exact to this HARD map), the linear fit done on the host.",
     "stability": {
       "coef_cosine_mean": 0.9971125641321053,
-      "corr_mean": 0.8732348061973699,
-      "corr_std": 0.0034579839353532657,
+      "corr_mean": 0.8731218987867647,
+      "corr_std": 0.003459393976096449,
       "fits": [
         {
-          "pearson_corr": 0.871009169090453,
+          "pearson_corr": 0.870892801519969,
           "precision_at_k": 0.6666666666666666,
           "seed": 0,
-          "spearman_corr": 0.5780942698201686,
+          "spearman_corr": 0.4687338269291755,
           "surrogate_r2": 0.929688035682152
         },
         {
-          "pearson_corr": 0.8712068646260814,
+          "pearson_corr": 0.8710948370141108,
           "precision_at_k": 0.6666666666666666,
           "seed": 101,
-          "spearman_corr": 0.4740373012525383,
+          "spearman_corr": 0.36919288745451695,
           "surrogate_r2": 0.9365165626144146
         },
         {
-          "pearson_corr": 0.8713150849914597,
+          "pearson_corr": 0.8711878044008322,
           "precision_at_k": 0.6666666666666666,
           "seed": 202,
-          "spearman_corr": 0.5795861260003496,
+          "spearman_corr": 0.47021951259297634,
           "surrogate_r2": 0.9194190411808173
         },
         {
-          "pearson_corr": 0.8734908679671237,
+          "pearson_corr": 0.8733982107801556,
           "precision_at_k": 0.6666666666666666,
           "seed": 303,
-          "spearman_corr": 0.4986529282255261,
+          "spearman_corr": 0.3914781724115301,
           "surrogate_r2": 0.9380054443812309
         },
         {
-          "pearson_corr": 0.8791520443117311,
+          "pearson_corr": 0.8790358402187567,
           "precision_at_k": 0.6666666666666666,
           "seed": 404,
-          "spearman_corr": 0.609050285558926,
+          "spearman_corr": 0.5021617543646951,
           "surrogate_r2": 0.9363974085530702
         }
       ],
@@ -193,7 +193,7 @@
       "r2": 0.929688035682152
     },
     "testbed": {
-      "cause_density_above_floor": 22,
+      "cause_density_above_floor": 23,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -205,11 +205,11 @@
       "state_kind": "seeded_random_action_gameplay"
     },
     "triad": {
-      "F": 0.871009169090453,
-      "M": 0.7333333333333333,
+      "F": 0.870892801519969,
+      "M": 0.7666666666666667,
       "M_named_size": 30,
-      "M_note": "|U*|=22 (oracle movers) / |U_hat|=30 (method above-threshold)",
-      "M_true_minimal_size": 22,
+      "M_note": "|U*|=23 (oracle movers) / |U_hat|=30 (method above-threshold)",
+      "M_true_minimal_size": 23,
       "S": 0.8125,
       "S_note": "held-out predictive fit: 13/16 held-out do(u) within ε=1403.8 (calib=16, fit Δy≈0.912·attr+260.525)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -225,9 +225,9 @@
   "phase": "phaseB_attribution",
   "seed": 0,
   "state": "gameplay(seed=0,prefix=90)+15",
-  "stderr": 0.0034579839353532657,
+  "stderr": 0.003459393976096449,
   "target_output": "screen_region(n_changed_px)@r66c75",
-  "timestamp": "1793023966",
-  "value": 0.871009169090453,
+  "timestamp": "1797618559",
+  "value": 0.870892801519969,
   "where": "local"
 }

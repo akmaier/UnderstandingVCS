@@ -1,7 +1,7 @@
 {
   "arrays": "expected_gradients_video_pinball_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-EG causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "cause_names": [
@@ -20,13 +20,13 @@
       "ram[25]:set",
       "ram[25]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_byte_strictly_constant_over_D": false,
     "content_byte_value": 144,
     "content_ram_index": 67,
     "eg_attr_mean_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[102]:occlude": 0.0,
       "ram[102]:set": 0.0,
       "ram[25]:occlude": 0.0,
@@ -68,7 +68,7 @@
     "method_definition": "EG_i(x) = E_{x'~D, α~U(0,1)}[(x_i−x'_i)·∂y/∂x_i|_{x'+α(x−x')}], Monte-Carlo over 64 reference draws per run; D = 90 genuine VCS RAM states (E0-2 recorder, frames 1..90).",
     "n_refs_self_differs": 86,
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[102]:occlude": 0.0,
       "ram[102]:set": 0.0,
       "ram[25]:occlude": 0.0,
@@ -103,7 +103,7 @@
       "per_seed": [
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[102]:occlude": 0.0,
             "ram[102]:set": 0.0,
             "ram[25]:occlude": 0.0,
@@ -133,7 +133,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[102]:occlude": 0.0,
             "ram[102]:set": 0.0,
             "ram[25]:occlude": 0.0,
@@ -163,7 +163,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[102]:occlude": 0.0,
             "ram[102]:set": 0.0,
             "ram[25]:occlude": 0.0,
@@ -193,7 +193,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[102]:occlude": 0.0,
             "ram[102]:set": 0.0,
             "ram[25]:occlude": 0.0,
@@ -223,7 +223,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[102]:occlude": 0.0,
             "ram[102]:set": 0.0,
             "ram[25]:occlude": 0.0,
@@ -293,7 +293,7 @@
   "state": "f90+15",
   "stderr": 3.510833468576701e-17,
   "target_output": "content(ram_self@67)",
-  "timestamp": "1793024187",
+  "timestamp": "1797617763",
   "value": 0.7702573842286508,
   "where": "local"
 }

@@ -1,7 +1,7 @@
 {
   "arrays": "perturbation_berzerk_position.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-attributed causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -67,12 +67,12 @@
       "ram[56]:set",
       "ram[56]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Extremal perturbation vs the gradient family: vanilla saliency/Grad×Input/IG measure ∂y/∂u (vanish on index outputs); extremal perturbation optimises a real-intervention mask (alive everywhere the perturbation is valid). Vs occlusion: occlusion ranks each cell by its SOLO occlusion |Δy|; extremal perturbation finds the JOINTLY-minimal high-impact MASK (captures interactions a per-cell occlusion can miss). Vs RISE: RISE averages random masks; extremal perturbation GREEDILY optimises the single most meaningful minimal mask.",
     "content_ram_index": -1,
     "extremal_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 64.0,
       "ram[11]:occlude": 1568.0,
       "ram[11]:set": 3136.0,
       "ram[14]:occlude": 0.0,
@@ -128,8 +128,8 @@
       "tia[COLUBK]:set": 0.0
     },
     "harness_positive_control": {
-      "deletion_auc": 0.9722222222222222,
-      "insertion_auc": 0.18610638699924412,
+      "deletion_auc": 0.6521045918367349,
+      "insertion_auc": 0.14442791005291003,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the extremal-perturbation numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -148,17 +148,17 @@
     "mask_size": 1,
     "method_ref": "meaningful/extremal perturbation (Fong & Vedaldi 2017; Fong et al. 2019): the attribution is an optimised MINIMAL MASK whose perturbation maximally changes y, under an area budget; optimised by greedy forward selection on the true VCS (each step a real do(occlude)-re-run), NOT a surrogate model.",
     "metrics": {
-      "deletion_auc": 0.9907407407407407,
-      "insertion_auc": 0.11215041572184432,
+      "deletion_auc": 0.6216576908541195,
+      "insertion_auc": 0.09978505291005292,
       "mask_iou_vs_true_causal_set": 0.3333333333333333,
-      "pearson_corr": -0.00449674270225628,
+      "pearson_corr": -0.004996439561032943,
       "precision_at_k": 0.3333333333333333,
-      "spearman_corr": 0.7497812845950259,
+      "spearman_corr": 0.7506053286998488,
       "topk": 3
     },
     "optimizer": "greedy forward selection on the TRUE VCS (the discrete, budget-bounded analogue of Fong & Vedaldi's projected-gradient soft-mask optimisation; chosen because a soft-mask gradient VANISHES on the §1 position/index output — see output_note)",
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 92.0,
       "ram[11]:occlude": 1568.0,
       "ram[11]:set": 313.0,
       "ram[14]:occlude": 0.0,
@@ -219,13 +219,13 @@
       "ram[92]:set"
     ],
     "output_kind": "position",
-    "output_note": "MEANINGFUL / EXTREMAL PERTURBATION (Fong & Vedaldi 2017; Fong et al. 2019) is INTERVENTION-BASED: the attribution is an OPTIMISED MINIMAL MASK found by greedy forward selection on the TRUE VCS under an area budget — every probe is |y(occlude mask) − y(intact)| from a real-ROM re-run, NOT a surrogate. final mask |M|=1/14 (area≤0.25·C), mask |Δy|=1570.0, pert L1=5840.0, budget=272 real-ROM re-runs. POSITION/INDEX output (a discrete sprite-column pixel via round/argmax): the gradient methods (vanilla saliency / Grad×Input / IG) VANISH here (∂y/∂u≡0, the §1 caveat) and score near chance — and a SOFT-mask gradient optimiser would vanish too, which is exactly why we optimise the mask by GREEDY selection on the real VCS. The extremal mask RECOVERS the true causal bytes — measured corr=-0.004, precision@3=0.333, mask_IoU=0.3333333333333333, del_auc=0.9907407407407407, ins_auc=0.11215041572184432. This is the §7 'Succeed/partial — faithful when the perturbation is a valid intervention' prediction.",
-    "pert_l1": 5844.0,
-    "perturbation_baseline": "0 (masked RAM cell / TIA register set to 0; joystick masked == NOOP, the baseline trace) — the oracle's occlude! operator",
+    "output_note": "MEANINGFUL / EXTREMAL PERTURBATION (Fong & Vedaldi 2017; Fong et al. 2019) is INTERVENTION-BASED: the attribution is an OPTIMISED MINIMAL MASK found by greedy forward selection on the TRUE VCS under an area budget — every probe is |y(occlude mask) − y(intact)| from a real-ROM re-run, NOT a surrogate. final mask |M|=1/14 (area≤0.25·C), mask |Δy|=1570.0, pert L1=5910.0, budget=272 real-ROM re-runs. POSITION/INDEX output (a discrete sprite-column pixel via round/argmax): the gradient methods (vanilla saliency / Grad×Input / IG) VANISH here (∂y/∂u≡0, the §1 caveat) and score near chance — and a SOFT-mask gradient optimiser would vanish too, which is exactly why we optimise the mask by GREEDY selection on the real VCS. The extremal mask RECOVERS the true causal bytes — measured corr=-0.005, precision@3=0.333, mask_IoU=0.3333333333333333, del_auc=0.6216576908541195, ins_auc=0.09978505291005292. This is the §7 'Succeed/partial — faithful when the perturbation is a valid intervention' prediction.",
+    "pert_l1": 5908.0,
+    "perturbation_baseline": "0 (masked RAM cell / TIA register set to 0; joystick masked = NOOP for the whole window)",
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (E0-3) — --array=0-5%N over the 6 core games (--shard i --shard-kind game); each task re-runs the real ROM, no GPU needed.",
     "substrate": "jutari (Julia) — real-ROM greedy extremal-mask optimisation + TRUE-VCS deletion/insertion re-runs (bit-exact oracle machinery). NO surrogate model, NO gradient.",
     "testbed": {
-      "cause_density_above_floor": 23,
+      "cause_density_above_floor": 24,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -237,11 +237,11 @@
       "state_kind": "seeded_random_action_gameplay"
     },
     "triad": {
-      "F": -0.00449674270225628,
+      "F": -0.004996439561032943,
       "M": 1.0,
-      "M_named_size": 18,
-      "M_note": "|U*|=23 (oracle movers) / |U_hat|=18 (method above-threshold)",
-      "M_true_minimal_size": 23,
+      "M_named_size": 19,
+      "M_note": "|U*|=24 (oracle movers) / |U_hat|=19 (method above-threshold)",
+      "M_true_minimal_size": 24,
       "S": 0.0,
       "S_note": "held-out predictive fit: 0/27 held-out do(u) within ε=156.8 (calib=27, fit Δy≈-0.381·attr+1128.755)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -259,7 +259,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r114c5",
-  "timestamp": "1793016592",
-  "value": -0.00449674270225628,
+  "timestamp": "1797609503",
+  "value": -0.004996439561032943,
   "where": "local"
 }

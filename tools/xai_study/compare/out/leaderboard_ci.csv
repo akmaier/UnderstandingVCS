@@ -1,44 +1,44 @@
 kind,phase,method,tradition,n_games,n_records,mean,ci_lo,ci_hi,mean_over_records,ci_lo_over_records,ci_hi_over_records,S_mean,S_ci_lo,S_ci_hi,M_mean,M_ci_lo,M_ci_hi,F_mean,seed_sd,seed_sd_source,seed_sd_n_records,commits
-method,phaseA_kording,A1_connectomics,intervention,38,38,0.2128,0.1384,0.2886,0.2128,0.139,0.2932,0.9571,0.9262,0.9769,0.971,0.913,1.0,0.2128,,,0,56e3a03
-method,phaseA_kording,A2_lesions,intervention,44,44,0.9642,0.9334,0.9858,0.9642,0.9356,0.9864,0.6104,0.5383,0.6759,1.0,1.0,1.0,0.9642,,,0,56e3a03
-method,phaseA_kording,A3_tuning,correlational,44,44,0.2074,0.1353,0.2901,0.2074,0.1299,0.2896,0.196,0.1268,0.2715,0.9177,0.8636,0.965,0.2074,,,0,56e3a03
-method,phaseA_kording,A4_spike_word,correlational,36,36,0.2506,0.1931,0.3103,0.2506,0.1959,0.3075,0.147,0.0975,0.2029,0.3929,0.2953,0.486,0.2506,,,0,56e3a03
-method,phaseA_kording,A5_local_field_potentials,correlational,42,42,0.3935,0.341,0.4492,0.3935,0.336,0.4517,,,,,,,,,,0,56e3a03
-method,phaseA_kording,A6_granger,correlational,38,38,0.1568,0.1103,0.2049,0.1568,0.1085,0.206,0.8777,0.8391,0.9115,0.7006,0.5905,0.806,0.1568,,,0,56e3a03
-method,phaseA_kording,A7_dim_reduction,dim_reduction,44,44,0.5227,0.4682,0.5773,0.5227,0.4682,0.5818,,,,,,,,,,0,56e3a03
-method,phaseA_kording,A8_wholestate,descriptive,44,44,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0746,0.0648,0.0835,1.0,,,0,56e3a03
-method,phaseB_attribution,expected_gradients,gradient,44,88,0.1863,0.1272,0.2524,0.1863,0.1197,0.2537,0.5481,0.4811,0.6138,1.0,1.0,1.0,0.1863,0.0,extra.stability.corr_std (independent-seed refits),12,56e3a03
-method,phaseB_attribution,extremal_perturbation,intervention,44,88,0.4583,0.4061,0.5141,0.4583,0.3985,0.5172,0.6079,0.5416,0.6731,0.9698,0.9528,0.9854,0.4583,,,0,56e3a03
-method,phaseB_attribution,gradxinput_deeplift,gradient,44,88,0.4713,0.4398,0.5059,0.4713,0.3835,0.5603,0.6041,0.5472,0.6612,0.9943,0.983,1.0,0.4713,,,0,56e3a03
-method,phaseB_attribution,guided_backprop,gradient,44,88,0.3153,0.2605,0.3685,0.3153,0.2331,0.4014,0.5461,0.483,0.6127,0.9659,0.9205,1.0,0.3153,,,0,56e3a03
-method,phaseB_attribution,integrated_gradients,gradient,44,88,0.361,0.3,0.4192,0.361,0.2806,0.4409,0.5529,0.4897,0.6154,0.983,0.9545,1.0,0.361,,,0,56e3a03
-method,phaseB_attribution,kernelshap,gradient,44,88,0.6497,0.5936,0.7054,0.6497,0.5848,0.7109,0.6371,0.5743,0.7051,0.5579,0.4894,0.6266,0.6497,0.0189,std of extra.convergence_sweep[*].pearson_corr (Monte-Carlo budget dispersion ∝ 1/√N),12,56e3a03
-method,phaseB_attribution,lime,gradient,44,88,0.6399,0.5788,0.6997,0.6399,0.5708,0.7006,0.6463,0.5921,0.7031,0.5494,0.4765,0.6197,0.6399,0.0051,extra.stability.corr_std (independent-seed refits),12,56e3a03
-method,phaseB_attribution,occlusion,intervention,44,88,0.6851,0.6266,0.7402,0.6851,0.6202,0.7436,0.6539,0.5881,0.7164,0.9736,0.9593,0.9878,0.6851,,,0,56e3a03
-method,phaseB_attribution,on_distribution_counterfactual,intervention,44,88,0.4326,0.3458,0.5138,0.4326,0.3562,0.5077,0.6103,0.5439,0.6769,0.9865,0.9696,1.0,0.4326,,,0,56e3a03
-method,phaseB_attribution,rise,gradient,44,88,0.5435,0.4956,0.5903,0.5435,0.4825,0.6058,0.5631,0.5038,0.6209,0.3567,0.3281,0.3851,0.5435,0.061,std of extra.convergence_sweep[*].pearson_corr (Monte-Carlo budget dispersion ∝ 1/√N),12,56e3a03
-method,phaseB_attribution,smoothgrad,gradient,44,88,0.3614,0.2995,0.4223,0.3614,0.28,0.4476,0.5579,0.4924,0.6223,0.983,0.9602,1.0,0.3614,0.0,"|extra.vanilla_gradient_reference.smoothing_delta_pearson| (committed σ-robustness; SmoothGrad is a deterministic noise-average, 0 on the gradient-vanishing position regime)",12,56e3a03
-method,phaseB_attribution,vanilla_saliency,gradient,44,88,0.3614,0.3021,0.4196,0.3614,0.2787,0.4429,0.5545,0.4862,0.6169,0.9773,0.9432,1.0,0.3614,,,0,56e3a03
-method,phaseC_mechanistic,ACDC,causal,38,38,0.6483,0.5489,0.7433,0.6483,0.5508,0.7433,0.3141,0.2583,0.3756,1.0,1.0,1.0,0.6483,,,0,56e3a03
-method,phaseC_mechanistic,activation_patching,causal,44,88,1.0,1.0,1.0,1.0,1.0,1.0,0.9962,0.9886,1.0,0.964,0.9524,0.976,1.0,,,0,56e3a03
-method,phaseC_mechanistic,attribution_patching,gradient,44,44,0.4825,0.3672,0.5912,0.4825,0.3748,0.5928,0.7977,0.6909,0.8865,0.9904,0.9758,1.0,0.4825,,,0,56e3a03
-method,phaseC_mechanistic,causal_scrubbing,causal,44,44,0.9975,0.9925,1.0,0.9975,0.9925,1.0,0.9975,0.9925,1.0,0.8001,0.7377,0.8562,0.9975,,,0,56e3a03
-method,phaseC_mechanistic,interchange_interventions_das,causal,44,44,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.8688,0.8329,0.9048,1.0,,,0,56e3a03
-method,phaseC_mechanistic,linear_probing_control_tasks,probing,26,26,0.2114,0.1367,0.3008,0.2114,0.1379,0.2961,,,,0.9441,0.9006,0.9817,0.2114,,,0,56e3a03
-method,phaseC_mechanistic,logit_tuned_lens,causal,44,44,0.7931,0.7313,0.8471,0.7931,0.7289,0.8489,,,,0.1915,0.1359,0.2655,0.7931,,,0,56e3a03
-method,phaseC_mechanistic,nmf_pca_dictionaries,dim_reduction,44,44,0.1287,0.0717,0.1945,0.1287,0.0714,0.1965,0.7245,0.6112,0.8301,0.9848,0.9545,1.0,0.1287,,,0,56e3a03
-method,phaseC_mechanistic,path_patching,causal,44,44,0.6032,0.4721,0.7217,0.6032,0.4797,0.7258,,,,1.0,1.0,1.0,0.6032,,,0,56e3a03
-method,phaseC_mechanistic,sparse_autoencoder,dim_reduction,42,42,0.1474,0.092,0.2109,0.1474,0.0927,0.2069,0.1646,0.0992,0.2342,0.9244,0.8736,0.9664,0.1474,,,0,56e3a03
+method,phaseA_kording,A1_connectomics,intervention,38,38,0.2128,0.1384,0.2886,0.2128,0.139,0.2932,0.9571,0.9262,0.9769,0.971,0.913,1.0,0.2128,,,0,988d1f6b
+method,phaseA_kording,A2_lesions,intervention,44,44,0.9642,0.9334,0.9858,0.9642,0.9356,0.9864,0.6104,0.5383,0.6759,1.0,1.0,1.0,0.9642,,,0,988d1f6b
+method,phaseA_kording,A3_tuning,correlational,44,44,0.2074,0.1353,0.2901,0.2074,0.1299,0.2896,0.196,0.1268,0.2715,0.9177,0.8636,0.965,0.2074,,,0,988d1f6b
+method,phaseA_kording,A4_spike_word,correlational,36,36,0.2506,0.1931,0.3103,0.2506,0.1959,0.3075,0.147,0.0975,0.2029,0.3929,0.2953,0.486,0.2506,,,0,988d1f6b
+method,phaseA_kording,A5_local_field_potentials,correlational,42,42,0.3935,0.341,0.4492,0.3935,0.336,0.4517,,,,,,,,,,0,988d1f6b
+method,phaseA_kording,A6_granger,correlational,38,38,0.1568,0.1103,0.2049,0.1568,0.1085,0.206,0.8777,0.8391,0.9115,0.7006,0.5905,0.806,0.1568,,,0,988d1f6b
+method,phaseA_kording,A7_dim_reduction,dim_reduction,44,44,0.5227,0.4682,0.5773,0.5227,0.4682,0.5818,,,,,,,,,,0,988d1f6b
+method,phaseA_kording,A8_wholestate,descriptive,44,44,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0746,0.0648,0.0835,1.0,,,0,988d1f6b
+method,phaseB_attribution,expected_gradients,gradient,44,88,0.1697,0.114,0.2328,0.1697,0.1073,0.2359,0.5453,0.479,0.6106,1.0,1.0,1.0,0.1697,0.0,extra.stability.corr_std (independent-seed refits),12,988d1f6b
+method,phaseB_attribution,extremal_perturbation,intervention,44,88,0.4518,0.4027,0.5057,0.4518,0.3935,0.5107,0.5987,0.5363,0.6597,0.9738,0.958,0.9877,0.4518,,,0,988d1f6b
+method,phaseB_attribution,gradxinput_deeplift,gradient,44,88,0.4644,0.4309,0.5016,0.4644,0.3765,0.5539,0.5994,0.542,0.6566,0.9943,0.983,1.0,0.4644,,,0,988d1f6b
+method,phaseB_attribution,guided_backprop,gradient,44,88,0.2996,0.2451,0.352,0.2996,0.2195,0.3854,0.5433,0.4802,0.6089,0.9659,0.9205,1.0,0.2996,,,0,988d1f6b
+method,phaseB_attribution,integrated_gradients,gradient,44,88,0.3431,0.2798,0.4038,0.3431,0.2666,0.4226,0.5501,0.4884,0.6118,0.983,0.9545,1.0,0.3431,,,0,988d1f6b
+method,phaseB_attribution,kernelshap,gradient,44,88,0.6162,0.5586,0.6672,0.6162,0.5525,0.6761,0.6269,0.5649,0.6914,0.5748,0.5065,0.6443,0.6162,0.0187,std of extra.convergence_sweep[*].pearson_corr (Monte-Carlo budget dispersion ∝ 1/√N),12,988d1f6b
+method,phaseB_attribution,lime,gradient,44,88,0.6082,0.5475,0.6693,0.6082,0.5403,0.6695,0.6339,0.5799,0.6904,0.5659,0.4929,0.6365,0.6082,0.0052,extra.stability.corr_std (independent-seed refits),12,988d1f6b
+method,phaseB_attribution,occlusion,intervention,44,88,0.6826,0.6241,0.7373,0.6826,0.6186,0.7412,0.6479,0.5854,0.7077,0.9775,0.9639,0.9902,0.6826,,,0,988d1f6b
+method,phaseB_attribution,on_distribution_counterfactual,intervention,44,88,0.4197,0.3349,0.5012,0.4197,0.3455,0.4948,0.6158,0.5574,0.6756,0.9865,0.9696,1.0,0.4197,,,0,988d1f6b
+method,phaseB_attribution,rise,gradient,44,88,0.5119,0.4582,0.5628,0.5119,0.4492,0.5764,0.5709,0.5173,0.6215,0.3817,0.3468,0.4198,0.5119,0.061,std of extra.convergence_sweep[*].pearson_corr (Monte-Carlo budget dispersion ∝ 1/√N),12,988d1f6b
+method,phaseB_attribution,smoothgrad,gradient,44,88,0.3435,0.2803,0.4049,0.3435,0.2641,0.429,0.5551,0.49,0.6182,0.983,0.9602,1.0,0.3435,0.0,"|extra.vanilla_gradient_reference.smoothing_delta_pearson| (committed σ-robustness; SmoothGrad is a deterministic noise-average, 0 on the gradient-vanishing position regime)",12,988d1f6b
+method,phaseB_attribution,vanilla_saliency,gradient,44,88,0.3435,0.2813,0.4044,0.3435,0.2599,0.4244,0.5517,0.4843,0.6131,0.9773,0.9432,1.0,0.3435,,,0,988d1f6b
+method,phaseC_mechanistic,ACDC,causal,38,38,0.6483,0.5489,0.7433,0.6483,0.5508,0.7433,0.3141,0.2583,0.3756,1.0,1.0,1.0,0.6483,,,0,988d1f6b
+method,phaseC_mechanistic,activation_patching,causal,44,88,1.0,1.0,1.0,1.0,1.0,1.0,0.9962,0.9886,1.0,0.961,0.9473,0.9739,1.0,,,0,988d1f6b
+method,phaseC_mechanistic,attribution_patching,gradient,44,44,0.48,0.3661,0.5875,0.48,0.3725,0.5909,0.7973,0.6911,0.8855,0.9887,0.974,1.0,0.48,,,0,988d1f6b
+method,phaseC_mechanistic,causal_scrubbing,causal,44,44,0.9975,0.9925,1.0,0.9975,0.9925,1.0,0.9975,0.9925,1.0,0.8001,0.7377,0.8562,0.9975,,,0,988d1f6b
+method,phaseC_mechanistic,interchange_interventions_das,causal,44,44,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.8688,0.8329,0.9048,1.0,,,0,988d1f6b
+method,phaseC_mechanistic,linear_probing_control_tasks,probing,29,29,0.2462,0.1666,0.3359,0.2462,0.1685,0.3314,,,,0.9438,0.8986,0.9798,0.2462,,,0,a903298e
+method,phaseC_mechanistic,logit_tuned_lens,causal,44,44,0.7874,0.7262,0.8413,0.7874,0.7242,0.8442,,,,0.1912,0.1361,0.2654,0.7874,,,0,988d1f6b
+method,phaseC_mechanistic,nmf_pca_dictionaries,dim_reduction,44,44,0.1287,0.0717,0.1945,0.1287,0.0714,0.1965,0.7245,0.6112,0.8301,0.9848,0.9545,1.0,0.1287,,,0,988d1f6b
+method,phaseC_mechanistic,path_patching,causal,44,44,0.6032,0.4721,0.7217,0.6032,0.4797,0.7258,,,,1.0,1.0,1.0,0.6032,,,0,988d1f6b
+method,phaseC_mechanistic,sparse_autoencoder,dim_reduction,42,42,0.1474,0.092,0.2109,0.1474,0.0927,0.2069,0.1646,0.0992,0.2342,0.9244,0.8736,0.9664,0.1474,,,0,988d1f6b
 method,ground_truth,ORACLE,oracle,1,1,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,construction (exact oracle),0,
-family,ALL,family_causal_intervention,causal+intervention,44,11,0.7087,0.6808,0.7355,,,,,,,,,,,,,,members=A1_connectomics;A2_lesions;ACDC;activation_patching;causal_scrubbing;extremal_perturbation;interchange_interventions_das;logit_tuned_lens;occlusion;on_distribution_counterfactual;path_patching
-family,ALL,family_gradient_correlational,correlational+gradient,44,14,0.3843,0.3556,0.4098,,,,,,,,,,,,,,members=A3_tuning;A4_spike_word;A5_local_field_potentials;A6_granger;attribution_patching;expected_gradients;gradxinput_deeplift;guided_backprop;integrated_gradients;kernelshap;lime;rise;smoothgrad;vanilla_saliency
-family,regime:position,family_causal_intervention_position,causal+intervention,44,4,0.5602,0.5028,0.6151,,,,,,,,,,,,,,members=activation_patching;extremal_perturbation;occlusion;on_distribution_counterfactual
-family,regime:position,family_gradient_correlational_position,correlational+gradient,44,9,0.2221,0.182,0.2669,,,,,,,,,,,,,,members=expected_gradients;gradxinput_deeplift;guided_backprop;integrated_gradients;kernelshap;lime;rise;smoothgrad;vanilla_saliency
-family,regime:content,family_causal_intervention_content,causal+intervention,44,3,0.6371,0.5792,0.6957,,,,,,,,,,,,,,members=extremal_perturbation;occlusion;on_distribution_counterfactual
-family,regime:content,family_gradient_correlational_content,correlational+gradient,44,9,0.6423,0.5579,0.7157,,,,,,,,,,,,,,members=expected_gradients;gradxinput_deeplift;guided_backprop;integrated_gradients;kernelshap;lime;rise;smoothgrad;vanilla_saliency
+family,ALL,family_causal_intervention,causal+intervention,44,11,0.7061,0.6785,0.7329,,,,,,,,,,,,,,members=A1_connectomics;A2_lesions;ACDC;activation_patching;causal_scrubbing;extremal_perturbation;interchange_interventions_das;logit_tuned_lens;occlusion;on_distribution_counterfactual;path_patching
+family,ALL,family_gradient_correlational,correlational+gradient,44,14,0.3706,0.3418,0.3974,,,,,,,,,,,,,,members=A3_tuning;A4_spike_word;A5_local_field_potentials;A6_granger;attribution_patching;expected_gradients;gradxinput_deeplift;guided_backprop;integrated_gradients;kernelshap;lime;rise;smoothgrad;vanilla_saliency
+family,regime:position,family_causal_intervention_position,causal+intervention,44,4,0.5536,0.4992,0.6059,,,,,,,,,,,,,,members=activation_patching;extremal_perturbation;occlusion;on_distribution_counterfactual
+family,regime:position,family_gradient_correlational_position,correlational+gradient,44,9,0.2097,0.169,0.2525,,,,,,,,,,,,,,members=expected_gradients;gradxinput_deeplift;guided_backprop;integrated_gradients;kernelshap;lime;rise;smoothgrad;vanilla_saliency
+family,regime:content,family_causal_intervention_content,causal+intervention,44,3,0.6312,0.5738,0.6881,,,,,,,,,,,,,,members=extremal_perturbation;occlusion;on_distribution_counterfactual
+family,regime:content,family_gradient_correlational_content,correlational+gradient,44,9,0.6125,0.5273,0.6886,,,,,,,,,,,,,,members=expected_gradients;gradxinput_deeplift;guided_backprop;integrated_gradients;kernelshap;lime;rise;smoothgrad;vanilla_saliency
 headline,headline,ACDC_S,,38,,0.3141,0.2563,0.3747,,,,,,,,,,,,,,
 headline,headline,ACDC_F_faithfulness,,38,,0.6483,0.5531,0.7461,,,,,,,,,,,,,,
 headline,headline,SAE_matched_feature_S,,42,,0.1646,0.1019,0.232,,,,,,,,,,,,,,
 headline,headline,wholestate_M,,44,,0.0746,0.0653,0.0836,,,,,,,,,,,,,,
-headline,headline,position_regime_gap,causal_intervention − gradient_correlational,44,,0.3381,0.2925,0.3832,,,,,,,,,,,,,,excludes_zero=True
-headline,headline,all_regime_gap,causal_intervention − gradient_correlational,44,,0.3243,0.2961,0.3511,,,,,,,,,,,,,,excludes_zero=True
+headline,headline,position_regime_gap,causal_intervention − gradient_correlational,44,,0.3439,0.298,0.3899,,,,,,,,,,,,,,excludes_zero=True
+headline,headline,all_regime_gap,causal_intervention − gradient_correlational,44,,0.3355,0.3075,0.3633,,,,,,,,,,,,,,excludes_zero=True

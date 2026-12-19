@@ -1,7 +1,7 @@
 {
   "arrays": "rise_kangaroo_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-RISE causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -44,39 +44,39 @@
       "ram[83]:set",
       "ram[83]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "convergence_sweep": {
       "interpretation": "faithfulness (corr / precision@k / del-ins) recomputed from N/8, N/4, N/2, N masks of the SAME pool (no extra re-runs). RISE's Monte-Carlo variance is ∝ 1/N, so corr/p@k STABILISE as N grows; the spread between the smallest and full budget quantifies how many masks RISE needs on this output.",
       "points": [
         {
-          "deletion_auc": 0.6541957171314742,
-          "insertion_auc": 0.5319347609561753,
+          "deletion_auc": 0.6466535433070864,
+          "insertion_auc": 0.529158464566929,
           "n_masks": 62,
           "pearson_corr": -0.03438557273391932,
           "precision_at_k": 0.0,
           "spearman_corr": 0.3551713431759118
         },
         {
-          "deletion_auc": 0.7946339641434264,
-          "insertion_auc": 0.3606200199203188,
+          "deletion_auc": 0.7854330708661414,
+          "insertion_auc": 0.34018208661417326,
           "n_masks": 125,
           "pearson_corr": -0.11069319972635253,
           "precision_at_k": 0.0,
           "spearman_corr": 0.33554861703359623
         },
         {
-          "deletion_auc": 0.9561887254901962,
-          "insertion_auc": 0.3686887254901962,
+          "deletion_auc": 0.956372549019608,
+          "insertion_auc": 0.37046568627450993,
           "n_masks": 250,
           "pearson_corr": 0.023740869243929846,
           "precision_at_k": 0.3333333333333333,
           "spearman_corr": 0.453677428410336
         },
         {
-          "deletion_auc": 0.953247549019608,
-          "insertion_auc": 0.3848651960784315,
+          "deletion_auc": 0.9534313725490198,
+          "insertion_auc": 0.38811274509803934,
           "n_masks": 500,
           "pearson_corr": -0.03570971482454358,
           "precision_at_k": 0.3333333333333333,
@@ -85,8 +85,8 @@
       ]
     },
     "harness_positive_control": {
-      "deletion_auc": 0.9202564741035857,
-      "insertion_auc": 0.46607320717131495,
+      "deletion_auc": 0.9095718503937005,
+      "insertion_auc": 0.2930610236220472,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the RISE numbers above are then a true measurement, not an artefact of the metric.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -94,15 +94,15 @@
       "precision_at_k": 1.0
     },
     "headline_metrics": {
-      "deletion_auc": 0.953247549019608,
-      "insertion_auc": 0.3848651960784315,
+      "deletion_auc": 0.9534313725490198,
+      "insertion_auc": 0.38811274509803934,
       "pearson_corr": -0.03570971482454358,
       "precision_at_k": 0.3333333333333333,
       "spearman_corr": 0.3822507052523073,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[0]:occlude": 0.0,
       "ram[0]:set": 0.0,
       "ram[16]:occlude": 193.0,
@@ -138,7 +138,7 @@
     "output_kind": "position",
     "output_note": "POSITION/INDEX output (ball_pixel) — the §7 CONTRAST: unlike IG/saliency (which VANISH on position outputs because the pixel is a round/argmax sprite column with no differentiable RAM path), RISE — a BLACK-BOX perturb-and-re-run method — STILL produces a real attribution here. It masks candidate RAM cells to 0 and RE-RUNS the real ROM, reading the real pixel; no differentiation needed. Reported, not asserted to be large; the intervention oracle remains the sole truth.",
     "rise_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[0]:occlude": 2.1559999999999775,
       "ram[0]:set": 2.1559999999999775,
       "ram[16]:occlude": 39.93999999999997,
@@ -208,7 +208,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r105c80",
-  "timestamp": "1793021665",
+  "timestamp": "1797614524",
   "value": -0.03570971482454358,
   "where": "local"
 }

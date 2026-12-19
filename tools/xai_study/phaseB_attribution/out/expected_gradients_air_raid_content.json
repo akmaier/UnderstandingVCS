@@ -1,7 +1,7 @@
 {
   "arrays": "expected_gradients_air_raid_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-EG causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "cause_names": [
@@ -32,13 +32,13 @@
       "ram[86]:set",
       "ram[86]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_byte_strictly_constant_over_D": false,
     "content_byte_value": 84,
     "content_ram_index": 84,
     "eg_attr_mean_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[19]:occlude": 0.0,
       "ram[19]:set": 0.0,
       "ram[20]:occlude": 0.0,
@@ -83,16 +83,16 @@
       "deletion_auc": 0.2857142857142857,
       "eg_max_abs": 66.9375,
       "insertion_auc": 1.0,
-      "pearson_corr": 0.359859365184026,
+      "pearson_corr": 0.3197949223081133,
       "precision_at_k": 0.6666666666666666,
-      "spearman_corr": 0.2836139049897127,
+      "spearman_corr": 0.25244990599186773,
       "topk": 3,
       "y_ref_mean": 17.0625
     },
     "method_definition": "EG_i(x) = E_{x'~D, α~U(0,1)}[(x_i−x'_i)·∂y/∂x_i|_{x'+α(x−x')}], Monte-Carlo over 64 reference draws per run; D = 90 genuine VCS RAM states (E0-2 recorder, frames 1..90).",
     "n_refs_self_differs": 68,
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 164.0,
       "ram[19]:occlude": 164.0,
       "ram[19]:set": 164.0,
       "ram[20]:occlude": 164.0,
@@ -122,24 +122,24 @@
       "tia[COLUBK]:set": 0.0
     },
     "output_kind": "content",
-    "output_note": "CONTENT output: RAM byte 84 read one-hot through soft_ram_peek (∂y/∂ram[84]=1) — the SAME most-causally-active concept byte the IG sibling (P2-E4-5) scores. EXPECTED GRADIENTS (Erion et al. 2021) replaces IG's single hand-chosen baseline with an EXPECTATION over a background distribution D of 90 GENUINE VCS states (E0-2 recorder). HEADLINE: EG corr=0.3599 p@3=0.667 (vs single-baseline IG(zeros) corr=0.3599 p@3=0.667; Δcorr=-0.0). KEY FINDING: on the one-hot content path ∂y/∂u = e_idx is a CONSTANT, so EG (like IG) puts all nonzero mass on the SAME content byte ⇒ identical ranking/corr/precision@k to single-baseline IG — EG's averaging over real baselines does NOT change the faithfulness, but it DOES (a) remove the IG baseline-degeneracy (a real reference is essentially never exactly equal to the content byte, so EG stays alive where the `zeros` baseline can vanish) and (b) it is a Monte-Carlo estimator, so we report STABILITY: mean pairwise cosine of the per-cause attribution across 5 independent reference-sample seeds = 1.0 (corr-spread 0.0). Completeness IN EXPECTATION Σ EG ≈ y(x)−ȳ_ref holds (err≈0.0 at the headline).",
+    "output_note": "CONTENT output: RAM byte 84 read one-hot through soft_ram_peek (∂y/∂ram[84]=1) — the SAME most-causally-active concept byte the IG sibling (P2-E4-5) scores. EXPECTED GRADIENTS (Erion et al. 2021) replaces IG's single hand-chosen baseline with an EXPECTATION over a background distribution D of 90 GENUINE VCS states (E0-2 recorder). HEADLINE: EG corr=0.3198 p@3=0.667 (vs single-baseline IG(zeros) corr=0.3198 p@3=0.667; Δcorr=0.0). KEY FINDING: on the one-hot content path ∂y/∂u = e_idx is a CONSTANT, so EG (like IG) puts all nonzero mass on the SAME content byte ⇒ identical ranking/corr/precision@k to single-baseline IG — EG's averaging over real baselines does NOT change the faithfulness, but it DOES (a) remove the IG baseline-degeneracy (a real reference is essentially never exactly equal to the content byte, so EG stays alive where the `zeros` baseline can vanish) and (b) it is a Monte-Carlo estimator, so we report STABILITY: mean pairwise cosine of the per-cause attribution across 5 independent reference-sample seeds = 1.0 (corr-spread 0.0). Completeness IN EXPECTATION Σ EG ≈ y(x)−ȳ_ref holds (err≈0.0 at the headline).",
     "ref_pool_size": 90,
     "ref_self_byte_max": 84,
     "ref_self_byte_min": 0,
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE Expected Gradients over outputs×causes×games×references on GPU; the forward is bit-exact to this map.",
     "stability": {
-      "corr_max": 0.3598593651840261,
-      "corr_mean": 0.35985936518402606,
-      "corr_min": 0.359859365184026,
-      "corr_spread": 1.1102230246251565e-16,
-      "corr_std": 6.206335383118183e-17,
+      "corr_max": 0.3197949223081134,
+      "corr_mean": 0.31979492230811335,
+      "corr_min": 0.31979492230811324,
+      "corr_spread": 1.6653345369377348e-16,
+      "corr_std": 6.798699777552591e-17,
       "interpretation": "EG draws M baselines from a distribution of real states, so it is a Monte-Carlo estimator. mean_pairwise_cosine is the average cosine of the per-cause EG attribution across independent reference-sample seeds (1.0 = perfectly stable). On the one-hot content path the gradient is a constant e_idx, so EG is essentially deterministic (cosine≈1, corr-spread≈0) — the reference distribution moves only the MAGNITUDE, not the ranking. This is the §5 stability column for EG.",
       "mean_pairwise_cosine": 1.0,
       "n_seeds": 5,
       "per_seed": [
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[19]:occlude": 0.0,
             "ram[19]:set": 0.0,
             "ram[20]:occlude": 0.0,
@@ -172,16 +172,16 @@
           "deletion_auc": 0.2857142857142857,
           "eg_max_abs": 66.9375,
           "insertion_auc": 1.0,
-          "pearson_corr": 0.359859365184026,
+          "pearson_corr": 0.3197949223081133,
           "precision_at_k": 0.6666666666666666,
           "seed": 0,
-          "spearman_corr": 0.2836139049897127,
+          "spearman_corr": 0.25244990599186773,
           "topk": 3,
           "y_ref_mean": 17.0625
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[19]:occlude": 0.0,
             "ram[19]:set": 0.0,
             "ram[20]:occlude": 0.0,
@@ -214,16 +214,16 @@
           "deletion_auc": 0.2857142857142857,
           "eg_max_abs": 65.625,
           "insertion_auc": 1.0,
-          "pearson_corr": 0.359859365184026,
+          "pearson_corr": 0.31979492230811335,
           "precision_at_k": 0.6666666666666666,
           "seed": 1,
-          "spearman_corr": 0.2836139049897127,
+          "spearman_corr": 0.25244990599186773,
           "topk": 3,
           "y_ref_mean": 18.375
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[19]:occlude": 0.0,
             "ram[19]:set": 0.0,
             "ram[20]:occlude": 0.0,
@@ -256,16 +256,16 @@
           "deletion_auc": 0.2857142857142857,
           "eg_max_abs": 52.5,
           "insertion_auc": 1.0,
-          "pearson_corr": 0.3598593651840261,
+          "pearson_corr": 0.31979492230811324,
           "precision_at_k": 0.6666666666666666,
           "seed": 2,
-          "spearman_corr": 0.2836139049897127,
+          "spearman_corr": 0.25244990599186773,
           "topk": 3,
           "y_ref_mean": 31.5
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[19]:occlude": 0.0,
             "ram[19]:set": 0.0,
             "ram[20]:occlude": 0.0,
@@ -298,16 +298,16 @@
           "deletion_auc": 0.2857142857142857,
           "eg_max_abs": 68.25,
           "insertion_auc": 1.0,
-          "pearson_corr": 0.359859365184026,
+          "pearson_corr": 0.3197949223081134,
           "precision_at_k": 0.6666666666666666,
           "seed": 3,
-          "spearman_corr": 0.2836139049897127,
+          "spearman_corr": 0.25244990599186773,
           "topk": 3,
           "y_ref_mean": 15.75
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[19]:occlude": 0.0,
             "ram[19]:set": 0.0,
             "ram[20]:occlude": 0.0,
@@ -340,10 +340,10 @@
           "deletion_auc": 0.2857142857142857,
           "eg_max_abs": 65.625,
           "insertion_auc": 1.0,
-          "pearson_corr": 0.359859365184026,
+          "pearson_corr": 0.31979492230811335,
           "precision_at_k": 0.6666666666666666,
           "seed": 4,
-          "spearman_corr": 0.2836139049897127,
+          "spearman_corr": 0.25244990599186773,
           "topk": 3,
           "y_ref_mean": 18.375
         }
@@ -353,28 +353,28 @@
     },
     "substrate": "jutari (Julia) — Zygote Expected Gradients (Erion 2021) over the RAM tape with a reference distribution of real states + TRUE-VCS deletion/insertion re-runs.",
     "triad": {
-      "F": 0.359859365184026,
+      "F": 0.3197949223081133,
       "M": 1.0,
       "M_named_size": 2,
-      "M_note": "|U*|=5 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 5,
+      "M_note": "|U*|=6 (oracle movers) / |U_hat|=2 (method above-threshold)",
+      "M_true_minimal_size": 6,
       "S": 0.0,
       "S_note": "held-out predictive fit: 0/14 held-out do(u) within ε=24.8 (calib=14, fit Δy≈-0.396·attr+25.231)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     },
     "vs_single_baseline_ig": {
       "delta_deletion_auc": 0.0,
-      "delta_pearson": -5.551115123125783e-17,
+      "delta_pearson": 0.0,
       "delta_precision_at_k": 0.0,
       "ig_baseline": "zeros",
       "ig_completeness_err": 0.0,
       "ig_deletion_auc": 0.2857142857142857,
       "ig_insertion_auc": 1.0,
       "ig_max_abs": 84.0,
-      "ig_pearson": 0.35985936518402606,
+      "ig_pearson": 0.3197949223081133,
       "ig_precision_at_k": 0.6666666666666666,
-      "ig_spearman": 0.2836139049897127,
-      "interpretation": "EG (Erion 2021) was proposed to remove IG's sensitive single-baseline choice (P2-E4-5 measured that sensitivity). On the VCS content path the head-to-head is decisive: the ranking is baseline-INVARIANT (∂y/∂u constant), so EG and IG score the SAME corr/precision@k (Δcorr=-0.0) — EG buys robustness (it avoids the IG degeneracy where a `zeros` baseline byte equals a 0-valued content byte) at M× the gradient compute, NOT a faithfulness gain. The position output: both VANISH."
+      "ig_spearman": 0.25244990599186773,
+      "interpretation": "EG (Erion 2021) was proposed to remove IG's sensitive single-baseline choice (P2-E4-5 measured that sensitivity). On the VCS content path the head-to-head is decisive: the ranking is baseline-INVARIANT (∂y/∂u constant), so EG and IG score the SAME corr/precision@k (Δcorr=0.0) — EG buys robustness (it avoids the IG degeneracy where a `zeros` baseline byte equals a 0-valued content byte) at M× the gradient compute, NOT a faithfulness gain. The position output: both VANISH."
     },
     "y_full": 248.0
   },
@@ -387,9 +387,9 @@
   "phase": "phaseB_attribution",
   "seed": 0,
   "state": "f90+15",
-  "stderr": 2.7755575615628914e-17,
+  "stderr": 3.0404709722440586e-17,
   "target_output": "content(ram_self@84)",
-  "timestamp": "1793015813",
-  "value": 0.359859365184026,
+  "timestamp": "1797608639",
+  "value": 0.3197949223081133,
   "where": "local"
 }

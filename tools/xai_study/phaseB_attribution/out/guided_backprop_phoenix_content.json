@@ -1,7 +1,7 @@
 {
   "arrays": "guided_backprop_phoenix_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "adebayo_sanity_check": {
       "failure_mode": "model_invariant_saliency_constant_jacobian",
@@ -45,11 +45,11 @@
       "ram[95]:set",
       "ram[95]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 89,
     "gbp_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[27]:occlude": 0.0,
       "ram[27]:set": 0.0,
       "ram[30]:occlude": 0.0,
@@ -81,12 +81,12 @@
       "delta_pearson_guided_minus_vanilla": 0.0,
       "guided_equals_vanilla": true,
       "interpretation": "Guided BP = vanilla |∂y/∂u| with negative-gradient suppression. On the VCS the explained output is a one-hot RAM read (a LINEAR unit, ∂y/∂u ≥ 0) and the soft emulator has NO deep ReLU stack, so the suppression removes nothing ⇒ Guided BP DEGENERATES to saliency (Δpearson = 0). The negative-suppression rule IS wired (it provably rectifies a mixed-sign surrogate — see guided_demo_rectifies); it simply has nothing to do on this substrate. This is the honest finding the DoD asks for.",
-      "vanilla_pearson": 0.9093146105232096,
-      "vanilla_precision_at_k": 1.0
+      "vanilla_pearson": 0.6362448716422893,
+      "vanilla_precision_at_k": 0.6666666666666666
     },
     "harness_positive_control": {
-      "deletion_auc": 0.9807692307692307,
-      "insertion_auc": 0.057692307692307696,
+      "deletion_auc": 0.403044871794872,
+      "insertion_auc": 0.03720238095238096,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the Guided-BP numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -94,15 +94,15 @@
     },
     "method_reference": "Springenberg et al. 2015 (Guided Backprop / deconvnet); sanity check: Adebayo et al. 2018.",
     "metrics": {
-      "deletion_auc": 0.9807692307692307,
-      "insertion_auc": 0.057692307692307696,
-      "pearson_corr": 0.9093146105232096,
-      "precision_at_k": 1.0,
-      "spearman_corr": 0.9991996797437437,
+      "deletion_auc": 0.37946428571428586,
+      "insertion_auc": 0.9453983516483517,
+      "pearson_corr": 0.6362448716422893,
+      "precision_at_k": 0.6666666666666666,
+      "spearman_corr": 0.762853843105969,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 168.0,
       "ram[27]:occlude": 0.0,
       "ram[27]:set": 0.0,
       "ram[30]:occlude": 0.0,
@@ -130,17 +130,17 @@
       "tia[COLUBK]:set": 0.0
     },
     "output_kind": "content",
-    "output_note": "CONTENT output: RAM byte 89 read one-hot through soft_ram_peek (∂y/∂ram[89]=1) — a LINEAR unit. Guided BP suppresses negative backprop, but ∂y/∂u ≥ 0 here, so it removes NOTHING: Guided BP ≡ vanilla saliency on this substrate (guided==vanilla: true). The soft VCS has no deep ReLU stack for Guided BP to exploit — the documented degeneracy. Measured precision@1=1.0.",
+    "output_note": "CONTENT output: RAM byte 89 read one-hot through soft_ram_peek (∂y/∂ram[89]=1) — a LINEAR unit. Guided BP suppresses negative backprop, but ∂y/∂u ≥ 0 here, so it removes NOTHING: Guided BP ≡ vanilla saliency on this substrate (guided==vanilla: true). The soft VCS has no deep ReLU stack for Guided BP to exploit — the documented degeneracy. Measured precision@1=0.0.",
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE guided gradients over outputs×causes×games on GPU; the forward is bit-exact to this map.",
     "substrate": "jutari (Julia) — Zygote content-path ∂y/∂u over the RAM tape, guided rule g⊙1[g>0] (suppress −grad), + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "triad": {
-      "F": 0.9093146105232096,
+      "F": 0.6362448716422893,
       "M": 1.0,
       "M_named_size": 2,
-      "M_note": "|U*|=2 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 2,
-      "S": 0.9230769230769231,
-      "S_note": "held-out predictive fit: 12/13 held-out do(u) within ε=6.5 (calib=13, fit Δy≈167.0·attr+0.0)",
+      "M_note": "|U*|=3 (oracle movers) / |U_hat|=2 (method above-threshold)",
+      "M_true_minimal_size": 3,
+      "S": 0.8461538461538461,
+      "S_note": "held-out predictive fit: 11/13 held-out do(u) within ε=16.8 (calib=13, fit Δy≈167.0·attr+0.0)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     },
     "y_full": 25.0
@@ -156,7 +156,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@89)",
-  "timestamp": "1793020930",
-  "value": 0.9093146105232096,
+  "timestamp": "1797614064",
+  "value": 0.6362448716422893,
   "where": "local"
 }

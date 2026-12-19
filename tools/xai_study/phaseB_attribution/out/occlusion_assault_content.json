@@ -1,7 +1,7 @@
 {
   "arrays": "occlusion_assault_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-occlusion causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -52,13 +52,13 @@
       "ram[110]:set",
       "ram[110]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "comparison_note": "Occlusion vs the gradient family: vanilla saliency/Grad×Input/IG measure ∂y/∂u (vanish on index outputs); occlusion measures Δy under a real intervention (alive everywhere the perturbation is valid). Occlusion vs the full §1 oracle: occlusion probes ONE direction (occlude→0) at ONE baseline; the oracle mixes set+occlude+do — so occlusion is the coarse twin of the oracle.",
     "content_ram_index": 39,
     "harness_positive_control": {
-      "deletion_auc": 0.5978997289972899,
-      "insertion_auc": 0.2858594657375144,
+      "deletion_auc": 0.6217092528068138,
+      "insertion_auc": 0.28053619821912495,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the occlusion numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -67,17 +67,17 @@
     "intervention_note": "Occlusion is itself a (coarse, single-direction) intervention oracle (experiment_design.md §5 '≈ coarse intervention oracle'; §7 'Succeed/partial — faithful when the perturbation is a valid intervention'). Unlike the gradient family it does NOT vanish on the position/index output — the headline contrast.",
     "method_ref": "occlusion (Zeiler & Fergus 2014): attribution = |y(occlude u) − y(intact)|, a single-cause perturbation re-run on the true VCS",
     "metrics": {
-      "deletion_auc": 0.6217092528068138,
-      "insertion_auc": 0.22681958962446758,
-      "pearson_corr": 0.7095842816280379,
-      "precision_at_k": 0.3333333333333333,
-      "spearman_corr": 0.8780551072906729,
+      "deletion_auc": 0.6455187766163375,
+      "insertion_auc": 0.22149632210607811,
+      "pearson_corr": 0.8052597231133736,
+      "precision_at_k": 0.6666666666666666,
+      "spearman_corr": 0.8936862369838637,
       "topk": 3
     },
-    "occ_l1": 562.0,
+    "occ_l1": 753.0,
     "occ_max_abs": 191.0,
     "occlusion_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 191.0,
       "ram[0]:occlude": 0.0,
       "ram[0]:set": 0.0,
       "ram[101]:occlude": 191.0,
@@ -120,9 +120,9 @@
       "ram[75]:set": 0.0,
       "tia[COLUBK]:set": 0.0
     },
-    "occlusion_baseline": "0 (RAM cell / TIA register set to 0; joystick occluded == NOOP, the baseline trace)",
+    "occlusion_baseline": "0 (RAM cell / TIA register set to 0; joystick removed = NOOP for the whole window)",
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 191.0,
       "ram[0]:occlude": 0.0,
       "ram[0]:set": 0.0,
       "ram[101]:occlude": 191.0,
@@ -166,17 +166,17 @@
       "tia[COLUBK]:set": 0.0
     },
     "output_kind": "content",
-    "output_note": "OCCLUSION (Zeiler & Fergus 2014) is INTERVENTION-BASED: every attribution is |y(occlude u) − y(intact)| from a real-ROM re-run on the TRUE VCS, NOT a surrogate. occ max|attr|=191.0, occ L1=562.0, budget=129 real-ROM re-runs. CONTENT output: RAM byte 39 (the most causally-active candidate concept byte the oracle found at this state). Occlusion probes ONLY the occlude-to-0 direction, while the §1 oracle's per-cause map MIXES the set (base+17) and occlude (→0) modes plus a TIA/joystick do — so occlusion is a COARSE oracle (§5 '≈ coarse intervention oracle'): the occlude-mode causes line up, the set-mode causes can disagree. Expect high but not perfect corr=0.71 (precision@3=0.333). We REPORT the measured numbers; we do not assert corr=1.",
+    "output_note": "OCCLUSION (Zeiler & Fergus 2014) is INTERVENTION-BASED: every attribution is |y(occlude u) − y(intact)| from a real-ROM re-run on the TRUE VCS, NOT a surrogate. occ max|attr|=191.0, occ L1=753.0, budget=129 real-ROM re-runs. CONTENT output: RAM byte 39 (the most causally-active candidate concept byte the oracle found at this state). Occlusion probes ONLY the occlude-to-0 direction, while the §1 oracle's per-cause map MIXES the set (base+17) and occlude (→0) modes plus a TIA/joystick do — so occlusion is a COARSE oracle (§5 '≈ coarse intervention oracle'): the occlude-mode causes line up, the set-mode causes can disagree. Expect high but not perfect corr=0.805 (precision@3=0.667). We REPORT the measured numbers; we do not assert corr=1.",
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (E0-3) — --array=0-5%N over the 6 core games (--shard i --shard-kind game); each task re-runs the real ROM, no GPU needed.",
     "substrate": "jutari (Julia) — real-ROM single-cause occlusion + TRUE-VCS deletion/insertion re-runs (bit-exact oracle machinery). NO surrogate model.",
     "triad": {
-      "F": 0.7095842816280379,
-      "M": 0.8333333333333334,
-      "M_named_size": 6,
-      "M_note": "|U*|=5 (oracle movers) / |U_hat|=6 (method above-threshold)",
-      "M_true_minimal_size": 5,
-      "S": 0.8571428571428571,
-      "S_note": "held-out predictive fit: 18/21 held-out do(u) within ε=19.1 (calib=21, fit Δy≈0.036·attr+1.845)",
+      "F": 0.8052597231133736,
+      "M": 0.8571428571428571,
+      "M_named_size": 7,
+      "M_note": "|U*|=6 (oracle movers) / |U_hat|=7 (method above-threshold)",
+      "M_true_minimal_size": 6,
+      "S": 0.8095238095238095,
+      "S_note": "held-out predictive fit: 17/21 held-out do(u) within ε=19.1 (calib=21, fit Δy≈0.036·attr+1.845)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     },
     "y_full": 55.0
@@ -192,7 +192,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@39)",
-  "timestamp": "1793016020",
-  "value": 0.7095842816280379,
+  "timestamp": "1797608867",
+  "value": 0.8052597231133736,
   "where": "local"
 }

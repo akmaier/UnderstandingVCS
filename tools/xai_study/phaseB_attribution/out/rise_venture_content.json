@@ -1,7 +1,7 @@
 {
   "arrays": "rise_venture_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-RISE causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -50,7 +50,7 @@
       "ram[90]:set",
       "ram[90]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 82,
     "convergence_sweep": {
@@ -58,7 +58,7 @@
       "points": [
         {
           "deletion_auc": 0.10552217157065892,
-          "insertion_auc": 0.005646498135101532,
+          "insertion_auc": 0.003988810609200165,
           "n_masks": 62,
           "pearson_corr": 0.31568916702196786,
           "precision_at_k": 0.3333333333333333,
@@ -66,7 +66,7 @@
         },
         {
           "deletion_auc": 0.10552217157065892,
-          "insertion_auc": 0.0048176543721508485,
+          "insertion_auc": 0.003988810609200165,
           "n_masks": 125,
           "pearson_corr": 0.31350171207819466,
           "precision_at_k": 0.3333333333333333,
@@ -108,7 +108,7 @@
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[20]:occlude": 2.0,
       "ram[20]:set": 2.0,
       "ram[21]:occlude": 0.0,
@@ -150,7 +150,7 @@
     "output_kind": "content",
     "output_note": "CONTENT output: RAM byte 82 (the most causally-active candidate concept byte — SAME pick as the IG/EG/saliency/CF siblings). RISE (Petsiuk 2018) draws 500 RANDOM BINARY MASKS (keep_prob=0.5) over the candidate cells, masks the dropped cells to 0, RE-RUNS the real ROM, and weights each mask by the masked output: importance(i)=(1/(N·p))·Σ y·m[i]. Faithfulness corr=0.487 @N=500; convergence corr grows 0.316→0.487 as N goes 62→500 (RISE variance ∝ 1/N). Every probe is a genuine emulator re-run (RAM→0 = the oracle's own occlude!), so RISE is apples-to-apples with the del/ins curves.",
     "rise_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[20]:occlude": 1.4777777777777779,
       "ram[20]:set": 1.4777777777777779,
       "ram[21]:occlude": 0.32622222222222064,
@@ -214,7 +214,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@82)",
-  "timestamp": "1793025983",
+  "timestamp": "1797619631",
   "value": 0.4865999719436342,
   "where": "local"
 }

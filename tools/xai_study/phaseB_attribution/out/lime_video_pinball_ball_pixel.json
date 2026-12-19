@@ -1,7 +1,7 @@
 {
   "arrays": "lime_video_pinball_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-LIME causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -30,12 +30,12 @@
       "ram[25]:set",
       "ram[25]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "harness_positive_control": {
-      "deletion_auc": 0.7104166666666669,
-      "insertion_auc": 0.3437500000000001,
+      "deletion_auc": 0.6977124183006537,
+      "insertion_auc": 0.3457924836601307,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the LIME numbers above are then a true measurement, not an artefact of the metric.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -43,16 +43,16 @@
       "precision_at_k": 1.0
     },
     "headline_metrics": {
-      "deletion_auc": 0.7979166666666668,
-      "insertion_auc": 0.18958333333333333,
-      "pearson_corr": 0.31483427852460766,
-      "precision_at_k": 0.3333333333333333,
-      "spearman_corr": 0.5718949680326928,
+      "deletion_auc": 0.7064324817518247,
+      "insertion_auc": 0.4153740875912408,
+      "pearson_corr": 0.1820018708320225,
+      "precision_at_k": 0.0,
+      "spearman_corr": 0.28379585461966755,
       "surrogate_r2": 0.9364962419219475,
       "topk": 3
     },
     "lime_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[102]:occlude": 92.60642759934875,
       "ram[102]:set": 92.60642759934875,
       "ram[25]:occlude": 79.96639531802903,
@@ -70,7 +70,7 @@
       "tia[COLUBK]:set": 0.0
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 142.0,
       "ram[102]:occlude": 96.0,
       "ram[102]:set": 60.0,
       "ram[25]:occlude": 80.0,
@@ -92,42 +92,42 @@
     "scales_to_cluster_via": "tools/cluster/xai_array_jl.sbatch (--shard i --nshards n --shard-kind game): one Slurm array task per core game; or batched SOFT-STE masked re-runs over perturbations×cells×games on GPU (the forward is bit-exact to this HARD map), the linear fit done on the host.",
     "stability": {
       "coef_cosine_mean": 0.9989239477368497,
-      "corr_mean": 0.309845229526512,
-      "corr_std": 0.003396108998022044,
+      "corr_mean": 0.1774626459408894,
+      "corr_std": 0.0030846765930599095,
       "fits": [
         {
-          "pearson_corr": 0.31483427852460766,
-          "precision_at_k": 0.3333333333333333,
+          "pearson_corr": 0.1820018708320225,
+          "precision_at_k": 0.0,
           "seed": 0,
-          "spearman_corr": 0.5718949680326928,
+          "spearman_corr": 0.28379585461966755,
           "surrogate_r2": 0.9364962419219475
         },
         {
-          "pearson_corr": 0.3079862632894024,
-          "precision_at_k": 0.3333333333333333,
+          "pearson_corr": 0.17483264968060075,
+          "precision_at_k": 0.0,
           "seed": 101,
-          "spearman_corr": 0.4695558684900004,
+          "spearman_corr": 0.17027751277180053,
           "surrogate_r2": 0.9444464961499002
         },
         {
-          "pearson_corr": 0.31183168031332925,
-          "precision_at_k": 0.3333333333333333,
+          "pearson_corr": 0.17911666711154173,
+          "precision_at_k": 0.0,
           "seed": 202,
-          "spearman_corr": 0.517715444745385,
+          "spearman_corr": 0.2359986580521446,
           "surrogate_r2": 0.9380800456292934
         },
         {
-          "pearson_corr": 0.30790032049012056,
-          "precision_at_k": 0.3333333333333333,
+          "pearson_corr": 0.1765340495234794,
+          "precision_at_k": 0.0,
           "seed": 303,
-          "spearman_corr": 0.49363565661769276,
+          "spearman_corr": 0.20313808541197256,
           "surrogate_r2": 0.945751896840529
         },
         {
-          "pearson_corr": 0.30667360501510016,
-          "precision_at_k": 0.3333333333333333,
+          "pearson_corr": 0.1748279925568027,
+          "precision_at_k": 0.0,
           "seed": 404,
-          "spearman_corr": 0.49363565661769276,
+          "spearman_corr": 0.20313808541197256,
           "surrogate_r2": 0.9463439072293302
         }
       ],
@@ -145,7 +145,7 @@
       "r2": 0.9364962419219475
     },
     "testbed": {
-      "cause_density_above_floor": 11,
+      "cause_density_above_floor": 12,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -157,13 +157,13 @@
       "state_kind": "seeded_random_action_gameplay"
     },
     "triad": {
-      "F": 0.31483427852460766,
-      "M": 0.7857142857142857,
+      "F": 0.1820018708320225,
+      "M": 0.8571428571428571,
       "M_named_size": 14,
-      "M_note": "|U*|=11 (oracle movers) / |U_hat|=14 (method above-threshold)",
-      "M_true_minimal_size": 11,
-      "S": 0.125,
-      "S_note": "held-out predictive fit: 1/8 held-out do(u) within ε=9.6 (calib=8, fit Δy≈-0.089·attr+80.982)",
+      "M_note": "|U*|=12 (oracle movers) / |U_hat|=14 (method above-threshold)",
+      "M_true_minimal_size": 12,
+      "S": 0.25,
+      "S_note": "held-out predictive fit: 2/8 held-out do(u) within ε=14.2 (calib=8, fit Δy≈-0.089·attr+80.982)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     },
     "y_intact": 0.0
@@ -177,9 +177,9 @@
   "phase": "phaseB_attribution",
   "seed": 0,
   "state": "gameplay(seed=0,prefix=90)+15",
-  "stderr": 0.003396108998022044,
+  "stderr": 0.0030846765930599095,
   "target_output": "screen_region(n_changed_px)@r184c66",
-  "timestamp": "1793028599",
-  "value": 0.31483427852460766,
+  "timestamp": "1797624595",
+  "value": 0.1820018708320225,
   "where": "local"
 }

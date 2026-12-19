@@ -22,33 +22,33 @@
     "n_records": 88,
     "faith_source": "triad.F",
     "metric_names": "max_abs_recovered_minus_exact;pearson_corr_with_oracle",
-    "commits": "56e3a03"
+    "commits": "988d1f6b"
   },
   "popular_method": {
     "method": "vanilla_saliency",
     "phase": "phaseB_attribution",
     "tradition": "gradient",
-    "faithfulness_all_regimes": 0.3614,
-    "faithfulness_ci95": 0.0832,
-    "faithfulness_position_regime": 0.0923,
-    "faithfulness_content_regime": 0.6305,
+    "faithfulness_all_regimes": 0.3435,
+    "faithfulness_ci95": 0.0817,
+    "faithfulness_position_regime": 0.0877,
+    "faithfulness_content_regime": 0.5992,
     "plausibility_proxy": 0.9,
     "n_games": 44,
     "n_records": 88,
     "faith_source": "triad.F",
     "metric_names": "pearson_corr_with_oracle",
-    "commits": "56e3a03"
+    "commits": "988d1f6b"
   },
   "pair_contrast": {
     "regime": "position",
     "faithful": "activation_patching",
     "popular": "vanilla_saliency",
     "faithful_faithfulness_position": 1.0,
-    "popular_faithfulness_position": 0.0923,
-    "position_gap": 0.9077,
+    "popular_faithfulness_position": 0.0877,
+    "position_gap": 0.9123,
     "faithful_faithfulness_all_regimes": 1.0,
-    "popular_faithfulness_all_regimes": 0.3614,
-    "all_regime_gap": 0.6386,
+    "popular_faithfulness_all_regimes": 0.3435,
+    "all_regime_gap": 0.6565,
     "oracle_ceiling": 1.0,
     "naive_gradient_floor": 0.0
   },
@@ -56,13 +56,13 @@
     "regime": "position",
     "faithful_bucket": "causal/intervention",
     "popular_bucket": "gradient/correlational",
-    "faithful_bucket_mean": 0.5602,
-    "faithful_bucket_ci95": 0.3214,
+    "faithful_bucket_mean": 0.5536,
+    "faithful_bucket_ci95": 0.327,
     "faithful_bucket_n": 4,
-    "popular_bucket_mean": 0.2221,
-    "popular_bucket_ci95": 0.1571,
+    "popular_bucket_mean": 0.2097,
+    "popular_bucket_ci95": 0.1486,
     "popular_bucket_n": 9,
-    "bucket_gap": 0.3381,
+    "bucket_gap": 0.3439,
     "source": "leaderboard.headline_contrast.position_regime (E6-1)"
   },
   "per_game": [
@@ -70,9 +70,9 @@
       "game": "air_raid",
       "faithful_faithfulness": 1.0,
       "faithful_regime": "position",
-      "popular_faithfulness": 0.228,
+      "popular_faithfulness": 0.1887,
       "popular_regime": "position",
-      "gap": 0.772
+      "gap": 0.8113
     },
     {
       "game": "alien",
@@ -118,9 +118,9 @@
       "game": "berzerk",
       "faithful_faithfulness": 1.0,
       "faithful_regime": "position",
-      "popular_faithfulness": 0.0196,
+      "popular_faithfulness": 0.0195,
       "popular_regime": "position",
-      "gap": 0.9804
+      "gap": 0.9805
     },
     {
       "game": "bowling",
@@ -134,9 +134,9 @@
       "game": "boxing",
       "faithful_faithfulness": 1.0,
       "faithful_regime": "position",
-      "popular_faithfulness": 0.1563,
+      "popular_faithfulness": 0.1152,
       "popular_regime": "position",
-      "gap": 0.8437
+      "gap": 0.8848
     },
     {
       "game": "breakout",
@@ -206,17 +206,17 @@
       "game": "freeway",
       "faithful_faithfulness": 1.0,
       "faithful_regime": "position",
-      "popular_faithfulness": 0.0485,
+      "popular_faithfulness": 0.0459,
       "popular_regime": "position",
-      "gap": 0.9515
+      "gap": 0.9541
     },
     {
       "game": "frostbite",
       "faithful_faithfulness": 1.0,
       "faithful_regime": "position",
-      "popular_faithfulness": 0.0589,
+      "popular_faithfulness": 0.0466,
       "popular_regime": "position",
-      "gap": 0.9411
+      "gap": 0.9534
     },
     {
       "game": "gopher",
@@ -238,17 +238,17 @@
       "game": "ice_hockey",
       "faithful_faithfulness": 1.0,
       "faithful_regime": "position",
-      "popular_faithfulness": 0.1879,
+      "popular_faithfulness": 0.1754,
       "popular_regime": "position",
-      "gap": 0.8121
+      "gap": 0.8246
     },
     {
       "game": "jamesbond",
       "faithful_faithfulness": 1.0,
       "faithful_regime": "position",
-      "popular_faithfulness": 0.028,
+      "popular_faithfulness": 0.0232,
       "popular_regime": "position",
-      "gap": 0.972
+      "gap": 0.9768
     },
     {
       "game": "kangaroo",
@@ -326,17 +326,17 @@
       "game": "pong",
       "faithful_faithfulness": 1.0,
       "faithful_regime": "position",
-      "popular_faithfulness": 0.2778,
+      "popular_faithfulness": 0.2584,
       "popular_regime": "position",
-      "gap": 0.7222
+      "gap": 0.7416
     },
     {
       "game": "private_eye",
       "faithful_faithfulness": 1.0,
       "faithful_regime": "position",
-      "popular_faithfulness": 0.0029,
+      "popular_faithfulness": 0.0012,
       "popular_regime": "position",
-      "gap": 0.9971
+      "gap": 0.9988
     },
     {
       "game": "qbert",
@@ -406,9 +406,9 @@
       "game": "video_pinball",
       "faithful_faithfulness": 1.0,
       "faithful_regime": "position",
-      "popular_faithfulness": 0.1601,
+      "popular_faithfulness": 0.0914,
       "popular_regime": "position",
-      "gap": 0.8399
+      "gap": 0.9086
     },
     {
       "game": "yars_revenge",
@@ -466,8 +466,8 @@
     "yars_revenge"
   ],
   "metric_name": "faithfulness_gap_causal_minus_popular_position_regime",
-  "value": 0.3381,
-  "summary": "On a system where the answer is known exactly \u2014 the bit-exact VCS with the \u00a71 intervention oracle as ground truth \u2014 the field's default attribution tool scores near chance where a causal method scores near the ceiling. On the position/index regime (discrete sprite-position outputs whose naive gradient is provably zero, \u00a71), the FAITHFUL method 'activation_patching' (causal) reaches faithfulness 1.000 (\u2248 the oracle ceiling 1.0), while the POPULAR method 'vanilla_saliency' (gradient) collapses to 0.092 (\u2248 the 0.0 naive-gradient floor) \u2014 a per-method gap of 0.908. Aggregated over the regime, causal/intervention methods average 0.560 (\u00b10.321, n=4) vs 0.222 (\u00b10.157, n=9) for gradient/correlational methods \u2014 a 0.338 faithfulness gap. The popular method nonetheless carries the higher human-plausibility proxy (0.9 vs 0.5): plausible \u2260 faithful (the \u00a70 danger zone), measured.",
+  "value": 0.3439,
+  "summary": "On a system where the answer is known exactly \u2014 the bit-exact VCS with the \u00a71 intervention oracle as ground truth \u2014 the field's default attribution tool scores near chance where a causal method scores near the ceiling. On the position/index regime (discrete sprite-position outputs whose naive gradient is provably zero, \u00a71), the FAITHFUL method 'activation_patching' (causal) reaches faithfulness 1.000 (\u2248 the oracle ceiling 1.0), while the POPULAR method 'vanilla_saliency' (gradient) collapses to 0.088 (\u2248 the 0.0 naive-gradient floor) \u2014 a per-method gap of 0.912. Aggregated over the regime, causal/intervention methods average 0.554 (\u00b10.327, n=4) vs 0.210 (\u00b10.149, n=9) for gradient/correlational methods \u2014 a 0.344 faithfulness gap. The popular method nonetheless carries the higher human-plausibility proxy (0.9 vs 0.5): plausible \u2260 faithful (the \u00a70 danger zone), measured.",
   "arrays": "faithful_demo.npz",
   "self_check": {
     "pass": true,
@@ -475,17 +475,17 @@
       {
         "name": "faithful beats popular on the position regime",
         "pass": true,
-        "detail": "1.0000 > 0.0923"
+        "detail": "1.0000 > 0.0877"
       },
       {
         "name": "per-method position gap > 0",
         "pass": true,
-        "detail": "gap=0.9077"
+        "detail": "gap=0.9123"
       },
       {
         "name": "aggregate bucket gap matches leaderboard headline",
         "pass": true,
-        "detail": "demo=0.3381 lb=0.3381"
+        "detail": "demo=0.3439 lb=0.3439"
       },
       {
         "name": "faithful is near ceiling (>=0.9 of oracle 1.0)",
@@ -495,7 +495,7 @@
       {
         "name": "popular is near chance (<=0.25, i.e. far below the causal ceiling)",
         "pass": true,
-        "detail": "0.0923 <= 0.25"
+        "detail": "0.0877 <= 0.25"
       },
       {
         "name": "popular plausibility proxy > faithful (danger zone)",

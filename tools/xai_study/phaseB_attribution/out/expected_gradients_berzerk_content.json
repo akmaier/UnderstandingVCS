@@ -1,7 +1,7 @@
 {
   "arrays": "expected_gradients_berzerk_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-EG causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "cause_names": [
@@ -58,13 +58,13 @@
       "ram[56]:set",
       "ram[56]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_byte_strictly_constant_over_D": false,
     "content_byte_value": 5,
     "content_ram_index": 56,
     "eg_attr_mean_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[11]:occlude": 0.0,
       "ram[11]:set": 0.0,
       "ram[14]:occlude": 0.0,
@@ -122,8 +122,8 @@
     "eg_samples": 64,
     "eg_self_baseline_invariant": false,
     "harness_positive_control": {
-      "deletion_auc": 0.9907407407407407,
-      "insertion_auc": 0.28521554341226474,
+      "deletion_auc": 0.981846019247594,
+      "insertion_auc": 0.24095946340040827,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the EG numbers above are a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -132,9 +132,9 @@
     },
     "headline_metrics": {
       "completeness_err": 0.0,
-      "deletion_auc": 0.9540682414698162,
+      "deletion_auc": 0.944808982210557,
       "eg_max_abs": 59.09375,
-      "insertion_auc": 0.30577427821522324,
+      "insertion_auc": 0.2628317293671624,
       "pearson_corr": 0.09633343303671892,
       "precision_at_k": 0.3333333333333333,
       "spearman_corr": 0.6788794390484147,
@@ -144,7 +144,7 @@
     "method_definition": "EG_i(x) = E_{x'~D, α~U(0,1)}[(x_i−x'_i)·∂y/∂x_i|_{x'+α(x−x')}], Monte-Carlo over 64 reference draws per run; D = 90 genuine VCS RAM states (E0-2 recorder, frames 1..90).",
     "n_refs_self_differs": 40,
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[11]:occlude": 122.0,
       "ram[11]:set": 0.0,
       "ram[14]:occlude": 0.0,
@@ -217,7 +217,7 @@
       "per_seed": [
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[11]:occlude": 0.0,
             "ram[11]:set": 0.0,
             "ram[14]:occlude": 0.0,
@@ -273,9 +273,9 @@
             "tia[COLUBK]:set": 0.0
           },
           "completeness_err": 0.0,
-          "deletion_auc": 0.9540682414698162,
+          "deletion_auc": 0.944808982210557,
           "eg_max_abs": 59.09375,
-          "insertion_auc": 0.30577427821522324,
+          "insertion_auc": 0.2628317293671624,
           "pearson_corr": 0.09633343303671892,
           "precision_at_k": 0.3333333333333333,
           "seed": 0,
@@ -285,7 +285,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[11]:occlude": 0.0,
             "ram[11]:set": 0.0,
             "ram[14]:occlude": 0.0,
@@ -341,9 +341,9 @@
             "tia[COLUBK]:set": 0.0
           },
           "completeness_err": 0.0,
-          "deletion_auc": 0.9540682414698162,
+          "deletion_auc": 0.944808982210557,
           "eg_max_abs": 61.0,
-          "insertion_auc": 0.30577427821522324,
+          "insertion_auc": 0.2628317293671624,
           "pearson_corr": 0.09633343303671889,
           "precision_at_k": 0.3333333333333333,
           "seed": 1,
@@ -353,7 +353,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[11]:occlude": 0.0,
             "ram[11]:set": 0.0,
             "ram[14]:occlude": 0.0,
@@ -409,9 +409,9 @@
             "tia[COLUBK]:set": 0.0
           },
           "completeness_err": 0.0,
-          "deletion_auc": 0.9540682414698162,
+          "deletion_auc": 0.944808982210557,
           "eg_max_abs": 34.3125,
-          "insertion_auc": 0.30577427821522324,
+          "insertion_auc": 0.2628317293671624,
           "pearson_corr": 0.0963334330367189,
           "precision_at_k": 0.3333333333333333,
           "seed": 2,
@@ -421,7 +421,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[11]:occlude": 0.0,
             "ram[11]:set": 0.0,
             "ram[14]:occlude": 0.0,
@@ -477,9 +477,9 @@
             "tia[COLUBK]:set": 0.0
           },
           "completeness_err": 0.0,
-          "deletion_auc": 0.9540682414698162,
+          "deletion_auc": 0.944808982210557,
           "eg_max_abs": 64.8125,
-          "insertion_auc": 0.30577427821522324,
+          "insertion_auc": 0.2628317293671624,
           "pearson_corr": 0.09633343303671892,
           "precision_at_k": 0.3333333333333333,
           "seed": 3,
@@ -489,7 +489,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[11]:occlude": 0.0,
             "ram[11]:set": 0.0,
             "ram[14]:occlude": 0.0,
@@ -545,9 +545,9 @@
             "tia[COLUBK]:set": 0.0
           },
           "completeness_err": 0.0,
-          "deletion_auc": 0.9540682414698162,
+          "deletion_auc": 0.944808982210557,
           "eg_max_abs": 64.8125,
-          "insertion_auc": 0.30577427821522324,
+          "insertion_auc": 0.2628317293671624,
           "pearson_corr": 0.09633343303671892,
           "precision_at_k": 0.3333333333333333,
           "seed": 4,
@@ -576,8 +576,8 @@
       "delta_precision_at_k": 0.0,
       "ig_baseline": "zeros",
       "ig_completeness_err": 0.0,
-      "ig_deletion_auc": 0.9540682414698162,
-      "ig_insertion_auc": 0.30577427821522324,
+      "ig_deletion_auc": 0.944808982210557,
+      "ig_insertion_auc": 0.2628317293671624,
       "ig_max_abs": 5.0,
       "ig_pearson": 0.09633343303671889,
       "ig_precision_at_k": 0.3333333333333333,
@@ -597,7 +597,7 @@
   "state": "f90+15",
   "stderr": 6.206335383118182e-18,
   "target_output": "content(ram_self@56)",
-  "timestamp": "1793016902",
+  "timestamp": "1797609736",
   "value": 0.09633343303671892,
   "where": "local"
 }

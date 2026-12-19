@@ -487,11 +487,11 @@ def main():
     # self-check against the numbers the main text quotes (Results, Methods)
     t = {**tables[1], **tables[2], **tables[3]}
     expect = [
-        ("activation_patching", "F", 1.000), ("vanilla_saliency", "Fp", 0.092),
-        ("vanilla_saliency", "Fv", 0.631), ("A6_granger", "F", 0.157), ("A2_lesions", "F", 0.964),
-        ("A1_connectomics", "F", 0.213), ("occlusion", "Fp", 0.619), ("occlusion", "F", 0.685),
-        ("extremal_perturbation", "Fp", 0.342), ("on_distribution_counterfactual", "Fp", 0.280),
-        ("linear_probing_control_tasks", "F", 0.211), ("expected_gradients", "F", 0.186),
+        ("activation_patching", "F", 1.000), ("vanilla_saliency", "Fp", 0.088),
+        ("vanilla_saliency", "Fv", 0.599), ("A6_granger", "F", 0.157), ("A2_lesions", "F", 0.964),
+        ("A1_connectomics", "F", 0.213), ("occlusion", "Fp", 0.614), ("occlusion", "F", 0.683),
+        ("extremal_perturbation", "Fp", 0.335), ("on_distribution_counterfactual", "Fp", 0.265),
+        ("linear_probing_control_tasks", "F", 0.246), ("expected_gradients", "F", 0.170),
         ("A3_tuning", "F", 0.207), ("ACDC", "S", 0.314), ("A8_wholestate", "M", 0.075),
         ("interchange_interventions_das", "F", 1.000),
     ]
@@ -511,9 +511,9 @@ def main():
         groups[d["group"]] += 1
     if dict(groups) != {"causal": 11, "gradient": 14, "neither": 5}:
         bad.append(("groups", dict(groups)))
-    for key, gap in (("equal_by_method", 0.324), ("equal_by_game", 0.329),
-                     ("excluding_oracle_like", 0.122), ("content_only", -0.005),
-                     ("position_only", 0.338)):
+    for key, gap in (("equal_by_method", 0.3355), ("equal_by_game", 0.3406),
+                     ("excluding_oracle_like", 0.1325), ("content_only", 0.0187),
+                     ("position_only", 0.3439)):
         if abs(float(by[key]["gap"]) - gap) > 5e-4:
             bad.append((key, by[key]["gap"], gap))
 
@@ -521,8 +521,8 @@ def main():
     open(os.path.join(HERE, "ed_table5_body.tex"), "w").write(GEN + HEAD_PLAUS + "\n".join(lines5) + "\n" + TAIL)
     lines6, tot6, n_lab, unlabelled, held6 = scored_set_table(lb_mod)
     open(os.path.join(HERE, "ed_table6_body.tex"), "w").write(GEN + HEAD_GAMES + "\n".join(lines6) + "\n" + TAIL)
-    if not (abs(float(base["spearman_F_vs_proxy"]) + 0.4993) < 1e-9 and len(alts) == 12
-            and max(sp) < 0 and abs(min(sp) + 0.8159) < 1e-9 and abs(max(sp) + 0.0965) < 1e-9
+    if not (abs(float(base["spearman_F_vs_proxy"]) + 0.5096) < 1e-9 and len(alts) == 12
+            and max(sp) < 0 and abs(min(sp) + 0.8004) < 1e-9 and abs(max(sp) + 0.0978) < 1e-9
             and base["n_danger_zone"] == "12"):
         bad.append(("plausibility table", base, len(alts), min(sp), max(sp)))
     if dict(tot6) != {"labels": 1018, "cells": 625, "pass": 407, "move": 288} or n_lab != 51 or len(unlabelled) != 13 or len(held6) != 7:

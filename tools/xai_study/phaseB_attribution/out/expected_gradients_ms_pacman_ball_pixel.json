@@ -1,7 +1,7 @@
 {
   "arrays": "expected_gradients_ms_pacman_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-EG causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "cause_names": [
@@ -44,13 +44,13 @@
       "ram[122]:set",
       "ram[122]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_byte_strictly_constant_over_D": false,
     "content_byte_value": -1,
     "content_ram_index": -1,
     "eg_attr_mean_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[10]:occlude": 0.0,
       "ram[10]:set": 0.0,
       "ram[119]:occlude": 0.0,
@@ -116,7 +116,7 @@
     "method_definition": "EG_i(x) = E_{x'~D, α~U(0,1)}[(x_i−x'_i)·∂y/∂x_i|_{x'+α(x−x')}], Monte-Carlo over 64 reference draws per run; D = 90 genuine VCS RAM states (E0-2 recorder, frames 1..90).",
     "n_refs_self_differs": -1,
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[10]:occlude": 82.0,
       "ram[10]:set": 82.0,
       "ram[119]:occlude": 0.0,
@@ -181,7 +181,7 @@
       "per_seed": [
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[10]:occlude": 0.0,
             "ram[10]:set": 0.0,
             "ram[119]:occlude": 0.0,
@@ -235,7 +235,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[10]:occlude": 0.0,
             "ram[10]:set": 0.0,
             "ram[119]:occlude": 0.0,
@@ -289,7 +289,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[10]:occlude": 0.0,
             "ram[10]:set": 0.0,
             "ram[119]:occlude": 0.0,
@@ -343,7 +343,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[10]:occlude": 0.0,
             "ram[10]:set": 0.0,
             "ram[119]:occlude": 0.0,
@@ -397,7 +397,7 @@
         },
         {
           "attr_per_cause": {
-            "joystick:RIGHT": 0.0,
+            "joystick:RIGHT_hold": 0.0,
             "ram[10]:occlude": 0.0,
             "ram[10]:set": 0.0,
             "ram[119]:occlude": 0.0,
@@ -506,7 +506,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": 0.0,
   "target_output": "screen_region(n_changed_px)@r84c77",
-  "timestamp": "1793021246",
+  "timestamp": "1797614242",
   "value": 0.0,
   "where": "local"
 }

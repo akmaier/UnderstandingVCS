@@ -1,7 +1,7 @@
 {
   "arrays": "rise_berzerk_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-RISE causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -66,39 +66,39 @@
       "ram[56]:set",
       "ram[56]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 56,
     "convergence_sweep": {
       "interpretation": "faithfulness (corr / precision@k / del-ins) recomputed from N/8, N/4, N/2, N masks of the SAME pool (no extra re-runs). RISE's Monte-Carlo variance is ∝ 1/N, so corr/p@k STABILISE as N grows; the spread between the smallest and full budget quantifies how many masks RISE needs on this output.",
       "points": [
         {
-          "deletion_auc": 0.9911052785068533,
-          "insertion_auc": 0.02960046660834062,
+          "deletion_auc": 0.981846019247594,
+          "insertion_auc": 0.0018226888305628462,
           "n_masks": 62,
           "pearson_corr": 0.621135510227062,
           "precision_at_k": 0.3333333333333333,
           "spearman_corr": 0.008735425437552008
         },
         {
-          "deletion_auc": 0.9911052785068533,
-          "insertion_auc": 0.04126567512394283,
+          "deletion_auc": 0.981846019247594,
+          "insertion_auc": 0.013487897346165068,
           "n_masks": 125,
           "pearson_corr": 0.6449736582188312,
           "precision_at_k": 0.3333333333333333,
           "spearman_corr": 0.14226492308382876
         },
         {
-          "deletion_auc": 0.9911052785068533,
-          "insertion_auc": 0.05001458151064449,
+          "deletion_auc": 0.981846019247594,
+          "insertion_auc": 0.022236803732866718,
           "n_masks": 250,
           "pearson_corr": 0.6547360961910585,
           "precision_at_k": 0.3333333333333333,
           "spearman_corr": 0.20457931088087772
         },
         {
-          "deletion_auc": 0.9911052785068533,
-          "insertion_auc": 0.11125692621755612,
+          "deletion_auc": 0.981846019247594,
+          "insertion_auc": 0.08347914843977836,
           "n_masks": 500,
           "pearson_corr": 0.6700437154163646,
           "precision_at_k": 0.3333333333333333,
@@ -107,8 +107,8 @@
       ]
     },
     "harness_positive_control": {
-      "deletion_auc": 0.9907407407407407,
-      "insertion_auc": 0.28521554341226474,
+      "deletion_auc": 0.981846019247594,
+      "insertion_auc": 0.24095946340040827,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the RISE numbers above are then a true measurement, not an artefact of the metric.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "oracle_column_degenerate": false,
@@ -116,15 +116,15 @@
       "precision_at_k": 1.0
     },
     "headline_metrics": {
-      "deletion_auc": 0.9911052785068533,
-      "insertion_auc": 0.11125692621755612,
+      "deletion_auc": 0.981846019247594,
+      "insertion_auc": 0.08347914843977836,
       "pearson_corr": 0.6700437154163646,
       "precision_at_k": 0.3333333333333333,
       "spearman_corr": 0.1956772554812993,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[11]:occlude": 122.0,
       "ram[11]:set": 0.0,
       "ram[14]:occlude": 0.0,
@@ -182,7 +182,7 @@
     "output_kind": "content",
     "output_note": "CONTENT output: RAM byte 56 (the most causally-active candidate concept byte — SAME pick as the IG/EG/saliency/CF siblings). RISE (Petsiuk 2018) draws 500 RANDOM BINARY MASKS (keep_prob=0.5) over the candidate cells, masks the dropped cells to 0, RE-RUNS the real ROM, and weights each mask by the masked output: importance(i)=(1/(N·p))·Σ y·m[i]. Faithfulness corr=0.67 @N=500; convergence corr grows 0.621→0.67 as N goes 62→500 (RISE variance ∝ 1/N). Every probe is a genuine emulator re-run (RAM→0 = the oracle's own occlude!), so RISE is apples-to-apples with the del/ins curves.",
     "rise_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[11]:occlude": 58.146615384615394,
       "ram[11]:set": 58.146615384615394,
       "ram[14]:occlude": 1.0453846153846058,
@@ -262,7 +262,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@56)",
-  "timestamp": "1793017262",
+  "timestamp": "1797610055",
   "value": 0.6700437154163646,
   "where": "local"
 }

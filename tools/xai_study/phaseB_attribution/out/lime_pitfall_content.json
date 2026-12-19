@@ -1,7 +1,7 @@
 {
   "arrays": "lime_pitfall_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-LIME causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -48,7 +48,7 @@
       "ram[92]:set",
       "ram[92]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 32,
     "harness_positive_control": {
@@ -70,7 +70,7 @@
       "topk": 3
     },
     "lime_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[105]:occlude": 1.8359023361949889,
       "ram[105]:set": 1.8359023361949889,
       "ram[18]:occlude": 0.13624903824830314,
@@ -106,7 +106,7 @@
       "tia[COLUBK]:set": 0.0
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[105]:occlude": 0.0,
       "ram[105]:set": 0.0,
       "ram[18]:occlude": 0.0,
@@ -221,7 +221,7 @@
   "state": "f90+15",
   "stderr": 0.007076891316750949,
   "target_output": "content(ram_self@32)",
-  "timestamp": "1793025314",
+  "timestamp": "1797620452",
   "value": 0.693443705097885,
   "where": "local"
 }

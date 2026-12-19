@@ -1,7 +1,7 @@
 {
   "arrays": "guided_backprop_air_raid_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "adebayo_sanity_check": {
       "failure_mode": "model_invariant_saliency_constant_jacobian",
@@ -47,11 +47,11 @@
       "ram[86]:set",
       "ram[86]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 84,
     "gbp_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[19]:occlude": 0.0,
       "ram[19]:set": 0.0,
       "ram[20]:occlude": 0.0,
@@ -85,7 +85,7 @@
       "delta_pearson_guided_minus_vanilla": 0.0,
       "guided_equals_vanilla": true,
       "interpretation": "Guided BP = vanilla |∂y/∂u| with negative-gradient suppression. On the VCS the explained output is a one-hot RAM read (a LINEAR unit, ∂y/∂u ≥ 0) and the soft emulator has NO deep ReLU stack, so the suppression removes nothing ⇒ Guided BP DEGENERATES to saliency (Δpearson = 0). The negative-suppression rule IS wired (it provably rectifies a mixed-sign surrogate — see guided_demo_rectifies); it simply has nothing to do on this substrate. This is the honest finding the DoD asks for.",
-      "vanilla_pearson": 0.35985936518402595,
+      "vanilla_pearson": 0.3197949223081134,
       "vanilla_precision_at_k": 0.6666666666666666
     },
     "harness_positive_control": {
@@ -100,13 +100,13 @@
     "metrics": {
       "deletion_auc": 0.2857142857142857,
       "insertion_auc": 1.0,
-      "pearson_corr": 0.35985936518402595,
+      "pearson_corr": 0.3197949223081134,
       "precision_at_k": 0.6666666666666666,
-      "spearman_corr": 0.2836139049897127,
+      "spearman_corr": 0.25244990599186773,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 164.0,
       "ram[19]:occlude": 164.0,
       "ram[19]:set": 164.0,
       "ram[20]:occlude": 164.0,
@@ -140,11 +140,11 @@
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE guided gradients over outputs×causes×games on GPU; the forward is bit-exact to this map.",
     "substrate": "jutari (Julia) — Zygote content-path ∂y/∂u over the RAM tape, guided rule g⊙1[g>0] (suppress −grad), + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "triad": {
-      "F": 0.35985936518402595,
+      "F": 0.3197949223081134,
       "M": 1.0,
       "M_named_size": 2,
-      "M_note": "|U*|=5 (oracle movers) / |U_hat|=2 (method above-threshold)",
-      "M_true_minimal_size": 5,
+      "M_note": "|U*|=6 (oracle movers) / |U_hat|=2 (method above-threshold)",
+      "M_true_minimal_size": 6,
       "S": 0.0,
       "S_note": "held-out predictive fit: 0/14 held-out do(u) within ε=24.8 (calib=14, fit Δy≈-25.231·attr+25.231)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
@@ -162,7 +162,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@84)",
-  "timestamp": "1793015794",
-  "value": 0.35985936518402595,
+  "timestamp": "1797608642",
+  "value": 0.3197949223081134,
   "where": "local"
 }

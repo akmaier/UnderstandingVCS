@@ -4,38 +4,38 @@ Pure read over the committed leaderboard (E6-1, `compare/out/leaderboard.json`) 
 
 ## Headline
 
-> On a system where the answer is known exactly — the bit-exact VCS with the §1 intervention oracle as ground truth — the field's default attribution tool scores near chance where a causal method scores near the ceiling. On the position/index regime (discrete sprite-position outputs whose naive gradient is provably zero, §1), the FAITHFUL method 'activation_patching' (causal) reaches faithfulness 1.000 (≈ the oracle ceiling 1.0), while the POPULAR method 'vanilla_saliency' (gradient) collapses to 0.092 (≈ the 0.0 naive-gradient floor) — a per-method gap of 0.908. Aggregated over the regime, causal/intervention methods average 0.560 (±0.321, n=4) vs 0.222 (±0.157, n=9) for gradient/correlational methods — a 0.338 faithfulness gap. The popular method nonetheless carries the higher human-plausibility proxy (0.9 vs 0.5): plausible ≠ faithful (the §0 danger zone), measured.
+> On a system where the answer is known exactly — the bit-exact VCS with the §1 intervention oracle as ground truth — the field's default attribution tool scores near chance where a causal method scores near the ceiling. On the position/index regime (discrete sprite-position outputs whose naive gradient is provably zero, §1), the FAITHFUL method 'activation_patching' (causal) reaches faithfulness 1.000 (≈ the oracle ceiling 1.0), while the POPULAR method 'vanilla_saliency' (gradient) collapses to 0.088 (≈ the 0.0 naive-gradient floor) — a per-method gap of 0.912. Aggregated over the regime, causal/intervention methods average 0.554 (±0.327, n=4) vs 0.210 (±0.149, n=9) for gradient/correlational methods — a 0.344 faithfulness gap. The popular method nonetheless carries the higher human-plausibility proxy (0.9 vs 0.5): plausible ≠ faithful (the §0 danger zone), measured.
 
 ## The pair (on the position/index regime, naive gradient ≡ 0)
 
 | Role | Method | Tradition | Phase | Faith (position) | Faith (all regimes) | Plausibility (proxy) |
 |---|---|---|---|---|---|---|
 | FAITHFUL | `activation_patching` | causal | phaseC_mechanistic | **1.0000** | 1.0000 | 0.5 |
-| POPULAR | `vanilla_saliency` | gradient | phaseB_attribution | **0.0923** | 0.3614 | 0.9 |
-| _gap_ | (faithful − popular) | | | **0.9077** | 0.6386 | |
+| POPULAR | `vanilla_saliency` | gradient | phaseB_attribution | **0.0877** | 0.3435 | 0.9 |
+| _gap_ | (faithful − popular) | | | **0.9123** | 0.6565 | |
 | _reference_ | ORACLE ceiling / naive-grad floor | | | 1.0 / 0.0 | | |
 
 ## Aggregate over the regime (leaderboard headline)
 
 | Bucket | Faithfulness (position) | n |
 |---|---|---|
-| causal/intervention (faithful) | 0.5602 ± 0.3214 | 4 |
-| gradient/correlational (popular) | 0.2221 ± 0.1571 | 9 |
-| **gap** | **0.3381** | |
+| causal/intervention (faithful) | 0.5536 ± 0.3270 | 4 |
+| gradient/correlational (popular) | 0.2097 ± 0.1486 | 9 |
+| **gap** | **0.3439** | |
 
 ## Per-game head-to-head
 
 | Game | Faithful | (regime) | Popular | (regime) | Gap |
 |---|---|---|---|---|---|
-| air_raid | 1.0000 | position | 0.2280 | position | 0.7720 |
+| air_raid | 1.0000 | position | 0.1887 | position | 0.8113 |
 | alien | 1.0000 | position | 0.0000 | position | 1.0000 |
 | assault | 1.0000 | position | 0.0000 | position | 1.0000 |
 | asterix | 1.0000 | position | 0.0000 | position | 1.0000 |
 | atlantis | 1.0000 | position | 0.0000 | position | 1.0000 |
 | bank_heist | 1.0000 | position | 0.0000 | position | 1.0000 |
-| berzerk | 1.0000 | position | 0.0196 | position | 0.9804 |
+| berzerk | 1.0000 | position | 0.0195 | position | 0.9805 |
 | bowling | 1.0000 | position | 0.3485 | position | 0.6515 |
-| boxing | 1.0000 | position | 0.1563 | position | 0.8437 |
+| boxing | 1.0000 | position | 0.1152 | position | 0.8848 |
 | breakout | 1.0000 | position | 0.0000 | position | 1.0000 |
 | carnival | 1.0000 | position | 0.0000 | position | 1.0000 |
 | centipede | 1.0000 | position | 0.0000 | position | 1.0000 |
@@ -44,12 +44,12 @@ Pure read over the committed leaderboard (E6-1, `compare/out/leaderboard.json`) 
 | double_dunk | 1.0000 | position | 0.0000 | position | 1.0000 |
 | enduro | 1.0000 | position | 0.0000 | position | 1.0000 |
 | fishing_derby | 1.0000 | position | 0.0000 | position | 1.0000 |
-| freeway | 1.0000 | position | 0.0485 | position | 0.9515 |
-| frostbite | 1.0000 | position | 0.0589 | position | 0.9411 |
+| freeway | 1.0000 | position | 0.0459 | position | 0.9541 |
+| frostbite | 1.0000 | position | 0.0466 | position | 0.9534 |
 | gopher | 1.0000 | position | 0.7462 | position | 0.2538 |
 | hero | 1.0000 | position | 0.0000 | position | 1.0000 |
-| ice_hockey | 1.0000 | position | 0.1879 | position | 0.8121 |
-| jamesbond | 1.0000 | position | 0.0280 | position | 0.9720 |
+| ice_hockey | 1.0000 | position | 0.1754 | position | 0.8246 |
+| jamesbond | 1.0000 | position | 0.0232 | position | 0.9768 |
 | kangaroo | 1.0000 | position | 0.0000 | position | 1.0000 |
 | krull | 1.0000 | position | 0.6078 | position | 0.3922 |
 | kung_fu_master | 1.0000 | position | 0.0000 | position | 1.0000 |
@@ -59,8 +59,8 @@ Pure read over the committed leaderboard (E6-1, `compare/out/leaderboard.json`) 
 | pacman | 1.0000 | position | 0.4811 | position | 0.5189 |
 | phoenix | 1.0000 | position | 0.0000 | position | 1.0000 |
 | pitfall | 1.0000 | position | 0.0000 | position | 1.0000 |
-| pong | 1.0000 | position | 0.2778 | position | 0.7222 |
-| private_eye | 1.0000 | position | 0.0029 | position | 0.9971 |
+| pong | 1.0000 | position | 0.2584 | position | 0.7416 |
+| private_eye | 1.0000 | position | 0.0012 | position | 0.9988 |
 | qbert | 1.0000 | position | 0.0000 | position | 1.0000 |
 | riverraid | 1.0000 | position | 0.0000 | position | 1.0000 |
 | road_runner | 1.0000 | position | 0.0000 | position | 1.0000 |
@@ -69,14 +69,14 @@ Pure read over the committed leaderboard (E6-1, `compare/out/leaderboard.json`) 
 | space_invaders | 1.0000 | position | 0.0000 | position | 1.0000 |
 | tennis | 1.0000 | position | 0.0000 | position | 1.0000 |
 | venture | 1.0000 | position | 0.0000 | position | 1.0000 |
-| video_pinball | 1.0000 | position | 0.1601 | position | 0.8399 |
+| video_pinball | 1.0000 | position | 0.0914 | position | 0.9086 |
 | yars_revenge | 1.0000 | position | 0.0000 | position | 1.0000 |
 
 ## Self-check: PASS
-- [x] faithful beats popular on the position regime — 1.0000 > 0.0923
-- [x] per-method position gap > 0 — gap=0.9077
-- [x] aggregate bucket gap matches leaderboard headline — demo=0.3381 lb=0.3381
+- [x] faithful beats popular on the position regime — 1.0000 > 0.0877
+- [x] per-method position gap > 0 — gap=0.9123
+- [x] aggregate bucket gap matches leaderboard headline — demo=0.3439 lb=0.3439
 - [x] faithful is near ceiling (>=0.9 of oracle 1.0) — 1.0000 >= 0.9
-- [x] popular is near chance (<=0.25, i.e. far below the causal ceiling) — 0.0923 <= 0.25
+- [x] popular is near chance (<=0.25, i.e. far below the causal ceiling) — 0.0877 <= 0.25
 - [x] popular plausibility proxy > faithful (danger zone) — 0.9 > 0.5
 - [x] every paired per-game row has faithful >= popular — n_paired=44

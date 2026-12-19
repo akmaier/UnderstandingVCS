@@ -1,7 +1,7 @@
 {
   "arrays": "rise_chopper_command_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "auc_note": "deletion/insertion curves measured on the TRUE VCS by re-running the real ROM with top-RISE causes occluded (deletion) / restored (insertion); every point is a genuine emulator re-run, not a surrogate. NaN = a genuinely flat experiment.",
     "budget": {
@@ -54,7 +54,7 @@
       "ram[112]:set",
       "ram[112]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 52,
     "convergence_sweep": {
@@ -112,7 +112,7 @@
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[100]:occlude": 0.0,
       "ram[100]:set": 0.0,
       "ram[108]:occlude": 0.0,
@@ -158,7 +158,7 @@
     "output_kind": "content",
     "output_note": "CONTENT output: RAM byte 52 (the most causally-active candidate concept byte — SAME pick as the IG/EG/saliency/CF siblings). RISE (Petsiuk 2018) draws 500 RANDOM BINARY MASKS (keep_prob=0.5) over the candidate cells, masks the dropped cells to 0, RE-RUNS the real ROM, and weights each mask by the masked output: importance(i)=(1/(N·p))·Σ y·m[i]. Faithfulness corr=0.0 @N=500; convergence corr grows 0.0→0.0 as N goes 62→500 (RISE variance ∝ 1/N). Every probe is a genuine emulator re-run (RAM→0 = the oracle's own occlude!), so RISE is apples-to-apples with the del/ins curves.",
     "rise_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[100]:occlude": 0.0,
       "ram[100]:set": 0.0,
       "ram[108]:occlude": 0.0,
@@ -226,7 +226,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@52)",
-  "timestamp": "1793018749",
+  "timestamp": "1797611492",
   "value": 0.0,
   "where": "local"
 }

@@ -1,7 +1,7 @@
 {
   "arrays": "guided_backprop_atlantis_content.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "adebayo_sanity_check": {
       "failure_mode": "model_invariant_saliency_constant_jacobian",
@@ -39,11 +39,11 @@
       "ram[62]:set",
       "ram[62]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": 60,
     "gbp_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[33]:occlude": 0.0,
       "ram[33]:set": 0.0,
       "ram[34]:occlude": 0.0,
@@ -73,8 +73,8 @@
       "vanilla_precision_at_k": 0.6666666666666666
     },
     "harness_positive_control": {
-      "deletion_auc": 0.2959558823529412,
-      "insertion_auc": 0.34595588235294106,
+      "deletion_auc": 0.5290284360189574,
+      "insertion_auc": 0.505568720379147,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the Guided-BP numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -82,15 +82,15 @@
     },
     "method_reference": "Springenberg et al. 2015 (Guided Backprop / deconvnet); sanity check: Adebayo et al. 2018.",
     "metrics": {
-      "deletion_auc": 0.6959558823529413,
-      "insertion_auc": 0.34595588235294106,
+      "deletion_auc": 0.7868483412322276,
+      "insertion_auc": 0.505568720379147,
       "pearson_corr": 0.7728863117579012,
       "precision_at_k": 0.6666666666666666,
       "spearman_corr": 0.836892528977506,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[33]:occlude": 0.0,
       "ram[33]:set": 0.0,
       "ram[34]:occlude": 0.0,
@@ -138,7 +138,7 @@
   "state": "f90+15",
   "stderr": null,
   "target_output": "content(ram_self@60)",
-  "timestamp": "1793016399",
+  "timestamp": "1797609266",
   "value": 0.7728863117579012,
   "where": "local"
 }

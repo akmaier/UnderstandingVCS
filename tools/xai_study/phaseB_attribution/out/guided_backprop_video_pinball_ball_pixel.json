@@ -1,7 +1,7 @@
 {
   "arrays": "guided_backprop_video_pinball_ball_pixel.npz",
   "ci": null,
-  "commit": "56e3a03",
+  "commit": "988d1f6b",
   "extra": {
     "adebayo_sanity_check": {
       "failure_mode": "model_invariant_saliency_constant_jacobian",
@@ -35,11 +35,11 @@
       "ram[25]:set",
       "ram[25]:occlude",
       "tia[COLUBK]:set",
-      "joystick:RIGHT"
+      "joystick:RIGHT_hold"
     ],
     "content_ram_index": -1,
     "gbp_attr_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 0.0,
       "ram[102]:occlude": 0.0,
       "ram[102]:set": 0.0,
       "ram[25]:occlude": 0.0,
@@ -58,15 +58,15 @@
     },
     "gbp_max_abs": 0.0,
     "guided_vs_vanilla": {
-      "delta_pearson_guided_minus_vanilla": -0.1600531541991161,
+      "delta_pearson_guided_minus_vanilla": -0.09143784576503039,
       "guided_equals_vanilla": false,
       "interpretation": "Guided BP = vanilla |∂y/∂u| with negative-gradient suppression. On the VCS the explained output is a one-hot RAM read (a LINEAR unit, ∂y/∂u ≥ 0) and the soft emulator has NO deep ReLU stack, so the suppression removes nothing ⇒ Guided BP DEGENERATES to saliency (Δpearson = 0). The negative-suppression rule IS wired (it provably rectifies a mixed-sign surrogate — see guided_demo_rectifies); it simply has nothing to do on this substrate. This is the honest finding the DoD asks for.",
-      "vanilla_pearson": 0.1600531541991161,
-      "vanilla_precision_at_k": 0.6666666666666666
+      "vanilla_pearson": 0.09143784576503039,
+      "vanilla_precision_at_k": 0.3333333333333333
     },
     "harness_positive_control": {
-      "deletion_auc": 0.7104166666666669,
-      "insertion_auc": 0.3437500000000001,
+      "deletion_auc": 0.6977124183006537,
+      "insertion_auc": 0.3457924836601307,
       "interpretation": "corr=1 & precision@k=1 (on a non-degenerate column) ⇒ the scoring harness rewards a faithful map; the Guided-BP numbers are then a true measurement.",
       "method": "oracle_abs_delta (the perfectly-faithful attribution)",
       "pearson_corr": 1.0,
@@ -74,15 +74,15 @@
     },
     "method_reference": "Springenberg et al. 2015 (Guided Backprop / deconvnet); sanity check: Adebayo et al. 2018.",
     "metrics": {
-      "deletion_auc": 0.37259615384615385,
-      "insertion_auc": 0.7283653846153848,
+      "deletion_auc": 0.29037408759124084,
+      "insertion_auc": 0.790830291970803,
       "pearson_corr": 0.0,
       "precision_at_k": 0.6666666666666666,
       "spearman_corr": 0.0,
       "topk": 3
     },
     "oracle_abs_delta_per_cause": {
-      "joystick:RIGHT": 0.0,
+      "joystick:RIGHT_hold": 142.0,
       "ram[102]:occlude": 96.0,
       "ram[102]:set": 60.0,
       "ram[25]:occlude": 80.0,
@@ -111,7 +111,7 @@
     "scales_to_cluster_via": "tools/cluster/xai_*.sbatch (E0-3) — batched SOFT-STE guided gradients over outputs×causes×games on GPU; the forward is bit-exact to this map.",
     "substrate": "jutari (Julia) — Zygote content-path ∂y/∂u over the RAM tape, guided rule g⊙1[g>0] (suppress −grad), + TRUE-VCS deletion/insertion re-runs (real-ROM, bit-exact oracle machinery).",
     "testbed": {
-      "cause_density_above_floor": 11,
+      "cause_density_above_floor": 12,
       "cause_density_accepted": true,
       "cause_density_floor": 0.5,
       "cause_density_gate_k": 4,
@@ -128,9 +128,9 @@
       "M": null,
       "M_named_size": 0,
       "M_note": "M undefined: method names nothing (all-zero attribution) at this state",
-      "M_true_minimal_size": 11,
+      "M_true_minimal_size": 12,
       "S": 0.125,
-      "S_note": "held-out predictive fit: 1/8 held-out do(u) within ε=9.6 (calib=8, fit Δy≈0.0·attr+78.625)",
+      "S_note": "held-out predictive fit: 1/8 held-out do(u) within ε=14.2 (calib=8, fit Δy≈0.0·attr+78.625)",
       "definition": "F∧S∧M triad (03_methods.tex sec:triad): F = faithfulness (runner-computed, unchanged); S = held-out predictive sufficiency over a disjoint do(u) split scored on the oracle's bit-exact re-runs; M = |U*|/|U_hat| (true minimal cause set / method-named set)."
     },
     "y_full": 0.0
@@ -146,7 +146,7 @@
   "state": "gameplay(seed=0,prefix=90)+15",
   "stderr": null,
   "target_output": "screen_region(n_changed_px)@r184c66",
-  "timestamp": "1793023179",
+  "timestamp": "1797616746",
   "value": 0.0,
   "where": "local"
 }
