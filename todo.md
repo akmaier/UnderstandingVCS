@@ -388,3 +388,98 @@ This is exploratory and does not block the Paper 1 submission.
   at H=64, so report any loss. Report the cost as flip-run instructions relative to the oracle.
 - [ ] **8.5** Results to `joystick_report.txt`, BOUNDARY.md and bug_fix_log.md. Decide with Andreas
   whether it goes into Paper 1 or stays future work.
+
+## 9. Paper 2 (Siqi): analyse only scenes the player controls — before submission
+
+**Decision (Andreas, 2026-12-19).** Paper 2 analyses only scenes in which the player actually controls
+the game. The submission date moves as needed. The whole-program (end-to-end) gradient control is part
+of the paper and is re-run at the new scenes too.
+
+**Why.** Every scene is the state after action 90 (about 1.5 s after reset), with the window at actions
+91–105. In 15 of the 44 scored games held RIGHT changes neither output (census, `todo.md` 7.3). These
+games are still in a start or attract phase: no Q*bert or kung-fu player on screen, the Pac-Man sprites at
+their start positions, Name This Game's copyright banner. Kangaroo and Q*bert do not read the joystick
+before frame 150. Several of the paper's key examples come from such scenes: Q*bert (ACDC's single true
+link, saliency 0.999, the smooth read-out raising faithfulness "only on Pong and Q*bert"), Space Invaders,
+Seaquest and Ms. Pac-Man. A reader assumes the games are being played, so the results must come from
+scenes where they are.
+
+- [ ] **9.1 Definition first, in writing** (`experiment_redesign.md`, new amendment), before any new
+  score. It must cover:
+  - **Control criterion**, one rule for all games, not tuned per game. Proposal: a frame f is
+    player-controlled if holding one of LEFT, RIGHT, UP or DOWN for the 15-frame window from f, against
+    the recorded run, changes the screen at f+15 *and* at least one memory cell labelled as player
+    state (AtariARI/OCAtari) where such labels exist, or the screen only for games without player labels.
+  - **Search**: per game, along the seed-0 action stream (with the game's real RomSettings and starting
+    actions), the first frame f ≥ 90 on a fixed grid (for example every 15 frames) that meets the
+    criterion. Fix a frame budget, for example 3,600 frames (one minute). Games without control within
+    the budget are excluded and listed with the reason. Also exclude scenes where the game is over or
+    a life is lost inside the window.
+  - **Scene**: the analysis state is the checkpoint at f, the window is actions f+1 to f+15, and outputs
+    are read at f+15. Every place that hard-codes 90/91/105 takes the per-game f.
+  - **Joystick cause**: as in the 2026-12-18 amendment (RIGHT held over the window against the recorded
+    run). Note that the control criterion makes the joystick effective by construction, so the paper
+    must not present "the joystick matters" as a finding.
+  - **Game set**: apply the criterion and the existing gate to all 64 roster games, not only the 44, and
+    report how many pass each step.
+  Decide the open points with Andreas before coding.
+- [ ] **9.2 Scene finder** (`tools/xai_study/ground_truth/control_scene_finder.jl`, building on
+  `joystick_reference_census.jl`): per game, f and the evidence (changed cells, changed pixels, labels).
+  One JSON per game, committed. Look at a screenshot of every chosen scene (frame f and f+15) and commit
+  a contact sheet. This is the check that the criterion means "the game is being played".
+- [ ] **9.3 Exactness at the new frames.** The stream check against xitari covers only frames up to 105.
+  Extend `repro/p2_stream_dump.jl` + `p2_stream_check.py` to the last frame each game uses (f+15), with
+  new xitari dumps; RAM and screen must be identical. Paper 1's conformance windows (30/60 frames, plus
+  the 3,600-frame check) say how far the emulators are certified; cite what applies.
+- [ ] **9.4 Code**: the per-game scene frame in the oracle (`oracle_intervene.jl`/`.py`), all 31 runners,
+  the methods' own comparison runs (NOOP instead of RIGHT at action f, as in the amendment), label
+  verification (`t3/`), the gate, the smooth read-out runs and `e2e_gradient.jl`. Tests: per game, the
+  intervened actions differ from the recorded ones, and the checkpoint frame equals f. Run all 31
+  runners on two games before the full run.
+- [ ] **9.5 Re-run** the reference, label verification, gate and all 31 runners on the new game set;
+  then the ranking, confidence intervals, plausibility sensitivity, figures, Extended Data tables and
+  `NUMBERS_OF_RECORD.md`. Report every changed headline number, whichever way it moves.
+- [ ] **9.6 Smooth position read-out on all scored games** (now 6 core games;
+  `phaseB_attribution/sampler_on/`). Cheap, and the abstract's claim ("rose in only 2 of the 6 games")
+  should rest on all games.
+- [ ] **9.7 Whole-program gradient control on all scored games** (`e2e_gradient.jl`). This is the
+  expensive part: 8–23 h per game per output on one core before, and the pong spot check timed out at
+  24 h. Plan it first:
+  - Time one game at the new scene with timing output per chunk, then estimate the total.
+  - One array task per (game, output), with checkpoint and resume, so that time limits do not lose work.
+  - Ask Andreas for the queue limits and priority; never touch other people's jobs.
+  - The records must use the repaired joystick cause and the new scenes; then regenerate
+    `compare/out/e2e_vs_single.{json,md}` and restore the comparison in the text.
+- [ ] **9.8 Text**: scene definition (Methods), the count of games and why games drop out (Results,
+  Supplementary Note on games), every number, the examples (choose them again from controlled scenes;
+  do not keep Q*bert as the example if it no longer qualifies), abstract, Extended Data legends,
+  Supplementary Notes. Wording with ChatGPT from correction prompts, numbers checked against the records.
+- [ ] **9.9** Rebuild both PDFs, full number check against `NUMBERS_OF_RECORD.md`, and a fresh read-through.
+
+## 10. Paper 2 (Siqi): further work to make the paper solid — proposed, Andreas decides which
+
+Ordered by how likely a reviewer is to ask. Items marked (with 9) are cheapest when done together
+with the section-9 re-run.
+
+- [ ] **10.1 More than one scene per game** (with 9). One scene per game means every per-game score
+  rests on one 15-frame window. Proposal: 3 controlled scenes per game (the first controlled frame and
+  two later ones, for example +300 and +600 frames, each meeting the criterion), and the bootstrap
+  resamples games with their scenes nested. Costs about 3x the battery and the e2e control.
+- [ ] **10.2 The semantic-gap examples across games, not one game each.** The three separations
+  (ACDC graph-correct but not sufficient; a sparse-autoencoder feature that matches a variable but is
+  unused; decodable but unused cells) are each shown on one game. Report for each the number of
+  games where it occurs, with the per-game list in the Supplementary Information.
+- [ ] **10.3 Second action stream** (with 9; optional): repeat the headline numbers with a second
+  random seed on a subset of games, to show that the result does not depend on one stream.
+- [ ] **10.4 Plausibility axis.** It is a fixed rubric, not a human study, and reviewers from
+  neuroscience will notice. Options: (a) keep the rubric and the sensitivity analysis and say so plainly
+  (current state); (b) a small rating study (for example 15–20 ML researchers rate the explanations'
+  convincingness, blind to the method). Option (b) needs an ethics check and about two weeks.
+- [ ] **10.5 Freeze before scoring**: tag the commit of the code and the written definitions before the
+  section-9 re-run (for example `paper2-prereg-scenes`), so that the paper can say the analysis was
+  fixed before the scores were seen.
+- [ ] **10.6 Reproduction from a clean clone**: on a fresh machine, follow `REPRODUCIBILITY.md` to
+  (a) rebuild the ranking and figures from the committed records and (b) regenerate one game's records
+  from scratch. Fix every step that fails. This also prepares the GitHub release with its DOI.
+- [ ] **10.7 Outside readers**: one neuroscientist (for example Patrick Krauss) and one ML researcher read
+  the final PDF before submission; record their questions and how each was answered.
