@@ -457,11 +457,60 @@ scenes where they are.
 - [ ] **9.9 Second action stream** (Andreas, 2026-12-19): repeat the battery and the headline numbers
   with a second random seed (new controlled scenes found with the same rule), at least on a subset of
   games fixed in 9.1, and report both streams. The result must not depend on one stream.
-- [ ] **9.10 Text**: scene definition (Methods), the count of games and why games drop out (Results,
+- [ ] **9.10 Blind rating study: plausibility measured by people, on a calibrated scale** (Andreas,
+  2026-12-19). It replaces the fixed rubric as the plausibility axis. The rubric stays only as a
+  sensitivity check. Andreas mails the link to colleagues; raters send back a text file.
+  - **Definition first** (with 9.1, in `experiment_redesign.md`, frozen and tagged before any rating
+    is seen): question, scale, anchors, stimuli, exclusion rules, analysis and the plausibility score
+    per method. Plausibility follows Jacovi & Goldberg: how convincing an explanation is to people.
+  - **Hosting**: a static GitHub Pages site in the repository (for example `docs/plausibility_study/`;
+    Andreas switches Pages on). Plain HTML and JavaScript only, no external scripts, fonts, CDNs or
+    trackers. Nothing is sent anywhere: all answers stay in the browser until the rater downloads them.
+  - **Output**: a button saves `plausibility_<rater code>.txt`, which the rater mails to Andreas at the
+    address in his invitation (do not put an e-mail address on the page). Contents: study version and
+    commit, a random rater code made by the page, self-reported background (ML / XAI / neuroscience /
+    other; years of experience), consent "yes", and one line per trial (trial number, stimulus id,
+    rating, response time in ms), plus a checksum line. No names and no free-text identity fields.
+    Write a parser and validator (`tools/xai_study/plausibility_study/parse_ratings.py`) before
+    sending the link.
+  - **Blind**: no method names, families or hints anywhere in the page, the stimulus file names or the
+    page source. Stimuli get random ids. The id-to-method key stays git-excluded until data
+    collection ends; commit its SHA-256 now and the key itself afterwards, so anyone can check it
+    was not changed. Co-authors do not rate.
+  - **All methods in at most 10 minutes**: one explanation from each of the 30 methods per rater, in
+    random order. With about 6 calibration trials and 2 repeats that is 38 trials at about 15 s each.
+    The page shows a progress bar and records the total time. Pilot it with 2-3 people (not raters)
+    and cut material until the median is at most 10 minutes. Which scene and output each method is
+    shown on is balanced across raters, assigned by the rater code, so every method is seen on
+    several games.
+  - **Common format**: every trial shows the same frame: the game scene (frames f and f+15, with the
+    changed output marked) and one question, for example "How convincing is this as an explanation
+    of why the marked output changed?". Below it is the method's explanation in its native form
+    (map over memory cells, screen heatmap, graph, feature, tuning curve, table) in one uniform
+    visual style, with a neutral one-line description of what it shows. Stimuli come from the
+    committed records of the new controlled scenes (after 9.5), rendered by a committed script.
+  - **Calibrated scale**: a 0-100 slider. Before the trials, two anchor examples fix the ends: 0 =
+    clearly unconvincing (for example a random map), 100 = clearly convincing (for example the moving
+    object itself highlighted). These anchors are not method outputs, are the same for every rater
+    and are shown again at random points in the run (the calibration trials). Two method trials are
+    repeated to measure test-retest consistency. Analysis: map each rater's ratings linearly so that
+    their own anchor ratings sit at 0 and 100 (report raw ratings too). Exclude a rater, by the
+    frozen rules, if the anchors are reversed or the repeats differ by more than a fixed margin.
+    Report inter-rater reliability (ICC or Krippendorff's alpha), the plausibility per method with a
+    bootstrap interval over raters, and its correlation with faithfulness. Also report the
+    rubric-based result for comparison, whichever way it comes out.
+  - **Ethics and data protection**: the page starts with a short consent text (purpose, about 10
+    minutes, voluntary, anonymous ratings, how to withdraw). Andreas checks whether the FAU ethics
+    committee needs to be involved for an anonymous expert rating study, before the link is sent.
+    Keep the mails and the rating files apart; only the rating files go into the repository, after
+    the study closes.
+  - **Sample**: aim for 15-20 raters. Fix a closing date. Report how many were invited, how many
+    answered and how many were excluded, with reasons.
+- [ ] **9.11 Text**: scene definition and the rating study (Methods; plausibility from 9.10), the count of games and why games drop out (Results,
   Supplementary Note on games), every number, the examples (choose them again from controlled scenes;
   do not keep Q*bert as the example if it no longer qualifies), abstract, Extended Data legends,
   Supplementary Notes. Wording with ChatGPT from correction prompts, numbers checked against the records.
-- [ ] **9.11** Rebuild both PDFs, full number check against `NUMBERS_OF_RECORD.md`, and a fresh read-through.
+- [ ] **9.12** Rebuild both PDFs, full number check against `NUMBERS_OF_RECORD.md`, and a fresh read-through.
 
 ## 10. Paper 2 (Siqi): further work to make the paper solid — proposed, Andreas decides which
 
@@ -472,15 +521,11 @@ with the section-9 re-run.
   rests on one 15-frame window. Proposal: 3 controlled scenes per game (the first controlled frame and
   two later ones, for example +300 and +600 frames, each meeting the criterion), and the bootstrap
   resamples games with their scenes nested. Costs about 3x the battery and the e2e control.
-- [ ] **10.2 Plausibility axis** (open question from Andreas: how do we define plausible?). It is a fixed rubric, not a human study, and reviewers from
-  neuroscience will notice. Options: (a) keep the rubric and the sensitivity analysis and say so plainly
-  (current state); (b) a small rating study (for example 15–20 ML researchers rate the explanations'
-  convincingness, blind to the method). Option (b) needs an ethics check and about two weeks.
-- [ ] **10.3 Freeze before scoring**: tag the commit of the code and the written definitions before the
+- [ ] **10.2 Freeze before scoring**: tag the commit of the code and the written definitions before the
   section-9 re-run (for example `paper2-prereg-scenes`), so that the paper can say the analysis was
   fixed before the scores were seen.
-- [ ] **10.4 Reproduction from a clean clone**: on a fresh machine, follow `REPRODUCIBILITY.md` to
+- [ ] **10.3 Reproduction from a clean clone**: on a fresh machine, follow `REPRODUCIBILITY.md` to
   (a) rebuild the ranking and figures from the committed records and (b) regenerate one game's records
   from scratch. Fix every step that fails. This also prepares the GitHub release with its DOI.
-- [ ] **10.5 Outside readers**: one neuroscientist (for example Patrick Krauss) and one ML researcher read
+- [ ] **10.4 Outside readers**: one neuroscientist (for example Patrick Krauss) and one ML researcher read
   the final PDF before submission; record their questions and how each was answered.
