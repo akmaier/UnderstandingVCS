@@ -450,11 +450,18 @@ scenes where they are.
   - Ask Andreas for the queue limits and priority; never touch other people's jobs.
   - The records must use the repaired joystick cause and the new scenes; then regenerate
     `compare/out/e2e_vs_single.{json,md}` and restore the comparison in the text.
-- [ ] **9.8 Text**: scene definition (Methods), the count of games and why games drop out (Results,
+- [ ] **9.8 The semantic-gap examples across games, not one game each** (Andreas, 2026-12-19). The three separations
+  (ACDC graph-correct but not sufficient; a sparse-autoencoder feature that matches a variable but is
+  unused; decodable but unused cells) are each shown on one game. Report for each the number of
+  games where it occurs, with the per-game list in the Supplementary Information.
+- [ ] **9.9 Second action stream** (Andreas, 2026-12-19): repeat the battery and the headline numbers
+  with a second random seed (new controlled scenes found with the same rule), at least on a subset of
+  games fixed in 9.1, and report both streams. The result must not depend on one stream.
+- [ ] **9.10 Text**: scene definition (Methods), the count of games and why games drop out (Results,
   Supplementary Note on games), every number, the examples (choose them again from controlled scenes;
   do not keep Q*bert as the example if it no longer qualifies), abstract, Extended Data legends,
   Supplementary Notes. Wording with ChatGPT from correction prompts, numbers checked against the records.
-- [ ] **9.9** Rebuild both PDFs, full number check against `NUMBERS_OF_RECORD.md`, and a fresh read-through.
+- [ ] **9.11** Rebuild both PDFs, full number check against `NUMBERS_OF_RECORD.md`, and a fresh read-through.
 
 ## 10. Paper 2 (Siqi): further work to make the paper solid — proposed, Andreas decides which
 
@@ -465,21 +472,15 @@ with the section-9 re-run.
   rests on one 15-frame window. Proposal: 3 controlled scenes per game (the first controlled frame and
   two later ones, for example +300 and +600 frames, each meeting the criterion), and the bootstrap
   resamples games with their scenes nested. Costs about 3x the battery and the e2e control.
-- [ ] **10.2 The semantic-gap examples across games, not one game each.** The three separations
-  (ACDC graph-correct but not sufficient; a sparse-autoencoder feature that matches a variable but is
-  unused; decodable but unused cells) are each shown on one game. Report for each the number of
-  games where it occurs, with the per-game list in the Supplementary Information.
-- [ ] **10.3 Second action stream** (with 9; optional): repeat the headline numbers with a second
-  random seed on a subset of games, to show that the result does not depend on one stream.
-- [ ] **10.4 Plausibility axis.** It is a fixed rubric, not a human study, and reviewers from
+- [ ] **10.2 Plausibility axis** (open question from Andreas: how do we define plausible?). It is a fixed rubric, not a human study, and reviewers from
   neuroscience will notice. Options: (a) keep the rubric and the sensitivity analysis and say so plainly
   (current state); (b) a small rating study (for example 15–20 ML researchers rate the explanations'
   convincingness, blind to the method). Option (b) needs an ethics check and about two weeks.
-- [ ] **10.5 Freeze before scoring**: tag the commit of the code and the written definitions before the
+- [ ] **10.3 Freeze before scoring**: tag the commit of the code and the written definitions before the
   section-9 re-run (for example `paper2-prereg-scenes`), so that the paper can say the analysis was
   fixed before the scores were seen.
-- [ ] **10.6 Reproduction from a clean clone**: on a fresh machine, follow `REPRODUCIBILITY.md` to
+- [ ] **10.4 Reproduction from a clean clone**: on a fresh machine, follow `REPRODUCIBILITY.md` to
   (a) rebuild the ranking and figures from the committed records and (b) regenerate one game's records
   from scratch. Fix every step that fails. This also prepares the GitHub release with its DOI.
-- [ ] **10.7 Outside readers**: one neuroscientist (for example Patrick Krauss) and one ML researcher read
+- [ ] **10.5 Outside readers**: one neuroscientist (for example Patrick Krauss) and one ML researcher read
   the final PDF before submission; record their questions and how each was answered.
