@@ -463,8 +463,13 @@ scenes where they are.
   - **Definition first** (with 9.1, in `experiment_redesign.md`, frozen and tagged before any rating
     is seen): question, scale, anchors, stimuli, exclusion rules, analysis and the plausibility score
     per method. Plausibility follows Jacovi & Goldberg: how convincing an explanation is to people.
-  - **Hosting**: a static GitHub Pages site in the repository (for example `docs/plausibility_study/`;
-    Andreas switches Pages on). Plain HTML and JavaScript only, no external scripts, fonts, CDNs or
+  - **Hosting**: GitHub Pages is active (checked 2026-12-20: source `main`, folder `/docs`, legacy
+    build, `.nojekyll` present, HTTPS). The study goes into `docs/plausibility_study/` and is served at
+    https://akmaier.github.io/UnderstandingVCS/plausibility_study/. **Everything pushed to `docs/` on
+    `main` is public within minutes**, so never push the id-to-method key or draft material that names
+    methods. `docs/` also holds the results-audit site with Paper 2's per-method scores: the study page
+    must not link to it (and it must not link to the study), and the consent text asks raters not to
+    look up the project while rating. Plain HTML and JavaScript only, no external scripts, fonts, CDNs or
     trackers. Nothing is sent anywhere: all answers stay in the browser until the rater downloads them.
   - **Output**: a button saves `plausibility_<rater code>.txt`, which the rater mails to Andreas at the
     address in his invitation (do not put an e-mail address on the page). Contents: study version and
