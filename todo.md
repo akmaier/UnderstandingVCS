@@ -504,11 +504,12 @@ scenes where they are.
     Report inter-rater reliability (ICC or Krippendorff's alpha), the plausibility per method with a
     bootstrap interval over raters, and its correlation with faithfulness. Also report the
     rubric-based result for comparison, whichever way it comes out.
-  - **Ethics and data protection**: the page starts with a short consent text (purpose, about 10
-    minutes, voluntary, anonymous ratings, how to withdraw). Andreas checks whether the FAU ethics
-    committee needs to be involved for an anonymous expert rating study, before the link is sent.
-    Keep the mails and the rating files apart; only the rating files go into the repository, after
-    the study closes.
+  - **Ethics and data protection**: no ethics approval is required (Andreas, 2026-12-20); the
+    experts have agreed to take part. The page still starts with a short consent text (purpose, about
+    10 minutes, voluntary, anonymous ratings, how to withdraw) and records consent "yes" in the file.
+    State in the Methods that participation was voluntary and anonymous and that no ethics approval
+    was required. Keep the mails and the rating files apart; only the rating files go into the
+    repository, after the study closes.
   - **Sample**: aim for 15-20 raters. Fix a closing date. Report how many were invited, how many
     answered and how many were excluded, with reasons.
 - [ ] **9.11 Text**: scene definition and the rating study (Methods; plausibility from 9.10), the count of games and why games drop out (Results,
